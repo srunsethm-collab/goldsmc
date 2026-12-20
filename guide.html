@@ -3,7 +3,7 @@
 <title>GoldSMC guide</title><meta name="description" content="Complete Smart Money guide for gold: order blocks, FVG, sweeps, premium and discount, entry rules and checklists.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css"></head><body><div class="wrap">
-<header class="top"><a class="logo" href="index.html">Gold<b>SMC</b></a><nav aria-label="Main"><a href="index.html">Home</a><a href="releases.html">Releases</a><a href="backtests.html">Backtest reports</a><a href="guide.html" aria-current="page">Guide</a><a href="about.html">About & Contact</a></nav></header>
+<header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide" aria-current="page">Guide</a><a href="about">About & Contact</a></nav></header>
 <div class="pagehead"><div class="eyebrow">Guide</div><h1 style="margin-top:10px">Complete Smart Money guide for gold</h1>
 <p>Order blocks, premium and discount, breakouts, chart labels and entry rules. For GoldSMC v7.x on TradingView and the MetaTrader 5 versions. Educational material only.</p></div>
 <div class="guide"><aside class="toc"><div class="t">Contents</div><nav aria-label="Guide contents"><a href="#s1">1. Quick Glossary</a><a href="#s2">2. Read the Chart in Five Steps</a><a href="#s3">3. Market Structure: HH, HL, LH, LL</a><a href="#s4">4. BOS and CHoCH</a><a href="#s5">5. Order Blocks: Bull OB and Bear OB</a><a href="#s6">6. Fair Value Gaps (FVG)</a><a href="#s7">7. Liquidity: Sweeps and Equal Highs / Lows</a><a href="#s8">8. Premium, Discount and Equilibrium</a><a href="#s9">9. Breakouts: BO▲ and BO▼</a><a href="#s10">10. Candle Codes &amp; Patterns</a><a href="#s11">11. Signals, Quality Score and Targets</a><a href="#s12">12. Three Golden Rules for Entering a Trade</a><a href="#s13">13. Strong BUY Candle Requirements</a><a href="#s14">14. Strong SELL Candle Requirements</a><a href="#s15">15. Range Patterns (Accumulation / Distribution)</a><a href="#s16">16. Trade Checklists</a><a href="#s17">17. Colours, Display Modes &amp; Key Settings</a><a href="#s18">18. MT5 EA Quick Setup (GoldSMC Pro)</a><a href="#s19">19. Common Questions</a></nav></aside><article class="doc"><h1 id="s1">1. Quick Glossary</h1>
@@ -130,7 +130,7 @@
 </tbody>
 </table>
 <p>HH + HL = uptrend. LH + LL = downtrend. The last swing high and the last swing low are drawn as live lines that run to the right.</p>
-<p><img loading="lazy" alt="Uptrend HH+HL, BOS, CHoCH diagrams" src="assets/guide/fig1.png" /></p>
+<p><img loading="lazy" alt="Uptrend HH+HL, BOS, CHoCH diagrams" src="guide-fig1.png" /></p>
 <p><em>Figure: Uptrend (HH+HL) • BOS = trend continues • CHoCH = first sign of reversal</em></p>
 <h1 id="s4">4. BOS and CHoCH</h1>
 <p>The rule in the script: a candle CLOSES beyond the last swing high (or low), and the candle before had not already been beyond it. A wick alone does not count.</p>
@@ -173,7 +173,7 @@
 <li>After a bearish BOS or CHoCH, it takes the most recent BULLISH candle → Bear OB (red outline).</li>
 <li>The box extends to the right while valid. The script keeps 2 per side. A candle that CLOSES through the whole box mitigates it – the box turns gray and is no longer valid.</li>
 </ul>
-<p><img loading="lazy" alt="Bullish and Bearish Order Block diagrams" src="assets/guide/fig2.png" /></p>
+<p><img loading="lazy" alt="Bullish and Bearish Order Block diagrams" src="guide-fig2.png" /></p>
 <p><em>Figure: Bullish Order Block (demand) and Bearish Order Block (supply)</em></p>
 <table>
 <thead>
@@ -224,7 +224,7 @@
 <li><strong>Filled:</strong> a candle closes through the far side of the gap. A filled gap is no longer live.</li>
 <li><strong>Use:</strong> price often pulls back into an open gap before continuing. Use it as an entry area or as a target.</li>
 </ul>
-<p><img loading="lazy" alt="Fair Value Gap and Liquidity Sweep diagrams" src="assets/guide/fig3.png" /></p>
+<p><img loading="lazy" alt="Fair Value Gap and Liquidity Sweep diagrams" src="guide-fig3.png" /></p>
 <p><em>Figure: Bullish Fair Value Gap and Liquidity Sweep▲</em></p>
 <h1 id="s7">7. Liquidity: Sweeps and Equal Highs / Lows</h1>
 <ul>
@@ -240,7 +240,7 @@
 <li>Premium = EQ up to the last swing high → red box (price is expensive).</li>
 <li>Discount = last swing low up to EQ → green box (price is cheap).</li>
 </ul>
-<p><img loading="lazy" alt="Premium and Discount zones" src="assets/guide/fig4.png" /></p>
+<p><img loading="lazy" alt="Premium and Discount zones" src="guide-fig4.png" /></p>
 <p><em>Figure: Premium (expensive – prefer SELL) and Discount (cheap – prefer BUY)</em></p>
 <table>
 <thead>
@@ -342,7 +342,7 @@
 <li><strong>★ BEST:</strong> when several signals form in a cluster, the best one is starred.</li>
 <li><strong>WATCH:</strong> a setup is forming but one condition is still missing – not an entry.</li>
 </ul>
-<p><img loading="lazy" alt="Example of STRONG BUY and STRONG SELL signal boxes on chart" src="assets/guide/fig5.png" /></p>
+<p><img loading="lazy" alt="Example of STRONG BUY and STRONG SELL signal boxes on chart" src="guide-fig5.png" /></p>
 <p><em>Figure: Real chart example showing STRONG BUY / SELL boxes with Entry, SL and TP levels</em></p>
 <h1 id="s12">12. Three Golden Rules for Entering a Trade</h1>
 <p>These rules come from the detailed entry guide and are the practical filter you should apply every time:</p>
@@ -439,7 +439,7 @@
 <li>SMC confluence above (Sweep▼, Bear OB or bearish FVG)</li>
 <li>Higher timeframe not clearly rising</li>
 </ul>
-<p><img loading="lazy" alt="Chart showing BOS, CHoCH, sweeps and signals" src="assets/guide/fig6.png" /></p>
+<p><img loading="lazy" alt="Chart showing BOS, CHoCH, sweeps and signals" src="guide-fig6.png" /></p>
 <p><em>Figure: Chart with structure labels, CHoCH, BOS, sweeps and STRONG BUY signal</em></p>
 <h1 id="s15">15. Range Patterns (Accumulation / Distribution)</h1>
 <p>When the market moves sideways inside a tight range (height ≤ 4 × ATR over the last 30 bars), the EA recognises four special patterns:</p>
@@ -646,7 +646,7 @@
 <li>On the Common tab tick “Allow Algo Trading”. Also enable the Algo Trading button at the top of MT5.</li>
 <li>On the Inputs tab paste your license key (or leave empty for the 30-day trial).</li>
 </ol>
-<p><img loading="lazy" alt="Allow Algo Trading and License key inputs" src="assets/guide/fig7.png" /></p>
+<p><img loading="lazy" alt="Allow Algo Trading and License key inputs" src="guide-fig7.png" /></p>
 <p><em>Figure: Common tab – tick Allow Algo Trading • Inputs tab – paste license key</em></p>
 <p><strong>Default risk parameters (v12.x):</strong></p>
 <ul>
