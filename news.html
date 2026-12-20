@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News: GoldSMC</title><meta name="description" content="Official news that moves gold: Federal Reserve and US Bureau of Labor Statistics releases.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css"><style>
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}.dot.ok{background:var(--up)}.dot.bad{background:var(--down)}
+.status{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
+.bar2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}
+#filters{display:flex;gap:8px;flex-wrap:wrap}
+#filters button{font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
+#filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
+.news{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px}
+.news+.news{margin-top:12px}
+.newsh{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin-bottom:6px}
+.newsh .src{color:var(--muted);font-size:.82rem}.newsh .date{margin-left:auto;font-size:.8rem;color:var(--muted)}
+.news h3{font-size:1.02rem;line-height:1.35}.news h3 a{color:var(--fg);text-decoration:none}.news h3 a:hover{color:var(--gold);text-decoration:underline}
+.news p{color:var(--muted);font-size:.92rem;margin-top:6px}
+.empty{padding:30px 22px;text-align:center;color:var(--muted)}
+.links a{display:block;margin-top:6px}
+</style></head><body><div class="wrap">
+<header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="about">About & Contact</a><a href="signals">Live signals</a><a href="news" aria-current="page">News</a></nav></header>
+<div class="pagehead"><div class="eyebrow">News</div><h1 style="margin-top:10px">Official news that moves gold</h1>
+<p>Releases pulled straight from the official websites of the Federal Reserve and the US Bureau of Labor Statistics. Interest rate decisions, inflation and jobs data are the news gold reacts to most. Each headline opens the original page.</p></div>
+<section style="border-top:0;padding-top:4px">
+<div class="bar2"><div class="status"><span class="dot" id="dot"></span><span id="stat">Loading…</span></div><div id="filters" role="group" aria-label="Filter news"></div></div>
+<div id="list"></div><div id="none" class="empty" hidden>No news in this group right now.</div></section>
+<section><div class="head"><div class="eyebrow">Sources</div><h2>Go to the official websites</h2><p>This page only shows headlines and short summaries. The full text is always on the official site.</p></div>
+<div class="cards"><div class="card links"><h3>Federal Reserve</h3><p>Rate decisions, statements and speeches.</p><a href="https://www.federalreserve.gov/newsevents/pressreleases.htm" target="_blank" rel="noopener">Press releases →</a><a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener">FOMC meeting calendar →</a></div>
+<div class="card links"><h3>US Bureau of Labor Statistics</h3><p>CPI inflation, jobs report and producer prices.</p><a href="https://www.bls.gov/schedule/news_release/" target="_blank" rel="noopener">Release schedule →</a><a href="https://www.bls.gov/cpi/" target="_blank" rel="noopener">Consumer Price Index →</a></div></div>
+<div class="note" style="margin-top:24px"><strong>Trade with care around releases.</strong> Gold can move several dollars in seconds when the Fed or CPI and jobs data come out, and spreads widen. Many traders stay flat or use smaller size around those times. This page is information only, not financial advice.</div></section>
+<footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Backtests are simulations on past data and do not predict future results.</p></footer>
+</div>
+<script>window.GSMC_NEWS_URL="https://goldsmc-feed.srunseth-m.workers.dev/news";</script>
+<script src="assets/news.js"></script>
+<script src="lang-km.js"></script>
+<script src="lang.js"></script>
+</body></html>
