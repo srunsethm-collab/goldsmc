@@ -16,7 +16,7 @@ header.top{display:flex;justify-content:space-between;align-items:center;gap:12p
 .logo{font-family:var(--display);font-weight:700;font-size:1.9rem;color:var(--fg);text-decoration:none}.logo b{color:var(--gold)}
 header.top nav{display:flex;gap:4px 6px;flex-wrap:wrap}
 header.top nav a{color:var(--muted);text-decoration:none;font-size:1.08rem;padding:9px 16px;border-radius:10px}
-header.top nav a:hover{color:var(--fg)}header.top nav a[aria-current="page"]{color:var(--fg);background:var(--surface);border:1px solid var(--line)}
+header.top nav a{border:1px solid transparent}header.top nav a:hover,header.top nav a:focus-visible,header.top nav a:active,header.top nav a[aria-current="page"]{color:var(--on);background:var(--gold);border-color:var(--gold);font-weight:600}
 .btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:.95rem;border:1px solid var(--line);color:var(--fg);background:var(--surface)}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on)}
 .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
