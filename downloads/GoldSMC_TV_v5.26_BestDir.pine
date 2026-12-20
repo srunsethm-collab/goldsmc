@@ -1,0 +1,1017 @@
+//@version=5
+indicator("GoldSMC_TV_v5.26 BestDir", overlay=true, max_labels_count=400, max_lines_count=400, max_boxes_count=150, max_bars_back=3000)
+
+// ── Preset ──
+preset      = input.string("Auto (by timeframe)", "Preset", options=["Auto (by timeframe)", "M1 scalp", "Original (M5+)"], group="Preset")
+// Original (M5+)
+emaFastLen  = input.int(50, "Fast EMA", group="Original (M5+)")
+emaSlowLen  = input.int(200, "Slow EMA", group="Original (M5+)")
+minGapO     = input.int(40, "Min bars gap", group="Original (M5+)")
+// M1 scalp
+m1Fast      = input.int(34, "Fast EMA", group="M1 scalp")
+m1Slow      = input.int(144, "Slow EMA", group="M1 scalp")
+m1Gap       = input.int(18, "Min bars gap", group="M1 scalp")
+m1Vol       = input.float(1.35, "Volume at least (x 20-bar average)", step=0.05, group="M1 scalp")
+m1Body      = input.float(0.32, "Candle body at least (x ATR)", step=0.05, group="M1 scalp")
+m1MaxExt    = input.float(1.8, "Max distance from fast EMA (x ATR)", step=0.1, group="M1 scalp")
+m1MinRisk   = input.float(1.0, "Min stop distance (x ATR)", step=0.1, group="M1 scalp")
+m1Spread    = input.float(0.30, "Spread buffer added to stop ($)", step=0.05, group="M1 scalp")
+m1HtfLen    = input.int(250, "Higher-trend EMA (~M5 50)", group="M1 scalp")
+useSess     = input.bool(false, "Only signal inside session", group="M1 scalp")
+sessStr     = input.session("0700-2000", "Session (chart TZ)", group="M1 scalp")
+
+// ── Strong filters (v5.12) ──
+grpS = "Strong filters"
+needCdl     = input.bool(true, "Require candlestick pattern (engulf/hammer/star)", group=grpS)
+needCloseLoc= input.bool(true, "Require strong close location in candle", group=grpS)
+closeLocPct = input.float(0.68, "Close location min (stricter)", minval=0.4, maxval=0.9, step=0.05, group=grpS)
+needHtf     = input.bool(true, "Require HTF EMA side (M1 mode)", group=grpS)
+onlyStrong  = input.bool(true, "Label only as STRONG (skip weak)", group=grpS)
+showQScore  = input.bool(true, "Show quality score Q (0-10) on signal box", group=grpS)
+minQShow    = input.int(8, "Min Q to show (8+ = best strong only)", minval=0, maxval=9, group=grpS)
+boostTpByQ  = input.bool(true, "Widen TP2/TP3 slightly when Q>=8", group=grpS)
+bestOnly    = input.bool(true, "Best strong only: require SMC clue (FVG/sweep/BOS or range) + HTF agree", group=grpS)
+needVol     = input.bool(true, "Require volume >= average * mult", group=grpS)
+minBodyAtr  = input.float(0.40, "Min body (x ATR) for STRONG", minval=0.0, step=0.05, group=grpS)
+
+
+// ── Candle names display ──
+grpC = "Candle names"
+showCdlNames = input.bool(true, "Show candlestick pattern names on chart", group=grpC)
+cdlMajorOnly = input.bool(false, "Only major patterns (engulf / star / range)", group=grpC)
+cdlLookback  = input.int(80, "Lookback bars for names", minval=10, maxval=300, group=grpC)
+cdlMaxLbl    = input.int(25, "Max candle name labels", minval=5, maxval=80, group=grpC)
+
+// ── Range engine (v5.12) ──
+grpR = "Range (SPR / SOS / UTD / SOW)"
+rangeOn     = input.bool(true, "Enable range patterns as extra signals", group=grpR)
+accLen      = input.int(30, "Range lookback bars", minval=10, maxval=80, group=grpR)
+accMaxAtr   = input.float(4.0, "Max range height (x ATR)", step=0.5, group=grpR)
+accMinBody  = input.float(0.50, "SOS/SOW breakout body (x ATR)", step=0.05, group=grpR)
+rangeBoost  = input.bool(true, "Range SPR/UTD/SOS/SOW count as strong clues", group=grpR)
+showRangeBox= input.bool(true, "Draw active range box", group=grpR)
+rangeExcl   = input.bool(true, "Range window = the bars BEFORE the signal bar (required for SPR/SOS/UTD/SOW to fire)", group=grpR)
+showRangeSigBox = input.bool(true, "Draw a box at every range signal (like FVG)", group=grpR)
+rangeMaxKeep = input.int(4, "Max range signal boxes kept", minval=1, maxval=15, group=grpR)
+rangeExtend  = input.int(30, "Range box extend (bars)", minval=5, maxval=120, group=grpR)
+
+// ── Accumulation / Volume Profile + POC ──
+grpVP = "Accumulation / POC"
+vpOn       = input.bool(true, "Show Accumulation (Volume Profile)", group=grpVP)
+vpLook     = input.int(60, "VP lookback bars", minval=20, maxval=300, group=grpVP)
+vpRows     = input.int(36, "VP price rows", minval=10, maxval=80, group=grpVP)
+vpVaPct    = input.float(70.0, "Value Area %", minval=50, maxval=90, step=5, group=grpVP)
+vpShowPoc  = input.bool(true, "Show POC line + label", group=grpVP)
+vpShowVa   = input.bool(true, "Show Value Area box (VAL–VAH)", group=grpVP)
+vpShowHist = input.bool(true, "Show volume histogram (right of range)", group=grpVP)
+vpHistW    = input.int(12, "Histogram max width (bars)", minval=4, maxval=40, group=grpVP)
+vpPocCol   = input.color(color.black, "POC colour", group=grpVP)
+vpHistCol  = input.color(#00B4C8, "Buy volume colour (up bars)", group=grpVP)
+vpHistSell = input.color(#FF5CA8, "Sell volume colour (down bars)", group=grpVP)
+vpShowDir  = input.bool(true, "Show BUY/SELL bias at POC from volume delta", group=grpVP)
+vpVaCol    = input.color(color.new(#90CAF9, 88), "Value Area fill", group=grpVP)
+vpLvlBox   = input.bool(false, "OFF — no Entry/SL/TP boxes at POC (signal candle only)", group=grpVP)
+vpLvlNear  = input.float(1.5, "Show signal levels near POC if within (x ATR)", minval=0.3, step=0.1, group=grpVP)
+vpLvlW     = input.int(10, "POC-area level box width (bars)", minval=3, maxval=40, group=grpVP)
+
+// ── Structure / FVG / BOS (live) ──
+grpM = "Structure & FVG"
+showStruct  = input.bool(true, "Show HH / HL / LH / LL", group=grpM)
+showLiveSw  = input.bool(true, "Live lines from last swing H/L", group=grpM)
+swLen       = input.int(5, "Swing pivot length", minval=2, maxval=20, group=grpM)
+showBos     = input.bool(true, "Show BOS / CHoCH", group=grpM)
+showFvg     = input.bool(true, "Show FVG boxes", group=grpM)
+fvgMinAtr   = input.float(0.10, "Min FVG size (x ATR)", minval=0.0, step=0.05, group=grpM)
+fvgMaxKeep  = input.int(6, "Max FVG boxes kept", minval=1, maxval=20, group=grpM)
+fvgExtend   = input.int(20, "FVG extend (bars)", minval=5, maxval=80, group=grpM)
+showStarBox = input.bool(true, "Show Morning / Evening Star boxes (3 candles)", group=grpM)
+starMaxKeep = input.int(4, "Max star boxes kept", minval=1, maxval=15, group=grpM)
+starExtend  = input.int(20, "Star box extend (bars)", minval=5, maxval=80, group=grpM)
+showOb      = input.bool(true, "Show Order Blocks (simple)", group=grpM)
+obLook      = input.int(12, "OB lookback", minval=3, maxval=40, group=grpM)
+obMaxKeep   = input.int(4, "Max OB boxes", minval=1, maxval=12, group=grpM)
+obTxtSizeS  = input.string("Normal", "OB text size", options=["Small", "Normal", "Large"], group=grpM)
+obTxtSize = obTxtSizeS == "Large" ? size.large : obTxtSizeS == "Normal" ? size.normal : size.small
+
+// Levels / live
+atrLen      = input.int(14, "ATR", group="Levels")
+tp1R        = input.float(1.0, "TP1 R", group="Levels")
+tp2R        = input.float(1.8, "TP2 R", group="Levels")
+tp3R        = input.float(2.8, "TP3 R", group="Levels")
+lineLen     = input.int(12, "Line length", group="Levels")
+priceDigits = input.int(2, "Price digits", group="Levels")
+liveExt     = input.int(15, "Live lines extend (bars)", minval=3, group="Live signal")
+boxLen      = input.int(6, "Live boxes length (bars)", minval=2, maxval=30, group="Live signal")
+lvlLen      = input.int(6, "Live level lines length (bars)", minval=2, maxval=40, group="Live signal")
+showBoxes   = input.bool(true, "Live signal boxes (Entry/SL/TP filled)", group="Live signal")
+boxFill     = input.bool(true, "Fill Entry/SL/TP boxes (default ON)", group="Live signal")
+boxTransp   = input.int(75, "Box fill transparency (0=solid 100=empty)", minval=0, maxval=95, group="Live signal")
+trailSl     = input.bool(true, "Trail SL: TP1→BE, TP2→TP1", group="Live signal")
+lblSep      = input.float(0.7, "Label gap (x ATR)", minval=0.0, step=0.1, group="Live signal")
+showFc      = input.bool(true, "Forecast line", group="Forecast")
+fcBars      = input.int(12, "Forecast bars", minval=3, maxval=60, group="Forecast")
+fcLen       = input.int(30, "Trend length", minval=10, maxval=200, group="Forecast")
+fcDamp      = input.float(0.5, "Forecast damping", minval=0.0, maxval=1.0, step=0.1, group="Forecast")
+fcUseBias   = input.bool(true, "Forecast also follows the market direction score (off = trend slope only)", group="Forecast")
+fcBiasW     = input.float(0.10, "Direction strength: price move per bar at bias 100 (x ATR)", minval=0.0, maxval=0.5, step=0.01, group="Forecast")
+grpD = "Live market direction"
+showDir     = input.bool(true, "Show the live market direction panel", group=grpD)
+dirPos      = input.string("Top left", "Panel position", options=["Top right", "Top left", "Bottom right", "Bottom left"], group=grpD)
+dirTf       = input.timeframe("15", "Higher timeframe for direction", group=grpD)
+dirHtfFast  = input.int(50, "HTF fast EMA", minval=5, group=grpD)
+dirHtfSlow  = input.int(200, "HTF slow EMA", minval=20, group=grpD)
+dirStrong   = input.float(55.0, "Strong bias from (abs score)", minval=30.0, maxval=90.0, step=5.0, group=grpD)
+dirWeak     = input.float(25.0, "Directional bias from (abs score)", minval=5.0, maxval=50.0, step=5.0, group=grpD)
+
+grpT = "Telegram alert (webhook)"
+tgOn        = input.bool(true, "Send STRONG signals as alert() with Telegram JSON message", group=grpT)
+tgChat      = input.string("", "Telegram chat_id (e.g. 123456789 or -100123...)", group=grpT)
+
+grpW = "Liquidity sweep icons"
+showSweep   = input.bool(true, "Show an icon on sweep high / sweep low", group=grpW)
+sweepRange  = input.bool(true, "Also count range sweeps (UTD = sweep high, SPR = sweep low)", group=grpW)
+sweepText   = input.bool(true, "Show the word Sweep inside the icon", group=grpW)
+sweepGap    = input.int(8, "Combine sweeps closer than (bars): keep only the highest high / lowest low", minval=0, maxval=50, group=grpW)
+
+grpB = "Best strong+ (direction + pullback)"
+dirGateOn   = input.bool(true, "Block signals against the market direction (fewer wrong-way signals)", group=grpB)
+dirGateMin  = input.float(10.0, "Block when market bias is against the signal by at least (score)", minval=0.0, maxval=80.0, step=5.0, group=grpB)
+sameDirOnly = input.bool(true, "Best: signal MUST agree with market direction (no counter-trend)", group=grpB)
+needEmaAlign= input.bool(true, "Best: BUY only if EMA50>EMA200, SELL only if EMA50<EMA200", group=grpB)
+confirmBars = input.int(2, "Best: last N closes must be in signal direction", minval=1, maxval=4, group=grpB)
+structGateOn= input.bool(true, "Block BUY in LH+LL structure / SELL in HH+HL (unless a BOS/CHoCH just happened)", group=grpB)
+pbOn        = input.bool(false, "Add pullback entries with the trend (off = fewer wrong signals)", group=grpB)
+pbTolAtr    = input.float(0.35, "Pullback: price touched the fast EMA within (x ATR)", minval=0.0, maxval=2.0, step=0.05, group=grpB)
+pbBars      = input.int(4, "Pullback: touch happened within the last N bars", minval=1, maxval=10, group=grpB)
+pbVolMin    = input.float(1.0, "Pullback: volume at least (x 20-bar average)", minval=0.0, step=0.05, group=grpB)
+pbBiasMin   = input.float(25.0, "Pullback: market bias at least (score, same side)", minval=0.0, maxval=90.0, step=5.0, group=grpB)
+
+grpK = "EMA 50 / 200 and body size"
+cmpFast     = input.int(50, "Compared EMA (fast)", minval=2, group=grpK)
+cmpSlow     = input.int(200, "Compared EMA (slow)", minval=3, group=grpK)
+
+grpE = "EMA labels"
+showEmaLbl  = input.bool(true, "Show labels on the 3 EMA lines", group=grpE)
+emaLblOff   = input.int(2, "Label offset to the right (bars)", minval=0, maxval=30, group=grpE)
+
+useM1 = preset == "M1 scalp" or (preset == "Auto (by timeframe)" and timeframe.in_seconds() <= 60)
+
+int fastLen = useM1 ? m1Fast : emaFastLen
+int slowLen = useM1 ? m1Slow : emaSlowLen
+int gapBars = useM1 ? m1Gap : minGapO
+float volMult = useM1 ? m1Vol : 1.15
+float spreadBuf = useM1 ? m1Spread : 0.0
+
+emaF   = ta.ema(close, fastLen)
+emaS   = ta.ema(close, slowLen)
+emaH   = ta.ema(close, m1HtfLen)
+atr    = ta.atr(atrLen)
+volAvg = ta.sma(volume, 20)
+float cmpF = ta.ema(close, cmpFast)
+float cmpS = ta.ema(close, cmpSlow)
+
+// ── Structure: pivots → HH/HL/LH/LL + live swing lines ──
+ph = ta.pivothigh(high, swLen, swLen)
+pl = ta.pivotlow(low, swLen, swLen)
+var float lastSH = na
+var float lastSL = na
+var float prevSH = na
+var float prevSL = na
+var int   shBar  = na
+var int   slBar  = na
+var string lastHTag = ""
+var string lastLTag = ""
+var label[] stLbls = array.new_label()
+var line[]  stLns  = array.new_line()
+
+if not na(ph)
+    prevSH := lastSH
+    lastSH := ph
+    shBar  := bar_index - swLen
+    lastHTag := na(prevSH) ? "HH" : (ph > prevSH ? "HH" : "LH")
+    if showStruct
+        array.push(stLbls, label.new(shBar, ph, lastHTag, style=label.style_label_down, color=color.new(color.white, 100), textcolor=ph > nz(prevSH, ph) ? color.teal : color.orange, size=size.small))
+        if array.size(stLbls) > 30
+            label.delete(array.shift(stLbls))
+
+if not na(pl)
+    prevSL := lastSL
+    lastSL := pl
+    slBar  := bar_index - swLen
+    lastLTag := na(prevSL) ? "LL" : (pl < prevSL ? "LL" : "HL")
+    if showStruct
+        array.push(stLbls, label.new(slBar, pl, lastLTag, style=label.style_label_up, color=color.new(color.white, 100), textcolor=pl < nz(prevSL, pl) ? color.red : color.lime, size=size.small))
+        if array.size(stLbls) > 30
+            label.delete(array.shift(stLbls))
+
+// BOS / CHoCH on close beyond last swing
+bool bosUp = false
+bool bosDn = false
+bool chUp  = false
+bool chDn  = false
+if showBos and not na(lastSH) and not na(lastSL)
+    if ta.crossover(close, lastSH)
+        // close above last swing high
+        if lastHTag == "HH"
+            bosUp := true
+        else
+            chUp := true
+    if ta.crossunder(close, lastSL)
+        if lastLTag == "LL"
+            bosDn := true
+        else
+            chDn := true
+
+if showBos and (bosUp or chUp)
+    array.push(stLbls, label.new(bar_index, high, bosUp ? "BOS▲" : "CHoCH▲", style=label.style_label_down, color=color.new(color.teal, 30), textcolor=color.white, size=size.tiny))
+if showBos and (bosDn or chDn)
+    array.push(stLbls, label.new(bar_index, low, bosDn ? "BOS▼" : "CHoCH▼", style=label.style_label_up, color=color.new(color.red, 30), textcolor=color.white, size=size.tiny))
+
+// ── FVG detection ──
+// Bull FVG: low > high[2]  |  Bear FVG: high < low[2]
+var float fgBTop = na
+var float fgBBot = na
+var int   fgBBar = na
+var float fgSTop = na
+var float fgSBot = na
+var int   fgSBar = na
+var box[] fvgBx  = array.new_box()
+
+if showFvg and bar_index > 2 and atr > 0
+    // bullish imbalance
+    if low > high[2] and (low - high[2]) >= fvgMinAtr * atr
+        fgBTop := low
+        fgBBot := high[2]
+        fgBBar := bar_index
+        array.push(fvgBx, box.new(bar_index - 2, fgBTop, bar_index + fvgExtend, fgBBot, border_color=color.new(color.teal, 40), bgcolor=color.new(color.teal, 88), border_width=1, text="FVG▲", text_size=size.tiny, text_color=color.teal))
+        if array.size(fvgBx) > fvgMaxKeep
+            box.delete(array.shift(fvgBx))
+    // bearish imbalance
+    if high < low[2] and (low[2] - high) >= fvgMinAtr * atr
+        fgSTop := low[2]
+        fgSBot := high
+        fgSBar := bar_index
+        array.push(fvgBx, box.new(bar_index - 2, fgSTop, bar_index + fvgExtend, fgSBot, border_color=color.new(color.red, 40), bgcolor=color.new(color.red, 88), border_width=1, text="FVG▼", text_size=size.tiny, text_color=color.red))
+        if array.size(fvgBx) > fvgMaxKeep
+            box.delete(array.shift(fvgBx))
+
+// Mitigate / trim FVG when price fills
+if showFvg and array.size(fvgBx) > 0
+    for i = array.size(fvgBx) - 1 to 0
+        box bx = array.get(fvgBx, i)
+        float top = box.get_top(bx)
+        float bot = box.get_bottom(bx)
+        // fully filled → delete
+        if low <= bot and high >= top
+            box.delete(bx)
+            array.remove(fvgBx, i)
+
+// ── Simple Order Block on BOS ──
+var box[] obBx = array.new_box()
+if showOb and (bosUp or chUp or bosDn or chDn)
+    bool wantBull = bosUp or chUp
+    for k = 1 to obLook
+        bool isCand = wantBull ? (close[k] < open[k]) : (close[k] > open[k])
+        if isCand
+            color obCol = wantBull ? color.new(#00A844, 0) : color.new(#E0203C, 0)
+            array.push(obBx, box.new(bar_index - k, high[k], bar_index + fvgExtend, low[k], border_color=color.new(obCol, 20), bgcolor=color.new(obCol, 85), border_width=1, text=wantBull ? "Bull OB" : "Bear OB", text_size=obTxtSize, text_color=obCol, text_halign=text.align_left, text_valign=text.align_top))
+            if array.size(obBx) > obMaxKeep
+                box.delete(array.shift(obBx))
+            break
+
+// ── Candlestick patterns ──
+float body = math.abs(close - open)
+float rng  = high - low
+float uw   = high - math.max(open, close)
+float lw   = math.min(open, close) - low
+float bodyPrev = math.abs(close[1] - open[1])
+
+bool bullEng = close > open and close[1] < open[1] and close >= open[1] and open <= close[1] and body > bodyPrev
+bool bearEng = close < open and close[1] > open[1] and close <= open[1] and open >= close[1] and body > bodyPrev
+bool hammer  = rng > 0 and lw >= 0.60 * rng and uw <= 0.20 * rng and body <= 0.40 * rng
+bool shoot   = rng > 0 and uw >= 0.60 * rng and lw <= 0.20 * rng and body <= 0.40 * rng
+// Morning / evening star (simple 3-bar)
+bool mornStar = bar_index >= 2 and close[2] < open[2] and body[2] > 0.5 * atr and body[1] < 0.30 * body[2] and close > open and close > (open[2] + close[2]) * 0.5
+bool eveStar  = bar_index >= 2 and close[2] > open[2] and body[2] > 0.5 * atr and body[1] < 0.30 * body[2] and close < open and close < (open[2] + close[2]) * 0.5
+
+bool cdlBuy  = bullEng or hammer or mornStar
+bool cdlSell = bearEng or shoot or eveStar
+
+// Close location: buy closes in upper part, sell in lower part
+float locBuy  = rng > 0 ? (close - low) / rng : 0.0
+float locSell = rng > 0 ? (high - close) / rng : 0.0
+bool closeBuyOk  = not needCloseLoc or locBuy  >= closeLocPct
+bool closeSellOk = not needCloseLoc or locSell >= closeLocPct
+
+// ── Range detection ──
+float hiR0 = ta.highest(high, accLen)
+float loR0 = ta.lowest(low, accLen)
+float hiR = rangeExcl ? hiR0[1] : hiR0
+float loR = rangeExcl ? loR0[1] : loR0
+float rangeH = hiR - loR
+bool inRange = rangeH > 0 and rangeH <= accMaxAtr * atr
+
+// SPR: wick below range low, close back inside, bullish
+bool spr = rangeOn and inRange and low < loR and close > loR and close > open
+// SOS: close above range high with strong body
+bool sos = rangeOn and inRange and close > hiR and close > open and body >= accMinBody * atr
+// UTD: wick above range high, close back inside, bearish
+bool utd = rangeOn and inRange and high > hiR and close < hiR and close < open
+// SOW: close below range low with strong body
+bool sow = rangeOn and inRange and close < loR and close < open and body >= accMinBody * atr
+
+bool rangeBuyClue  = rangeBoost and (spr or sos)
+bool rangeSellClue = rangeBoost and (utd or sow)
+
+// ── Morning / Evening Star box: the 3 candles, drawn like an FVG ──
+var box[]  starBx   = array.new_box()
+var bool[] starBull = array.new_bool()
+if showStarBox and (mornStar or eveStar)
+    float starTop = math.max(high, math.max(high[1], high[2]))
+    float starBot = math.min(low, math.min(low[1], low[2]))
+    bool  bullStar = mornStar
+    color starCol = bullStar ? color.green : color.red
+    array.push(starBx, box.new(bar_index - 2, starTop, bar_index + starExtend, starBot, border_color=color.new(starCol, 30), bgcolor=color.new(starCol, 90), border_width=1, text=bullStar ? "MOS" : "EVS", text_size=size.tiny, text_color=starCol, text_halign=text.align_left, text_valign=text.align_top))
+    array.push(starBull, bullStar)
+    if array.size(starBx) > starMaxKeep
+        box.delete(array.shift(starBx))
+        array.shift(starBull)
+// remove a star box when price closes beyond its far side (morning: below, evening: above)
+if showStarBox and array.size(starBx) > 0
+    for i = array.size(starBx) - 1 to 0
+        box sbx = array.get(starBx, i)
+        bool sbl = array.get(starBull, i)
+        if sbl ? close < box.get_bottom(sbx) : close > box.get_top(sbx)
+            box.delete(sbx)
+            array.remove(starBx, i)
+            array.remove(starBull, i)
+
+// ── Range signal box: the range that produced SPR / SOS / UTD / SOW, drawn like an FVG ──
+var box[] rngBx = array.new_box()
+var int   lastRngBar = -100
+bool rngEvt = spr or sos or utd or sow
+if showRangeSigBox and rngEvt and bar_index - lastRngBar >= 5
+    lastRngBar := bar_index
+    bool   bullRng = spr or sos
+    string rngTxt = spr ? "SPR" : sos ? "SOS" : utd ? "UTD" : "SOW"
+    array.push(rngBx, box.new(math.max(0, bar_index - accLen), hiR, bar_index + rangeExtend, loR, border_color=color.new(color.purple, 20), bgcolor=color.new(color.purple, 90), border_width=1, text=rngTxt, text_size=size.tiny, text_color=bullRng ? color.lime : color.red, text_halign=text.align_left, text_valign=text.align_top))
+    if array.size(rngBx) > rangeMaxKeep
+        box.delete(array.shift(rngBx))
+
+var int lastB = -100
+can = (bar_index - lastB) >= gapBars
+
+bool bodyOk = not useM1 or body >= m1Body * atr
+bool inSess = not useSess or not na(time(timeframe.period, sessStr))
+bool extL   = not useM1 or (close - emaF) <= m1MaxExt * atr
+bool extS   = not useM1 or (emaF - close) <= m1MaxExt * atr
+bool htfL   = not useM1 or not needHtf or close > emaH
+bool htfS   = not useM1 or not needHtf or close < emaH
+
+// Forecast
+// ── Live market direction score (-100 ... +100) ──
+[mkHF, mkHS, mkHC] = request.security(syminfo.tickerid, dirTf, [ta.ema(close, dirHtfFast), ta.ema(close, dirHtfSlow), close])
+float mkRsi = ta.rsi(close, 14)
+float mkC1 = ((emaF > emaS ? 1.0 : -1.0) + (close > emaF ? 1.0 : -1.0)) / 2.0
+float mkC2 = atr > 0 ? math.max(-1.0, math.min(1.0, (emaF - emaF[5]) / (atr * 0.5))) : 0.0
+float mkC3 = (mkHF > mkHS and mkHC > mkHF) ? 1.0 : ((mkHF < mkHS and mkHC < mkHF) ? -1.0 : 0.0)
+float mkC4 = (lastHTag == "HH" and lastLTag == "HL") ? 1.0 : ((lastHTag == "LH" and lastLTag == "LL") ? -1.0 : 0.0)
+float mkC5 = math.max(-1.0, math.min(1.0, (mkRsi - 50.0) / 20.0))
+float mkC6 = (close > open ? 1.0 : -1.0) * (volAvg > 0 ? math.max(0.0, math.min(1.0, volume / volAvg - 1.0)) : 0.0)
+float mkBias = math.max(-100.0, math.min(100.0, (25.0 * mkC1 + 15.0 * mkC2 + 20.0 * mkC3 + 15.0 * mkC4 + 10.0 * mkC5 + 5.0 * mkC6) / 0.9))
+int mkAgree = 0
+if mkBias != 0
+    float sg0 = mkBias > 0 ? 1.0 : -1.0
+    mkAgree := (math.sign(mkC1) == sg0 ? 1 : 0) + (math.sign(mkC2) == sg0 ? 1 : 0) + (math.sign(mkC3) == sg0 ? 1 : 0) + (math.sign(mkC4) == sg0 ? 1 : 0) + (math.sign(mkC5) == sg0 ? 1 : 0) + (math.sign(mkC6) == sg0 ? 1 : 0)
+string mkTxt = mkBias >= dirStrong ? "STRONG BULLISH" : mkBias >= dirWeak ? "BULLISH" : mkBias <= -dirStrong ? "STRONG BEARISH" : mkBias <= -dirWeak ? "BEARISH" : (inRange ? "RANGING" : "NEUTRAL")
+color  mkCol = mkBias >= dirWeak ? color.lime : mkBias <= -dirWeak ? color.red : color.gray
+
+
+// Trend bias
+bool trendBuy  = emaF > emaS and close > emaF
+bool trendSell = emaF < emaS and close < emaF
+// Volume gate (single definition — respects needVol)
+bool volOk = not needVol or volAvg <= 0 or volume >= volAvg * volMult
+
+// Base momentum
+bool bull = trendBuy and volOk and close > open
+bool bear = trendSell and volOk and close < open
+
+// Candlestick gate
+bool cdlGateL = not needCdl or cdlBuy or rangeBuyClue
+bool cdlGateS = not needCdl or cdlSell or rangeSellClue
+
+bool isPbL = false
+bool isPbS = false
+// Pattern tag for label
+patTagL() =>
+    spr ? "SPR" : sos ? "SOS" : bullEng ? "BEN" : hammer ? "HAM" : mornStar ? "MOS" : isPbL ? "PBK" : "STR"
+patTagS() =>
+    utd ? "UTD" : sow ? "SOW" : bearEng ? "BRE" : shoot ? "SHS" : eveStar ? "EVS" : isPbS ? "PBK" : "STR"
+
+// ── Quality score Q (0-10) for STRONG signals ──
+// Components (max ~12 then clamped to 10):
+//  trend+close vs EMA 2 | volume 1.5 | body size 1.5 | close location 1.5
+//  candlestick 2 | range clue 1.5 | HTF 1 | structure HH/HL 1 | not extended 1
+calcQ(bool isBuy) =>
+    float q = 0.0
+    // 1) Local trend alignment
+    if isBuy ? (emaF > emaS and close > emaF) : (emaF < emaS and close < emaF)
+        q += 2.0
+    else if isBuy ? emaF > emaS : emaF < emaS
+        q += 1.0
+    // 2) Volume
+    if volAvg > 0
+        float vr = volume / volAvg
+        q += vr >= volMult + 0.5 ? 1.5 : vr >= volMult ? 1.0 : vr >= 1.0 ? 0.5 : 0.0
+    // 3) Body strength
+    if atr > 0
+        float br = body / atr
+        q += br >= 0.8 ? 1.5 : br >= 0.5 ? 1.0 : br >= 0.32 ? 0.5 : 0.0
+    // 4) Close location
+    float loc = isBuy ? locBuy : locSell
+    q += loc >= 0.75 ? 1.5 : loc >= closeLocPct ? 1.0 : loc >= 0.5 ? 0.5 : 0.0
+    // 5) Candlestick quality
+    if isBuy
+        q += mornStar or bullEng ? 2.0 : hammer ? 1.5 : 0.0
+    else
+        q += eveStar or bearEng ? 2.0 : shoot ? 1.5 : 0.0
+    // 6) Range / Wyckoff clue
+    if isBuy
+        q += sos ? 1.5 : spr ? 1.0 : 0.0
+    else
+        q += sow ? 1.5 : utd ? 1.0 : 0.0
+    // 7) HTF side (M1 higher EMA or always when not M1 use emaH)
+    if isBuy ? close > emaH : close < emaH
+        q += 1.0
+    // 8) Structure bias
+    if isBuy and lastHTag == "HH" and lastLTag == "HL"
+        q += 1.0
+    if not isBuy and lastHTag == "LH" and lastLTag == "LL"
+        q += 1.0
+    // 9) Not chasing (inside extension band)
+    if isBuy ? extL : extS
+        q += 1.0
+    int qi = int(math.round(math.min(10.0, q)))
+    qi
+
+patTagFor(bool isBuy) =>
+    isBuy ? patTagL() : patTagS()
+
+qGrade(int q) =>
+    q >= 9 ? "A+" : q >= 8 ? "A" : q >= 7 ? "B+" : q >= 6 ? "B" : q >= 5 ? "C" : "D"
+
+bool conf = barstate.isconfirmed
+bool bodyMinOk = atr <= 0 or body >= minBodyAtr * atr
+
+sigL = bull and can and bodyOk and bodyMinOk and inSess and extL and htfL and closeBuyOk and cdlGateL and volOk and conf
+sigS = bear and can and bodyOk and bodyMinOk and inSess and extS and htfS and closeSellOk and cdlGateS and volOk and conf
+
+// Pure range entries when trend flat but range clue is strong (kept, still need volume/body)
+bool rangeOnlyL = rangeOn and can and bodyOk and bodyMinOk and inSess and conf and rangeBuyClue and closeBuyOk and volOk and (not needCdl or cdlBuy or spr or sos) and (emaF >= emaS or sos)
+bool rangeOnlyS = rangeOn and can and bodyOk and bodyMinOk and inSess and conf and rangeSellClue and closeSellOk and volOk and (not needCdl or cdlSell or utd or sow) and (emaF <= emaS or sow)
+
+sigL := sigL or rangeOnlyL
+sigS := sigS or rangeOnlyS
+
+// Best-strong filter: SMC clue + quality will be applied at store time; also require HTF when bestOnly
+bool smcClueL = rangeBuyClue or (showFvg and not na(fgBBot) and low <= fgBTop and high >= fgBBot) or bosUp or chUp
+bool smcClueS = rangeSellClue or (showFvg and not na(fgSBot) and high >= fgSBot and low <= fgSTop) or bosDn or chDn
+if bestOnly
+    sigL := sigL and smcClueL and (not needHtf or htfL)
+    sigS := sigS and smcClueS and (not needHtf or htfS)
+
+// ── Best strong+ : pullback entries with the trend (more signals) ──
+float pbTouchLo = ta.lowest(low, pbBars)
+float pbTouchHi = ta.highest(high, pbBars)
+bool canPb = (bar_index - lastB) >= math.max(3, int(gapBars / 2))
+bool pbBuy  = pbOn and canPb and conf and emaF > emaS and close > emaF and close > open and pbTouchLo <= emaF + pbTolAtr * atr and mkBias >= pbBiasMin and closeBuyOk and bodyMinOk and inSess and extL and htfL and (not needVol or volAvg <= 0 or volume >= volAvg * pbVolMin) and (cdlBuy or smcClueL)
+bool pbSell = pbOn and canPb and conf and emaF < emaS and close < emaF and close < open and pbTouchHi >= emaF - pbTolAtr * atr and mkBias <= -pbBiasMin and closeSellOk and bodyMinOk and inSess and extS and htfS and (not needVol or volAvg <= 0 or volume >= volAvg * pbVolMin) and (cdlSell or smcClueS)
+isPbL := pbBuy and not sigL
+isPbS := pbSell and not sigS
+sigL := sigL or pbBuy
+sigS := sigS or pbSell
+
+// ── Best strong+ : direction gate (fewer wrong-way signals) ──
+bool dirOkL = not dirGateOn or mkBias > -dirGateMin
+bool dirOkS = not dirGateOn or mkBias < dirGateMin
+// v5.26: best signals must be WITH the market, not just "not strongly against"
+if sameDirOnly
+    dirOkL := mkBias > 0
+    dirOkS := mkBias < 0
+bool emaOkL = not needEmaAlign or (cmpF > cmpS and emaF > emaS)
+bool emaOkS = not needEmaAlign or (cmpF < cmpS and emaF < emaS)
+bool confL = true
+bool confS = true
+if confirmBars >= 2
+    confL := close > close[1]
+    confS := close < close[1]
+if confirmBars >= 3
+    confL := confL and close[1] > close[2]
+    confS := confS and close[1] < close[2]
+bool stOkL = not structGateOn or mkC4 >= 0 or bosUp or chUp
+bool stOkS = not structGateOn or mkC4 <= 0 or bosDn or chDn
+sigL := sigL and dirOkL and stOkL and emaOkL and confL
+sigS := sigS and dirOkS and stOkS and emaOkS and confS
+
+if sigL or sigS
+    lastB := bar_index
+
+fmt(p) => str.tostring(p, "#." + str.repeat("0", priceDigits))
+
+// "EMA 50 > EMA 200 (+3.45)" and "1.20 (0.80 ATR) STRONG"
+cmpTxt() =>
+    float d = cmpF - cmpS
+    "EMA " + str.tostring(cmpFast) + (d > 0 ? " > " : d < 0 ? " < " : " = ") + "EMA " + str.tostring(cmpSlow) + "  (" + (d >= 0 ? "+" : "") + str.tostring(d, "0.00") + ")"
+bodyTxt() =>
+    float b = math.abs(close - open)
+    string sz = atr <= 0 ? "" : (b >= 0.8 * atr ? " STRONG" : b >= 0.5 * atr ? " medium" : b >= 0.32 * atr ? " small" : " tiny")
+    str.tostring(b, "0.00") + (atr > 0 ? "  (" + str.tostring(b / atr, "0.00") + " ATR)" + sz : "")
+
+// Last 8 signals
+var float[] entries = array.new_float(8, na)
+var float[] sls     = array.new_float(8, na)
+var float[] tp1s    = array.new_float(8, na)
+var float[] tp2s    = array.new_float(8, na)
+var float[] tp3s    = array.new_float(8, na)
+var bool[]  isBuys  = array.new_bool(8, false)
+var int[]   sigBars = array.new_int(8, 0)
+var int[]   stat    = array.new_int(8, 9)
+var bool[]  hit1    = array.new_bool(8, false)
+var bool[]  hit2    = array.new_bool(8, false)
+var bool[]  hit3    = array.new_bool(8, false)
+var label[] mainLbls = array.new_label(8, na)
+var string[] tags   = array.new_string(8, "")
+var int[]    qScores = array.new_int(8, 0)
+var int sigCount = 0
+
+boxText(int i) =>
+    bool buy = array.get(isBuys, i)
+    string tag = array.get(tags, i)
+    int q = array.get(qScores, i)
+    string qLine = showQScore ? ("Q" + str.tostring(q) + " " + qGrade(q) + (q >= 8 ? " ★" : q >= 6 ? " ●" : "") + "\n") : ""
+    qLine + (buy ? "▲ STRONG BUY" : "▼ STRONG SELL") + (tag != "" ? " [" + tag + "]" : "") + "\nE: " + fmt(array.get(entries, i)) + "\n" + (array.get(stat, i) == -1 ? "✗ " : "") + "SL: " + fmt(array.get(sls, i)) + "\n" + (array.get(hit1, i) ? "✓ " : "") + "TP1: " + fmt(array.get(tp1s, i)) + "\n" + (array.get(hit2, i) ? "✓ " : "") + "TP2: " + fmt(array.get(tp2s, i)) + "\n" + (array.get(hit3, i) ? "✓ " : "") + "TP3: " + fmt(array.get(tp3s, i))
+
+if sigL or sigS
+    int qNow = calcQ(sigL)
+    // Optional: skip low-quality STRONG from display/storage
+    if minQShow == 0 or qNow >= minQShow
+        e = close
+        // Range SPR/UTD: SL beyond wick; else classic
+        float sRaw = sigL ? (spr ? low - atr * 0.15 : low - atr * 0.3) - spreadBuf : (utd ? high + atr * 0.15 : high + atr * 0.3) + spreadBuf
+        r = math.max(math.abs(e - sRaw), atr * (useM1 ? m1MinRisk : 0.5))
+        r := math.max(r, 3.0 * spreadBuf / tp1R)
+        float qMul = boostTpByQ and qNow >= 7 ? (qNow >= 9 ? 1.15 : 1.08) : 1.0
+        s = sigL ? e - r : e + r
+        t1 = sigL ? e + r * tp1R : e - r * tp1R
+        t2 = sigL ? e + r * tp2R * qMul : e - r * tp2R * qMul
+        t3 = sigL ? e + r * tp3R * qMul : e - r * tp3R * qMul
+        idx = sigCount % 8
+        array.set(entries, idx, e)
+        array.set(sls, idx, s)
+        array.set(tp1s, idx, t1)
+        array.set(tp2s, idx, t2)
+        array.set(tp3s, idx, t3)
+        array.set(isBuys, idx, sigL)
+        array.set(sigBars, idx, bar_index)
+        array.set(stat, idx, 0)
+        array.set(hit1, idx, false)
+        array.set(hit2, idx, false)
+        array.set(hit3, idx, false)
+        array.set(tags, idx, sigL ? patTagL() : patTagS())
+        array.set(qScores, idx, qNow)
+        // Color by quality: A/A+ brighter
+        col = sigL ? (qNow >= 8 ? color.lime : qNow >= 6 ? color.green : color.olive) : (qNow >= 8 ? color.fuchsia : qNow >= 6 ? color.red : color.maroon)
+        sty = sigL ? label.style_label_up : label.style_label_down
+        ypos = sigL ? low : high
+        array.set(mainLbls, idx, label.new(bar_index, ypos, boxText(idx), style=sty, color=col, textcolor=color.white, size=size.small))
+        if tgOn
+            string tgTxt = (sigL ? "STRONG BUY " : "STRONG SELL ") + syminfo.ticker + " " + timeframe.period + (patTagFor(sigL) != "" ? " [" + patTagFor(sigL) + "]" : "") + "\\nQ" + str.tostring(qNow) + " " + qGrade(qNow) + "\\nEntry: " + fmt(e) + "\\nSL: " + fmt(s) + "\\nTP1: " + fmt(t1) + "\\nTP2: " + fmt(t2) + "\\nTP3: " + fmt(t3)
+            alert("{\"chat_id\":\"" + tgChat + "\",\"text\":\"" + tgTxt + "\"}", alert.freq_once_per_bar_close)
+        sigCount += 1
+
+// Tick targets
+if sigCount > 0
+    for i = 0 to 7
+        if array.get(stat, i) == 0 and bar_index > array.get(sigBars, i)
+            bool buy = array.get(isBuys, i)
+            bool h1 = array.get(hit1, i)
+            bool h2 = array.get(hit2, i)
+            bool h3 = array.get(hit3, i)
+            bool slHit = buy ? low <= array.get(sls, i) : high >= array.get(sls, i)
+            bool n1 = buy ? high >= array.get(tp1s, i) : low <= array.get(tp1s, i)
+            bool n2 = buy ? high >= array.get(tp2s, i) : low <= array.get(tp2s, i)
+            bool n3 = buy ? high >= array.get(tp3s, i) : low <= array.get(tp3s, i)
+            bool changed = false
+            if slHit and not h1 and not n1
+                array.set(stat, i, -1)
+                changed := true
+            else
+                if n1 and not h1
+                    array.set(hit1, i, true)
+                    changed := true
+                if n2 and not h2
+                    array.set(hit2, i, true)
+                    changed := true
+                if n3 and not h3
+                    array.set(hit3, i, true)
+                    array.set(stat, i, 3)
+                    changed := true
+            if changed
+                label lb = array.get(mainLbls, i)
+                if not na(lb)
+                    label.set_text(lb, boxText(i))
+                    if array.get(stat, i) == -1
+                        label.set_color(lb, color.maroon)
+
+plot(emaF, "EMA fast", color=color.blue)
+plot(emaS, "EMA slow", color=color.orange)
+plot(useM1 ? emaH : na, "Higher-trend EMA (M1)", color=color.new(color.gray, 40))
+
+// Labels on the 3 EMA lines (last bar only)
+var label emaLbF = na
+var label emaLbS = na
+var label emaLbH = na
+if barstate.islast
+    label.delete(emaLbF)
+    label.delete(emaLbS)
+    label.delete(emaLbH)
+    if showEmaLbl
+        emaLbF := label.new(bar_index + emaLblOff, emaF, "EMA fast " + str.tostring(fastLen) + "  " + fmt(emaF), style=label.style_label_left, color=color.new(color.blue, 20), textcolor=color.white, size=size.small)
+        emaLbS := label.new(bar_index + emaLblOff, emaS, "EMA slow " + str.tostring(slowLen) + "  " + fmt(emaS), style=label.style_label_left, color=color.new(color.orange, 20), textcolor=color.white, size=size.small)
+        if useM1
+            emaLbH := label.new(bar_index + emaLblOff, emaH, "Higher-trend EMA " + str.tostring(m1HtfLen) + "  " + fmt(emaH), style=label.style_label_left, color=color.new(color.gray, 20), textcolor=color.white, size=size.small)
+
+// Range box (last bar only)
+var box rBox = na
+if barstate.islast
+    if not na(rBox)
+        box.delete(rBox)
+    if showRangeBox and inRange
+        int xLeft = math.max(0, bar_index - math.min(accLen, 80))
+        rBox := box.new(xLeft, hiR, bar_index + 2, loR, border_color=color.new(color.purple, 30), bgcolor=color.new(color.purple, 92), border_width=1)
+
+// Liquidity sweep: wick takes out the last swing high / low, the candle closes back inside
+bool sweepHi = conf and ((not na(lastSH) and high > lastSH and close < lastSH) or (sweepRange and utd))
+bool sweepLo = conf and ((not na(lastSL) and low < lastSL and close > lastSL) or (sweepRange and spr))
+// badge icons: sweep high = red badge, dark down arrow, above the candle | sweep low = green badge, dark up arrow, below it
+// Sweeps that are close together are combined: only the highest sweep high / lowest sweep low of a cluster keeps its icon
+var label swHiLb = na
+var int   swHiBar = na
+var float swHiPx = na
+var label swLoLb = na
+var int   swLoBar = na
+var float swLoPx = na
+if showSweep and sweepHi
+    if not na(swHiBar) and bar_index - swHiBar <= sweepGap
+        if high > swHiPx
+            label.set_xy(swHiLb, bar_index, high)
+            swHiPx := high
+            swHiBar := bar_index
+    else
+        swHiLb := label.new(bar_index, high, sweepText ? "Sweep\n▼" : "▼", style=label.style_label_down, color=color.new(#FF2D46, 0), textcolor=#222222, size=size.small)
+        swHiPx := high
+        swHiBar := bar_index
+if showSweep and sweepLo
+    if not na(swLoBar) and bar_index - swLoBar <= sweepGap
+        if low < swLoPx
+            label.set_xy(swLoLb, bar_index, low)
+            swLoPx := low
+            swLoBar := bar_index
+    else
+        swLoLb := label.new(bar_index, low, sweepText ? "▲\nSweep" : "▲", style=label.style_label_up, color=color.new(#1DD3A7, 0), textcolor=#222222, size=size.small)
+        swLoPx := low
+        swLoBar := bar_index
+alertcondition(sweepHi, title="Sweep high", message="SWEEP HIGH {{ticker}} {{interval}} GoldSMC v5.25")
+alertcondition(sweepLo, title="Sweep low", message="SWEEP LOW {{ticker}} {{interval}} GoldSMC v5.25")
+
+plotshape(sigL, title="Buy", style=shape.triangleup, location=location.belowbar, color=color.lime, size=size.small)
+plotshape(sigS, title="Sell", style=shape.triangledown, location=location.abovebar, color=color.red, size=size.small)
+// Tiny markers for pattern type on signal bar
+plotshape(sigL and bullEng, title="BEN", style=shape.circle, location=location.belowbar, color=color.new(color.lime, 30), size=size.tiny)
+plotshape(sigS and bearEng, title="BRE", style=shape.circle, location=location.abovebar, color=color.new(color.red, 30), size=size.tiny)
+
+// ── Candlestick pattern name labels (all bars, not only STRONG signals) ──
+string cdlName = ""
+bool   cdlBull = false
+if bullEng
+    cdlName := "BEN"
+    cdlBull := true
+else if bearEng
+    cdlName := "BRE"
+    cdlBull := false
+else if mornStar
+    cdlName := "MOS"
+    cdlBull := true
+else if eveStar
+    cdlName := "EVS"
+    cdlBull := false
+else if not cdlMajorOnly and hammer
+    cdlName := "HAM"
+    cdlBull := true
+else if not cdlMajorOnly and shoot
+    cdlName := "SHS"
+    cdlBull := false
+else if spr
+    cdlName := "SPR"
+    cdlBull := true
+else if sos
+    cdlName := "SOS"
+    cdlBull := true
+else if utd
+    cdlName := "UTD"
+    cdlBull := false
+else if sow
+    cdlName := "SOW"
+    cdlBull := false
+
+bool cdlShow = showCdlNames and cdlName != "" and conf and bar_index >= last_bar_index - cdlLookback
+
+var label[] cdlLbls = array.new_label()
+// On each confirmed pattern bar, push a name label
+if cdlShow
+    color cCol = cdlBull ? color.new(color.lime, 20) : color.new(color.red, 20)
+    label lb = label.new(bar_index, cdlBull ? low : high, cdlName, style=cdlBull ? label.style_label_up : label.style_label_down, color=color.new(color.black, 70), textcolor=cCol, size=size.tiny)
+    array.push(cdlLbls, lb)
+    if array.size(cdlLbls) > cdlMaxLbl
+        label.delete(array.shift(cdlLbls))
+
+alertcondition(sigL, title="Strong Buy", message="STRONG BUY {{ticker}} {{interval}} GoldSMC v5.25")
+alertcondition(sigS, title="Strong Sell", message="STRONG SELL {{ticker}} {{interval}} GoldSMC v5.25")
+
+// ── Forecast drift per bar: trend slope + market direction ──
+float fcSlope = ta.linreg(close, fcLen, 0) - ta.linreg(close, fcLen, 1)
+float fcDrift = fcSlope * fcDamp + (emaF > emaS ? 1.0 : -1.0) * 0.03 * atr
+if fcUseBias
+    fcDrift := fcSlope * fcDamp + (mkBias / 100.0) * fcBiasW * atr
+
+declutter(float[] p, float gap) =>
+    int n = array.size(p)
+    int[] ord = array.sort_indices(p, order.ascending)
+    float[] d = array.copy(p)
+    for k = 1 to n - 1
+        int a = array.get(ord, k - 1)
+        int b = array.get(ord, k)
+        float lo = array.get(d, a) + gap
+        if array.get(d, b) < lo
+            array.set(d, b, lo)
+    d
+
+
+// ── Live Entry / SL / TP lines + boxes (always redrawn on last bar so they stay on top) ──
+var line[]  lvL = array.new_line()
+var label[] lvB = array.new_label()
+var box[]   lvX = array.new_box()
+var line[]  fcL = array.new_line()
+var label   fcLab = na
+
+if barstate.islast
+    // clear previous live objects
+    while array.size(lvL) > 0
+        line.delete(array.pop(lvL))
+    while array.size(lvB) > 0
+        label.delete(array.pop(lvB))
+    while array.size(lvX) > 0
+        box.delete(array.pop(lvX))
+    while array.size(fcL) > 0
+        line.delete(array.pop(fcL))
+    label.delete(fcLab)
+
+    // Live swing structure lines (last HH/HL/LH/LL levels → right)
+    if showLiveSw
+        if not na(lastSH) and not na(shBar)
+            int xs = math.max(shBar, bar_index - 300)
+            array.push(lvL, line.new(xs, lastSH, bar_index + liveExt, lastSH, color=color.new(color.teal, 0), width=2, style=line.style_dashed, extend=extend.right))
+            array.push(lvB, label.new(bar_index + liveExt, lastSH, lastHTag + " " + fmt(lastSH), style=label.style_label_left, color=color.new(color.teal, 20), textcolor=color.white, size=size.small))
+        if not na(lastSL) and not na(slBar)
+            int xs2 = math.max(slBar, bar_index - 300)
+            array.push(lvL, line.new(xs2, lastSL, bar_index + liveExt, lastSL, color=color.new(color.orange, 0), width=2, style=line.style_dashed, extend=extend.right))
+            array.push(lvB, label.new(bar_index + liveExt, lastSL, lastLTag + " " + fmt(lastSL), style=label.style_label_left, color=color.new(color.orange, 20), textcolor=color.white, size=size.small))
+
+    if sigCount > 0
+        int li = (sigCount - 1) % 8
+        int sb = array.get(sigBars, li)
+        int age = bar_index - sb
+        // Draw as long as we have a real signal stored (stat 0 running, -1 stopped, 3 done)
+        if sb > 0 and age >= 0 and age <= 500
+            bool  b   = array.get(isBuys, li)
+            float e   = array.get(entries, li)
+            float s0  = array.get(sls, li)
+            float t1  = array.get(tp1s, li)
+            float t2  = array.get(tp2s, li)
+            float t3  = array.get(tp3s, li)
+            bool  h1  = array.get(hit1, li)
+            bool  h2  = array.get(hit2, li)
+            bool  h3  = array.get(hit3, li)
+            bool  stp = array.get(stat, li) == -1
+            float sn  = trailSl ? (h2 ? t1 : h1 ? e : s0) : s0
+            int   x0  = math.max(sb, bar_index - 400)
+            int   x1  = bar_index + liveExt
+
+            // Boxes + short lines FIXED on the signal candle (do not jump to live bar)
+            int bx0 = sb
+            int bx1 = sb + boxLen
+            int lx0 = sb
+            int lx1 = sb + lvlLen
+            if showBoxes
+                // Risk + TP boxes at signal candle (default fill ON)
+                int ft = boxFill ? boxTransp : 100
+                int ftH = boxFill ? math.max(0, boxTransp - 25) : 100
+                array.push(lvX, box.new(bx0, b ? e : sn, bx1, b ? sn : e, border_color=color.new(#FF3B5C, 0), border_width=1, bgcolor=color.new(#FF3B5C, ft)))
+                array.push(lvX, box.new(bx0, b ? t1 : e, bx1, b ? e : t1, border_color=color.new(#00E676, 0), border_width=1, bgcolor=color.new(#00E676, h1 ? ftH : ft)))
+                array.push(lvX, box.new(bx0, b ? t2 : t1, bx1, b ? t1 : t2, border_color=color.new(#00C853, 0), border_width=1, bgcolor=color.new(#00C853, h2 ? ftH : ft)))
+                array.push(lvX, box.new(bx0, b ? t3 : t2, bx1, b ? t2 : t3, border_color=color.new(#1DE9B6, 0), border_width=1, bgcolor=color.new(#1DE9B6, h3 ? ftH : ft)))
+            array.push(lvL, line.new(lx0, e,  lx1, e,  color=#2D8CFF, width=2))
+            array.push(lvL, line.new(lx0, sn, lx1, sn, color=stp ? color.maroon : #FF3B5C, width=2))
+            array.push(lvL, line.new(lx0, t1, lx1, t1, color=#00E676, width=2))
+            array.push(lvL, line.new(lx0, t2, lx1, t2, color=#00C853, width=2))
+            array.push(lvL, line.new(lx0, t3, lx1, t3, color=#1DE9B6, width=2))
+            if sn != s0
+                array.push(lvL, line.new(lx0, s0, lx1, s0, color=color.new(#FF3B5C, 55), width=1, style=line.style_dotted))
+
+            // Labels at end of short lines
+            float[] dy = declutter(array.from(e, sn, t1, t2, t3), lblSep * atr)
+            string slTxt = stp ? "✗ SL " + fmt(sn) : (sn != s0 ? (h2 ? "SL→TP1 " : "SL→BE ") + fmt(sn) : "SL " + fmt(sn))
+            string tag = array.get(tags, li)
+            array.push(lvB, label.new(lx1, array.get(dy, 0), "ENTRY " + fmt(e), style=label.style_label_left, color=#2D8CFF, textcolor=color.white, size=size.small))
+            array.push(lvB, label.new(lx1, array.get(dy, 1), slTxt, style=label.style_label_left, color=stp ? color.maroon : #FF3B5C, textcolor=color.white, size=size.small))
+            array.push(lvB, label.new(lx1, array.get(dy, 2), (h1 ? "✓ TP1 " : "TP1 ") + fmt(t1), style=label.style_label_left, color=#00E676, textcolor=color.black, size=size.small))
+            array.push(lvB, label.new(lx1, array.get(dy, 3), (h2 ? "✓ TP2 " : "TP2 ") + fmt(t2), style=label.style_label_left, color=#00C853, textcolor=color.white, size=size.small))
+            array.push(lvB, label.new(lx1, array.get(dy, 4), (h3 ? "✓ TP3 " : "TP3 ") + fmt(t3), style=label.style_label_left, color=#1DE9B6, textcolor=color.black, size=size.small))
+            // Signal box: BUY under, SELL above
+            float sigY = b ? math.min(e, sn) - atr * 0.25 : math.max(e, sn) + atr * 0.25
+            int qL = array.get(qScores, li)
+            string sigTxt = (showQScore ? ("Q" + str.tostring(qL) + " " + qGrade(qL) + "\n") : "") + (b ? "▲ BUY" : "▼ SELL") + (tag != "" ? " [" + tag + "]" : "") + "\nE " + fmt(e) + "  SL " + fmt(sn)
+            array.push(lvB, label.new(sb, sigY, sigTxt, style=b ? label.style_label_up : label.style_label_down, color=b ? color.green : color.red, textcolor=color.white, size=size.small))
+
+    // Forecast (optional)
+    if showFc and not na(fcDrift)
+        color fcCol = fcDrift >= 0 ? #00C853 : #FF3B5C
+        float px = close
+        int   bx = bar_index
+        for k = 1 to 6
+            float hk = fcBars * k / 6.0
+            int   xk = bar_index + int(math.round(hk))
+            float cy = close + fcDrift * hk
+            float bd = atr * math.sqrt(math.max(hk, 1.0)) * 0.5
+            array.push(fcL, line.new(bx, px, xk, cy, color=fcCol, width=4, style=line.style_solid))
+            array.push(fcL, line.new(bar_index, close, xk, cy + bd, color=color.new(fcCol, 40), width=2, style=line.style_dashed))
+            array.push(fcL, line.new(bar_index, close, xk, cy - bd, color=color.new(fcCol, 40), width=2, style=line.style_dashed))
+            px := cy
+            bx := xk
+        fcLab := label.new(bx + 1, px, "Forecast " + (fcDrift >= 0 ? "▲ " : "▼ ") + fmt(px) + "  (" + str.tostring(fcBars) + " bars)", style=label.style_label_left, color=fcCol, textcolor=color.white, size=size.normal)
+
+alertcondition(ta.crossover(mkBias, dirWeak), "Market direction turns BULLISH", "GoldSMC {{ticker}} {{interval}}: market direction BULLISH")
+alertcondition(ta.crossunder(mkBias, -dirWeak), "Market direction turns BEARISH", "GoldSMC {{ticker}} {{interval}}: market direction BEARISH")
+
+// ── Live market direction panel (updates on every tick) ──
+mkPos = dirPos == "Top left" ? position.top_left : dirPos == "Bottom right" ? position.bottom_right : dirPos == "Bottom left" ? position.bottom_left : position.top_right
+var table mkT = table.new(mkPos, 2, 11, bgcolor=color.new(color.black, 15), border_width=1, frame_color=color.new(color.gray, 55), frame_width=1)
+if barstate.islast and showDir
+    float mkTgt = close + fcDrift * fcBars
+    float mkBand = atr * math.sqrt(fcBars) * 0.5
+    string mkArrow = mkBias >= dirWeak ? "▲ " : mkBias <= -dirWeak ? "▼ " : "◆ "
+    table.cell(mkT, 0, 0, "MARKET DIRECTION", text_color=color.white, text_size=size.small, text_halign=text.align_left, bgcolor=color.new(color.gray, 60))
+    table.cell(mkT, 1, 0, mkArrow + mkTxt, text_color=mkCol, text_size=size.normal, text_halign=text.align_left, bgcolor=color.new(color.gray, 60))
+    table.cell(mkT, 0, 1, "Bias score", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 1, (mkBias >= 0 ? "+" : "") + str.tostring(mkBias, "0") + " / 100   (" + str.tostring(mkAgree) + "/6 agree)", text_color=mkCol, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 2, "EMA trend", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 2, emaF > emaS ? "Up (fast above slow)" : "Down (fast below slow)", text_color=emaF > emaS ? color.lime : color.red, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 3, "HTF " + dirTf, text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 3, mkC3 > 0 ? "Bullish" : mkC3 < 0 ? "Bearish" : "Mixed", text_color=mkC3 > 0 ? color.lime : mkC3 < 0 ? color.red : color.gray, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 4, "Structure", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 4, mkC4 > 0 ? "HH + HL (up)" : mkC4 < 0 ? "LH + LL (down)" : "Mixed", text_color=mkC4 > 0 ? color.lime : mkC4 < 0 ? color.red : color.gray, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 5, "RSI 14", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 5, str.tostring(mkRsi, "0.0"), text_color=mkRsi > 55 ? color.lime : mkRsi < 45 ? color.red : color.white, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 6, "Volume", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 6, volAvg > 0 ? str.tostring(volume / volAvg, "0.00") + "x average" : "-", text_color=color.white, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 7, "Forecast " + str.tostring(fcBars) + " bars", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 7, fmt(mkTgt) + "  (" + (mkTgt >= close ? "+" : "") + str.tostring((mkTgt - close) / atr, "0.0") + " ATR)", text_color=mkTgt >= close ? color.lime : color.red, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 8, "Likely range", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 8, fmt(mkTgt - mkBand) + "  –  " + fmt(mkTgt + mkBand), text_color=color.white, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 9, "EMA " + str.tostring(cmpFast) + " vs " + str.tostring(cmpSlow), text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 9, (cmpF > cmpS ? "above (+" : "below (") + str.tostring(cmpF - cmpS, "0.00") + ")", text_color=cmpF > cmpS ? color.lime : color.red, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 0, 10, "Live candle body", text_color=color.silver, text_size=size.small, text_halign=text.align_left)
+    table.cell(mkT, 1, 10, bodyTxt(), text_color=close >= open ? color.lime : color.red, text_size=size.small, text_halign=text.align_left)
+
+// ── Accumulation Volume Profile + POC (drawn on last bar) ──
+var line[]  vpLn = array.new_line()
+var box[]   vpBx = array.new_box()
+var label   vpPocLb = na
+var label[] vpLbs = array.new_label()
+if barstate.islast and vpOn and vpLook >= 10 and vpRows >= 8
+    while array.size(vpLn) > 0
+        line.delete(array.pop(vpLn))
+    while array.size(vpBx) > 0
+        box.delete(array.pop(vpBx))
+    label.delete(vpPocLb)
+    while array.size(vpLbs) > 0
+        label.delete(array.pop(vpLbs))
+    float pMax = ta.highest(high, vpLook)
+    float pMin = ta.lowest(low, vpLook)
+    float rowH = (pMax - pMin) / vpRows
+    if rowH > 0 and pMax > pMin
+        float[] bins = array.new_float(vpRows, 0.0)
+        float[] binsB = array.new_float(vpRows, 0.0)  // buy / up-bar volume
+        float[] binsS = array.new_float(vpRows, 0.0)  // sell / down-bar volume
+        float tot = 0.0
+        float totB = 0.0
+        float totS = 0.0
+        for i = 0 to vpLook - 1
+            float v = volume[i]
+            if v > 0
+                float h = high[i]
+                float l = low[i]
+                if h <= l
+                    h := l + syminfo.mintick
+                bool isBuy = close[i] >= open[i]
+                for r = 0 to vpRows - 1
+                    float rLow = pMin + r * rowH
+                    float rHigh = rLow + rowH
+                    float ov = math.min(h, rHigh) - math.max(l, rLow)
+                    if ov > 0
+                        float add = v * (ov / (h - l))
+                        array.set(bins, r, array.get(bins, r) + add)
+                        if isBuy
+                            array.set(binsB, r, array.get(binsB, r) + add)
+                            totB += add
+                        else
+                            array.set(binsS, r, array.get(binsS, r) + add)
+                            totS += add
+                        tot += add
+        if tot > 0
+            int pocIdx = 0
+            float maxB = 0.0
+            for r = 0 to vpRows - 1
+                float bv = array.get(bins, r)
+                if bv > maxB
+                    maxB := bv
+                    pocIdx := r
+            float poc = pMin + (pocIdx + 0.5) * rowH
+            // Value Area expand from POC
+            float target = tot * vpVaPct / 100.0
+            float vaVol = array.get(bins, pocIdx)
+            int lo = pocIdx
+            int hi = pocIdx
+            while vaVol < target and (lo > 0 or hi < vpRows - 1)
+                float up = hi < vpRows - 1 ? array.get(bins, hi + 1) : -1.0
+                float dn = lo > 0 ? array.get(bins, lo - 1) : -1.0
+                if up >= dn and up >= 0
+                    hi += 1
+                    vaVol += up
+                else if dn >= 0
+                    lo -= 1
+                    vaVol += dn
+                else
+                    break
+            float valP = pMin + lo * rowH
+            float vahP = pMin + (hi + 1) * rowH
+            int xL = bar_index - vpLook + 1
+            int xR = bar_index
+            int xH = bar_index + vpHistW
+            // Value Area soft box
+            if vpShowVa
+                array.push(vpBx, box.new(xL, vahP, xR, valP, border_color=color.new(color.blue, 70), bgcolor=vpVaCol, border_width=1, text="VA", text_size=size.tiny, text_color=color.blue))
+            // Histogram: cyan = buy (up bars), pink = sell (down bars) — same idea as TV delta profile
+            if vpShowHist and maxB > 0
+                for r = 0 to vpRows - 1
+                    float bv = array.get(bins, r)
+                    if bv <= 0
+                        continue
+                    float y0 = pMin + r * rowH
+                    float y1 = y0 + rowH
+                    float bBuy = array.get(binsB, r)
+                    float bSel = array.get(binsS, r)
+                    int wTot = int(math.round((bv / maxB) * vpHistW))
+                    if wTot < 1
+                        wTot := 1
+                    // split width by buy vs sell share
+                    int wBuy = bBuy + bSel > 0 ? int(math.round(wTot * (bBuy / (bBuy + bSel)))) : 0
+                    int wSel = wTot - wBuy
+                    if wBuy > 0
+                        array.push(vpBx, box.new(xR, y1, xR + wBuy, y0, border_color=color.new(vpHistCol, 40), bgcolor=color.new(vpHistCol, r == pocIdx ? 25 : 40), border_width=0))
+                    if wSel > 0
+                        array.push(vpBx, box.new(xR + wBuy, y1, xR + wBuy + wSel, y0, border_color=color.new(vpHistSell, 40), bgcolor=color.new(vpHistSell, r == pocIdx ? 25 : 40), border_width=0))
+            // POC line + label
+            if vpShowPoc
+                array.push(vpLn, line.new(xL, poc, xH, poc, color=vpPocCol, width=2, style=line.style_solid))
+                array.push(vpLn, line.new(xL, vahP, xH, vahP, color=color.new(color.blue, 40), width=1, style=line.style_dotted))
+                array.push(vpLn, line.new(xL, valP, xH, valP, color=color.new(color.blue, 40), width=1, style=line.style_dotted))
+                // Delta at POC row → buy/sell bias
+                float pocBuy = array.get(binsB, pocIdx)
+                float pocSel = array.get(binsS, pocIdx)
+                float dlt = pocBuy - pocSel
+                string dirTxt = dlt > 0 ? "BUY lean" : dlt < 0 ? "SELL lean" : "BALANCED"
+                color dirCol = dlt > 0 ? color.lime : dlt < 0 ? color.red : color.gray
+                float pocShare = pocBuy + pocSel > 0 ? 100.0 * pocBuy / (pocBuy + pocSel) : 50.0
+                string pocTxt = "POC " + fmt(poc)
+                if vpShowDir
+                    pocTxt := pocTxt + "  ·  " + dirTxt + "  (" + str.tostring(pocShare, "0") + "% buy)"
+                vpPocLb := label.new(xH + 1, poc, pocTxt, style=label.style_label_left, color=color.new(dirCol, 15), textcolor=color.white, size=size.small)
+                // Soft band around POC (shape zone)
+                float pocBand = atr * 0.15
+                array.push(vpBx, box.new(xL, poc + pocBand, xH, poc - pocBand, border_color=color.new(color.gray, 60), bgcolor=color.new(color.gray, 92), border_width=1, text="POC zone", text_size=size.tiny, text_color=color.gray))
+
+            
+
+
