@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GoldSMC guide</title><meta name="description" content="Complete Smart Money guide for gold: order blocks, FVG, sweeps, premium and discount, entry rules and checklists.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body><div class="wrap">
+<header class="top"><a class="logo" href="index.html">Gold<b>SMC</b></a><nav aria-label="Main"><a href="index.html">Home</a><a href="releases.html">Releases</a><a href="backtests.html">Backtest reports</a><a href="guide.html" aria-current="page">Guide</a><a href="about.html">About & Contact</a></nav></header>
+<div class="pagehead"><div class="eyebrow">Guide</div><h1 style="margin-top:10px">Complete Smart Money guide for gold</h1>
+<p>Order blocks, premium and discount, breakouts, chart labels and entry rules. For GoldSMC v7.x on TradingView and the MetaTrader 5 versions. Educational material only.</p></div>
+<div class="guide"><aside class="toc"><div class="t">Contents</div><nav aria-label="Guide contents"><a href="#s1">1. Quick Glossary</a><a href="#s2">2. Read the Chart in Five Steps</a><a href="#s3">3. Market Structure: HH, HL, LH, LL</a><a href="#s4">4. BOS and CHoCH</a><a href="#s5">5. Order Blocks: Bull OB and Bear OB</a><a href="#s6">6. Fair Value Gaps (FVG)</a><a href="#s7">7. Liquidity: Sweeps and Equal Highs / Lows</a><a href="#s8">8. Premium, Discount and Equilibrium</a><a href="#s9">9. Breakouts: BO▲ and BO▼</a><a href="#s10">10. Candle Codes &amp; Patterns</a><a href="#s11">11. Signals, Quality Score and Targets</a><a href="#s12">12. Three Golden Rules for Entering a Trade</a><a href="#s13">13. Strong BUY Candle Requirements</a><a href="#s14">14. Strong SELL Candle Requirements</a><a href="#s15">15. Range Patterns (Accumulation / Distribution)</a><a href="#s16">16. Trade Checklists</a><a href="#s17">17. Colours, Display Modes &amp; Key Settings</a><a href="#s18">18. MT5 EA Quick Setup (GoldSMC Pro)</a><a href="#s19">19. Common Questions</a></nav></aside><article class="doc"><h1 id="s1">1. Quick Glossary</h1>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Term</strong></td>
+<td><strong>What it is</strong></td>
+<td><strong>Where you see it</strong></td>
+</tr>
+<tr>
+<td><strong>HH / HL / LH / LL</strong></td>
+<td>Higher High, Higher Low, Lower High, Lower Low swing points</td>
+<td>Small labels at swing points</td>
+</tr>
+<tr>
+<td><strong>BOS</strong></td>
+<td>Break Of Structure: a close beyond the last swing in the direction of the trend</td>
+<td>BOS▲ / BOS▼ (aqua)</td>
+</tr>
+<tr>
+<td><strong>CHoCH</strong></td>
+<td>Change Of Character: the first close beyond a swing against the trend</td>
+<td>CHoCH▲ / CHoCH▼ (orange)</td>
+</tr>
+<tr>
+<td><strong>Bull OB</strong></td>
+<td>Bullish Order Block: the last bearish candle before an up-break</td>
+<td>Green outline box + “Bull OB”</td>
+</tr>
+<tr>
+<td><strong>Bear OB</strong></td>
+<td>Bearish Order Block: the last bullish candle before a down-break</td>
+<td>Red outline box + “Bear OB”</td>
+</tr>
+<tr>
+<td><strong>FVG</strong></td>
+<td>Fair Value Gap: a 3-candle gap left by a strong move</td>
+<td>Shaded box</td>
+</tr>
+<tr>
+<td><strong>Sweep▲ / Sweep▼</strong></td>
+<td>Liquidity sweep: a wick takes out a swing but the candle closes back inside</td>
+<td>Purple label + dotted line</td>
+</tr>
+<tr>
+<td><strong>Premium / Discount</strong></td>
+<td>Upper half (expensive) / Lower half (cheap) of the current range</td>
+<td>Red box / Green box</td>
+</tr>
+<tr>
+<td><strong>EQ</strong></td>
+<td>Equilibrium – the 50 % line of the range</td>
+<td>Dashed gray line</td>
+</tr>
+<tr>
+<td><strong>BO▲ / BO▼</strong></td>
+<td>Breakout: a close beyond the last confirmed breakout swing</td>
+<td>Yellow / orange label</td>
+</tr>
+<tr>
+<td><strong>STRONG BUY/SELL</strong></td>
+<td>High-conviction signal with Entry, SL and TP1–3</td>
+<td>Label + coloured signal box</td>
+</tr>
+<tr>
+<td><strong>Q</strong></td>
+<td>Signal quality score, 0 to 10</td>
+<td>Inside the signal box</td>
+</tr>
+</tbody>
+</table>
+<h1 id="s2">2. Read the Chart in Five Steps</h1>
+<ol>
+<li><strong>Trend:</strong> Are the swings making HH + HL (up) or LH + LL (down)? Is price above or below the 50 / 200 EMAs?</li>
+<li><strong>Location:</strong> Is price in Discount (look for buys) or Premium (look for sells)?</li>
+<li><strong>Zone:</strong> Is price returning to a Bull OB, a Bear OB or an unfilled FVG?</li>
+<li><strong>Trigger:</strong> A Sweep, then a CHoCH or BOS in your direction, then a confirming candle (BEN, HAM, MOS for buys; BRE, SHS, EVS for sells).</li>
+<li><strong>Signal:</strong> A STRONG BUY / SELL with a good Q (ideally ★ BEST + ✅ ENTER). Place the stop where the idea is wrong (beyond the OB or the sweep), take profits at TP1–3.</li>
+</ol>
+<h1 id="s3">3. Market Structure: HH, HL, LH, LL</h1>
+<p>A swing high is a candle whose high is the highest of the bars around it (default: 5 bars on each side – setting “Swing length”). The swing is only confirmed after those 5 bars, so its label appears a little late.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Label</strong></td>
+<td><strong>Meaning</strong></td>
+<td><strong>Reading</strong></td>
+</tr>
+<tr>
+<td><strong>HH</strong></td>
+<td>Swing high above the previous swing high</td>
+<td>Uptrend continues</td>
+</tr>
+<tr>
+<td><strong>HL</strong></td>
+<td>Swing low above the previous swing low</td>
+<td>Buyers defend higher levels</td>
+</tr>
+<tr>
+<td><strong>LH</strong></td>
+<td>Swing high below the previous swing high</td>
+<td>Downtrend continues</td>
+</tr>
+<tr>
+<td><strong>LL</strong></td>
+<td>Swing low below the previous swing low</td>
+<td>Sellers keep pushing</td>
+</tr>
+</tbody>
+</table>
+<p>HH + HL = uptrend. LH + LL = downtrend. The last swing high and the last swing low are drawn as live lines that run to the right.</p>
+<p><img loading="lazy" alt="Uptrend HH+HL, BOS, CHoCH diagrams" src="assets/guide/fig1.png" /></p>
+<p><em>Figure: Uptrend (HH+HL) • BOS = trend continues • CHoCH = first sign of reversal</em></p>
+<h1 id="s4">4. BOS and CHoCH</h1>
+<p>The rule in the script: a candle CLOSES beyond the last swing high (or low), and the candle before had not already been beyond it. A wick alone does not count.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Situation</strong></td>
+<td><strong>Result</strong></td>
+</tr>
+<tr>
+<td>Close above the last swing high while the trend was UP</td>
+<td><strong>BOS▲ (trend continues)</strong></td>
+</tr>
+<tr>
+<td>Close above the last swing high while the trend was DOWN</td>
+<td><strong>CHoCH▲ (script flips trend to UP)</strong></td>
+</tr>
+<tr>
+<td>Close below the last swing low while the trend was DOWN</td>
+<td><strong>BOS▼</strong></td>
+</tr>
+<tr>
+<td>Close below the last swing low while the trend was UP</td>
+<td><strong>CHoCH▼ (script flips trend to DOWN)</strong></td>
+</tr>
+</tbody>
+</table>
+<p>BOS is a continuation signal. CHoCH is the earliest sign of a reversal, and it is the event that creates a new Order Block.</p>
+<h1 id="s5">5. Order Blocks: Bull OB and Bear OB</h1>
+<p><strong>What it is.</strong> The last opposite candle before the move that broke structure. Big players are assumed to have left orders there, so price often reacts when it returns.</p>
+<p><strong>How the script finds it.</strong></p>
+<ul>
+<li>After a bullish BOS or CHoCH, it looks back up to 15 bars (setting “OB search bars”) for the most recent BEARISH candle. That full high-to-low range becomes the Bull OB (green outline).</li>
+<li>After a bearish BOS or CHoCH, it takes the most recent BULLISH candle → Bear OB (red outline).</li>
+<li>The box extends to the right while valid. The script keeps 2 per side. A candle that CLOSES through the whole box mitigates it – the box turns gray and is no longer valid.</li>
+</ul>
+<p><img loading="lazy" alt="Bullish and Bearish Order Block diagrams" src="assets/guide/fig2.png" /></p>
+<p><em>Figure: Bullish Order Block (demand) and Bearish Order Block (supply)</em></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td><strong>Bull OB (demand)</strong></td>
+<td><strong>Bear OB (supply)</strong></td>
+</tr>
+<tr>
+<td><strong>Idea</strong></td>
+<td>Look for BUYS when price returns into the box</td>
+<td>Look for SELLS when price returns into the box</td>
+</tr>
+<tr>
+<td><strong>Best location</strong></td>
+<td>Discount half of the range</td>
+<td>Premium half of the range</td>
+</tr>
+<tr>
+<td><strong>Extra confirmation</strong></td>
+<td>Sweep▲ + bullish candle (BEN/HAM/MOS) + STRONG BUY</td>
+<td>Sweep▼ + bearish candle (BRE/SHS/EVS) + STRONG SELL</td>
+</tr>
+<tr>
+<td><strong>Stop loss</strong></td>
+<td>Just below the box low</td>
+<td>Just above the box high</td>
+</tr>
+<tr>
+<td><strong>Invalid if</strong></td>
+<td>A candle closes below the box</td>
+<td>A candle closes above the box</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Tip:</strong> The first return into a fresh box is the strongest. An Order Block that overlaps an FVG is an even stronger zone.</p>
+<h1 id="s6">6. Fair Value Gaps (FVG)</h1>
+<ul>
+<li><strong>Bullish FVG:</strong> the low of candle 3 is above the high of candle 1, and candle 2 is bullish. The gap between them is the box.</li>
+<li><strong>Bearish FVG:</strong> the high of candle 3 is below the low of candle 1, and candle 2 is bearish.</li>
+<li><strong>Filled:</strong> a candle closes through the far side of the gap. A filled gap is no longer live.</li>
+<li><strong>Use:</strong> price often pulls back into an open gap before continuing. Use it as an entry area or as a target.</li>
+</ul>
+<p><img loading="lazy" alt="Fair Value Gap and Liquidity Sweep diagrams" src="assets/guide/fig3.png" /></p>
+<p><em>Figure: Bullish Fair Value Gap and Liquidity Sweep▲</em></p>
+<h1 id="s7">7. Liquidity: Sweeps and Equal Highs / Lows</h1>
+<ul>
+<li><strong>Sweep▲:</strong> a candle’s low goes below the last swing low but the candle closes back above it. Stop orders under the lows were taken → often precedes a rise.</li>
+<li><strong>Sweep▼:</strong> a candle’s high goes above the last swing high but the candle closes back below it → often precedes a fall.</li>
+<li>Each swing level is flagged only once. A sweep is a wick through the level and a close back inside. A breakout is a close beyond the level.</li>
+<li><strong>EQH / EQL:</strong> two swing highs (or lows) within 0.15 × ATR of each other. Many stop orders sit above/below them. Shown in FULL mode.</li>
+</ul>
+<h1 id="s8">8. Premium, Discount and Equilibrium</h1>
+<p><strong>How it is drawn.</strong> The script takes the current range from the last swing high to the last swing low.</p>
+<ul>
+<li>Equilibrium (EQ) = (last swing high + last swing low) / 2 → dashed gray line.</li>
+<li>Premium = EQ up to the last swing high → red box (price is expensive).</li>
+<li>Discount = last swing low up to EQ → green box (price is cheap).</li>
+</ul>
+<p><img loading="lazy" alt="Premium and Discount zones" src="assets/guide/fig4.png" /></p>
+<p><em>Figure: Premium (expensive – prefer SELL) and Discount (cheap – prefer BUY)</em></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Price is…</strong></td>
+<td><strong>Prefer</strong></td>
+<td><strong>Be careful with</strong></td>
+</tr>
+<tr>
+<td>In Discount, near a Bull OB</td>
+<td><strong>BUY setups</strong></td>
+<td>SELL setups</td>
+</tr>
+<tr>
+<td>In Premium, near a Bear OB</td>
+<td><strong>SELL setups</strong></td>
+<td>BUY setups</td>
+</tr>
+<tr>
+<td>Around EQ</td>
+<td>Wait for a clear trigger</td>
+<td>Early entries</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> The range is redrawn whenever a new swing forms. An old range can be stale after a strong trend – check that the last swing high and low are recent.</p>
+<h1 id="s9">9. Breakouts: BO▲ and BO▼</h1>
+<ul>
+<li>BO▲ (yellow): a candle closes above the last confirmed breakout swing high.</li>
+<li>BO▼ (orange): a candle closes below the last confirmed breakout swing low.</li>
+<li>Uses its own longer swing (default 10) and keeps the last 4 labels. Shown in FULL mode.</li>
+<li>Difference: BOS uses the 5-bar swings and changes the script’s trend state. A breakout does not. A Sweep closes back inside; a breakout closes beyond.</li>
+</ul>
+<h1 id="s10">10. Candle Codes &amp; Patterns</h1>
+<p>MT5 shows a three-letter code. TradingView shows the full name. A candle pattern is a clue, not a signal by itself – it matters most inside an Order Block, an FVG or after a sweep.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MT5</strong></td>
+<td><strong>TradingView</strong></td>
+<td><strong>Meaning</strong></td>
+</tr>
+<tr>
+<td><strong>BEN</strong></td>
+<td>Bull Engulf</td>
+<td>Green body engulfs the previous red body</td>
+</tr>
+<tr>
+<td><strong>BRE</strong></td>
+<td>Bear Engulf</td>
+<td>Red body engulfs the previous green body</td>
+</tr>
+<tr>
+<td><strong>HAM</strong></td>
+<td>Hammer</td>
+<td>Long lower wick (≥60 % of range); bullish after a decline</td>
+</tr>
+<tr>
+<td><strong>SHS</strong></td>
+<td>Shooting Star</td>
+<td>Long upper wick; bearish after a rise</td>
+</tr>
+<tr>
+<td><strong>MOS</strong></td>
+<td>Morning Star</td>
+<td>Three-candle bullish reversal</td>
+</tr>
+<tr>
+<td><strong>EVS</strong></td>
+<td>Evening Star</td>
+<td>Three-candle bearish reversal</td>
+</tr>
+<tr>
+<td><strong>DOJ</strong></td>
+<td>Doji</td>
+<td>Indecision – wait for the next candle</td>
+</tr>
+</tbody>
+</table>
+<h1 id="s11">11. Signals, Quality Score and Targets</h1>
+<ul>
+<li><strong>STRONG BUY / STRONG SELL:</strong> the signal engine agrees on trend, price versus the fast EMA, volume and a confirming candle, and respects the minimum gap between signals.</li>
+<li><strong>Q (quality 0–10):</strong> counts how many checks agree (trend, higher timeframe, slope, volume, candle strength, pattern, RSI). A+ = 8–10, A = 6–7, B = 4–5.</li>
+<li><strong>Entry / SL / TP1–3:</strong> Entry is the signal candle close. Stop sits beyond the signal candle (~0.3 × ATR). Targets are multiples of the risk, pulled in before the nearest swing.</li>
+<li><strong>★ BEST:</strong> when several signals form in a cluster, the best one is starred.</li>
+<li><strong>WATCH:</strong> a setup is forming but one condition is still missing – not an entry.</li>
+</ul>
+<p><img loading="lazy" alt="Example of STRONG BUY and STRONG SELL signal boxes on chart" src="assets/guide/fig5.png" /></p>
+<p><em>Figure: Real chart example showing STRONG BUY / SELL boxes with Entry, SL and TP levels</em></p>
+<h1 id="s12">12. Three Golden Rules for Entering a Trade</h1>
+<p>These rules come from the detailed entry guide and are the practical filter you should apply every time:</p>
+<ol>
+<li><strong>Enter only a STRONG signal that is marked ★ BEST.</strong> Any signal labelled ⛔ SKIP (weaker) must be ignored.</li>
+<li><strong>Wait for the candle to close, then read the box.</strong> It must say ✅ ENTER. If it says ⏳ LATE, wait for a pullback.</li>
+<li><strong>Always place the Stop Loss exactly where the box shows,</strong> and take profit at TP1 / TP2 / TP3 according to the plan.</li>
+</ol>
+<h1 id="s13">13. Strong BUY Candle Requirements</h1>
+<p>In the default (EA-Match) mode a BUY signal must satisfy all of the following:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Condition</strong></td>
+<td><strong>Meaning / Detail</strong></td>
+</tr>
+<tr>
+<td><strong>EMA 50 &gt; EMA 200</strong></td>
+<td>Uptrend confirmed by the two exponential moving averages</td>
+</tr>
+<tr>
+<td><strong>Bullish candle pattern</strong></td>
+<td>Bullish Engulfing (BEN), Hammer (HAM) or Morning Star (MOS)</td>
+</tr>
+<tr>
+<td><strong>Body size ≥ 0.30 × ATR</strong></td>
+<td>Filters out tiny, weak candles (Doji-like). ATR adapts automatically to volatility</td>
+</tr>
+<tr>
+<td><strong>Close in upper 60 % of range</strong></td>
+<td>(Close − Low) ÷ (High − Low) ≥ 0.60 – buyers finished in control</td>
+</tr>
+<tr>
+<td><strong>Not too far from EMA 50</strong></td>
+<td>Distance ≤ 2.2 × ATR – avoids chasing extended moves</td>
+</tr>
+<tr>
+<td><strong>SMC confluence</strong></td>
+<td>Liquidity Sweep within last 8 candles, or FVG + OB, or OB tap</td>
+</tr>
+<tr>
+<td><strong>Higher-timeframe OK</strong></td>
+<td>M15 (or configured HTF) is not in a clear downtrend</td>
+</tr>
+<tr>
+<td><strong>Time filter</strong></td>
+<td>No signals during restricted server hours (default 18–19)</td>
+</tr>
+<tr>
+<td><strong>Minimum gap</strong></td>
+<td>At least 5 minutes from the previous signal</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Body-size example (ATR = 2.00)</strong></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Candle</strong></td>
+<td><strong>Body</strong></td>
+<td><strong>Result</strong></td>
+</tr>
+<tr>
+<td>Open 3748.00 → Close 3748.50</td>
+<td>0.50 (&lt; 0.60)</td>
+<td><strong>FAIL</strong></td>
+</tr>
+<tr>
+<td>Open 3748.00 → Close 3748.90</td>
+<td>0.90 (≥ 0.60)</td>
+<td><strong>PASS</strong></td>
+</tr>
+</tbody>
+</table>
+<h1 id="s14">14. Strong SELL Candle Requirements</h1>
+<p>Exactly the mirror image of the BUY rules:</p>
+<ul>
+<li>EMA 50 &lt; EMA 200 (downtrend)</li>
+<li>Bearish pattern: BRE / SHS / EVS</li>
+<li>Body ≥ 0.30 × ATR and close in the lower 40 % of the candle range</li>
+<li>SMC confluence above (Sweep▼, Bear OB or bearish FVG)</li>
+<li>Higher timeframe not clearly rising</li>
+</ul>
+<p><img loading="lazy" alt="Chart showing BOS, CHoCH, sweeps and signals" src="assets/guide/fig6.png" /></p>
+<p><em>Figure: Chart with structure labels, CHoCH, BOS, sweeps and STRONG BUY signal</em></p>
+<h1 id="s15">15. Range Patterns (Accumulation / Distribution)</h1>
+<p>When the market moves sideways inside a tight range (height ≤ 4 × ATR over the last 30 bars), the EA recognises four special patterns:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Code</strong></td>
+<td><strong>Name</strong></td>
+<td><strong>Dir</strong></td>
+<td><strong>Condition</strong></td>
+</tr>
+<tr>
+<td><strong>SPR</strong></td>
+<td>Spring</td>
+<td><strong>BUY</strong></td>
+<td>Wick drops below range low but candle closes back inside as a bullish candle</td>
+</tr>
+<tr>
+<td><strong>SOS</strong></td>
+<td>Sign of Strength</td>
+<td><strong>BUY</strong></td>
+<td>Bullish candle closes above range high with body ≥ 0.5 × ATR</td>
+</tr>
+<tr>
+<td><strong>UTD</strong></td>
+<td>Upthrust</td>
+<td><strong>SELL</strong></td>
+<td>Wick spikes above range high but closes back inside as a bearish candle</td>
+</tr>
+<tr>
+<td><strong>SOW</strong></td>
+<td>Sign of Weakness</td>
+<td><strong>SELL</strong></td>
+<td>Bearish candle closes below range low with body ≥ 0.5 × ATR</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Rule:</strong> Never enter in the middle of a range. Only act on SPR / SOS (buy) or UTD / SOW (sell). Place the stop beyond the extreme wick of the signal candle.</p>
+<h1 id="s16">16. Trade Checklists</h1>
+<h2>BUY idea – aim for at least three of these</h2>
+<ul>
+<li>Higher-timeframe trend up, or a fresh CHoCH▲</li>
+<li>Price in Discount</li>
+<li>Price returning into a Bull OB or an open bullish FVG</li>
+<li>A Sweep▲ just below a recent low</li>
+<li>A bullish candle (BEN / HAM / MOS) or a STRONG BUY with Q ≥ 7</li>
+<li>Stop below the OB low or the sweep low; target the next swing or the Premium half</li>
+</ul>
+<h2>SELL idea – the mirror</h2>
+<ul>
+<li>Trend down, or a fresh CHoCH▼</li>
+<li>Price in Premium</li>
+<li>Price returning into a Bear OB or an open bearish FVG</li>
+<li>A Sweep▼ just above a recent high</li>
+<li>A bearish candle (BRE / SHS / EVS) or a STRONG SELL with Q ≥ 7</li>
+<li>Stop above the OB high or the sweep high; target the next swing or the Discount half</li>
+</ul>
+<p><strong>Avoid:</strong> trading into a big news release, entering when price has already travelled most of the way to the target, and trading against the trend without a CHoCH.</p>
+<h1 id="s17">17. Colours, Display Modes &amp; Key Settings</h1>
+<h2>Colour legend</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Item</strong></td>
+<td><strong>Colour</strong></td>
+</tr>
+<tr>
+<td>HH / HL / LH / LL</td>
+<td>Teal / Blue / Orange-red / Purple</td>
+</tr>
+<tr>
+<td>BOS / CHoCH</td>
+<td>Aqua / Orange</td>
+</tr>
+<tr>
+<td>Sweep / EQH-EQL</td>
+<td>Purple / Blue</td>
+</tr>
+<tr>
+<td>Bull OB / Bear OB</td>
+<td>Green outline / Red outline (gray when mitigated)</td>
+</tr>
+<tr>
+<td>Premium / Discount / EQ</td>
+<td>Red box / Green box / Dashed gray</td>
+</tr>
+<tr>
+<td>BUY / SELL signal</td>
+<td>Green / Red</td>
+</tr>
+</tbody>
+</table>
+<h2></h2>
+<h2>Display modes</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Layer</strong></td>
+<td><strong>CLEAN</strong></td>
+<td><strong>BALANCED</strong></td>
+<td><strong>FULL</strong></td>
+</tr>
+<tr>
+<td>Signals, EMAs, live levels</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>FVG, BOS/CHoCH, structure</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Order Blocks, sweeps</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Premium / Discount</td>
+<td>No</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>EQH / EQL, Breakout labels</td>
+<td>No</td>
+<td>No</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<h2>Key settings (TradingView v7.x)</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Setting</strong></td>
+<td><strong>Default</strong></td>
+<td><strong>Effect</strong></td>
+</tr>
+<tr>
+<td>Swing length</td>
+<td>5</td>
+<td>Bars on each side that define a swing</td>
+</tr>
+<tr>
+<td>OB search bars</td>
+<td>15</td>
+<td>How far back to look for the order-block candle</td>
+</tr>
+<tr>
+<td>OB kept per side</td>
+<td>2</td>
+<td>Bull and Bear OB boxes kept</td>
+</tr>
+<tr>
+<td>Breakout swing length</td>
+<td>10</td>
+<td>Swing used for BO▲ / BO▼</td>
+</tr>
+<tr>
+<td>EQH / EQL tolerance</td>
+<td>0.15 ATR</td>
+<td>How close two swings must be to count as equal</td>
+</tr>
+</tbody>
+</table>
+<h1 id="s18">18. MT5 EA Quick Setup (GoldSMC Pro)</h1>
+<p>The EA automates the same rules and manages Entry, SL and multiple TPs for you on XAUUSD M5.</p>
+<ol>
+<li>Copy the .ex5 file into MQL5\Experts and restart MT5.</li>
+<li>Open XAUUSD M5 chart and drag the EA onto it.</li>
+<li>On the Common tab tick “Allow Algo Trading”. Also enable the Algo Trading button at the top of MT5.</li>
+<li>On the Inputs tab paste your license key (or leave empty for the 30-day trial).</li>
+</ol>
+<p><img loading="lazy" alt="Allow Algo Trading and License key inputs" src="assets/guide/fig7.png" /></p>
+<p><em>Figure: Common tab – tick Allow Algo Trading • Inputs tab – paste license key</em></p>
+<p><strong>Default risk parameters (v12.x):</strong></p>
+<ul>
+<li>Risk per trade: 0.50 % of balance (or of a fixed capital amount)</li>
+<li>Only STRONG signals are taken</li>
+<li>Stop: 0.45–0.95 × ATR with buffer</li>
+<li>TP2 ≈ 3.2 R, TP3 ≈ 5.5 R (boosted on STRONG / trend)</li>
+<li>Partial closes at TP1/TP2/TP3 + ATR trailing + stop-ratchet that never moves SL backwards</li>
+</ul>
+<h1 id="s19">19. Common Questions</h1>
+<p><strong>Why did my Order Block turn gray?</strong></p>
+<p>A candle closed through it, so it is mitigated and no longer valid.</p>
+<p><strong>Why do I not see OB, Premium or Discount?</strong></p>
+<p>The display mode is CLEAN, or the layer is switched off. EQH/EQL and Breakout labels appear only in FULL mode.</p>
+<p><strong>Why do swing labels appear late?</strong></p>
+<p>A swing needs 5 bars after it to be confirmed.</p>
+<p><strong>Does a Bull OB or a STRONG BUY guarantee a win?</strong></p>
+<p>No. They raise the odds only when several factors line up. Every trade needs a stop loss and a small position size.</p>
+<p><em>Trade responsibly. Past performance is not indicative of future results.</em></p></article></div>
+<footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Backtests are simulations on past data and do not predict future results.</p></footer>
+</div></body></html>
