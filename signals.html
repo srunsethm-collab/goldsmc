@@ -4,153 +4,50 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="style.css">
 <style>
-.bar2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}
 .status{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;color:var(--muted)}
 .dot{width:9px;height:9px;border-radius:50%;background:var(--muted)}.dot.ok{background:var(--up)}.dot.bad{background:var(--down)}
-.filters{display:flex;gap:8px;flex-wrap:wrap}
-.filters button{font:inherit;font-size:.88rem;padding:7px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
+.filters,.layers{display:flex;gap:8px;flex-wrap:wrap}
+.filters button,.layers button,.tools button{font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
 .filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
-.demo{background:var(--gold-soft);border-radius:10px;padding:10px 16px;margin-bottom:18px;font-size:.92rem}
-.latest{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;display:grid;gap:18px}
+.layers button[aria-pressed="true"]{color:var(--fg);border-color:var(--gold)}
+.demo,.setup{background:var(--gold-soft);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:.92rem}
+.setup code{font-family:var(--mono);font-size:.85em}
+.latest{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px;display:grid;gap:16px}
 .latest .top2{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
-.side{font-family:var(--display);font-weight:700;font-size:1.3rem}.side.buy,.tag.buy{color:var(--up)}.side.sell,.tag.sell{color:var(--down)}
-.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px}
+.side{font-family:var(--display);font-weight:700;font-size:1.2rem}.side.buy,.tag.buy{color:var(--up)}.side.sell,.tag.sell{color:var(--down)}
+.lv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin:0}
 .lv div{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.lv dt{font-size:.76rem;color:var(--muted)}.lv dd{margin:2px 0 0;font-family:var(--mono);font-size:1.02rem}
+.lv dt{font-size:.76rem;color:var(--muted)}.lv dd{margin:2px 0 0;font-family:var(--mono);font-size:1rem}
 .badge{font-size:.75rem;font-family:var(--mono);padding:3px 9px;border-radius:6px;background:var(--gold-soft);color:var(--gold)}
 .badge.win{background:transparent;border:1px solid var(--up);color:var(--up)}.badge.loss{background:transparent;border:1px solid var(--down);color:var(--down)}
-.empty{padding:34px 22px;text-align:center;color:var(--muted)}
-.tag{font-weight:600}
-#chart{height:520px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.empty{padding:30px 22px;text-align:center;color:var(--muted)}.tag{font-weight:600}
+.chartbox{position:relative}
+#chart{position:relative;height:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+#panel{position:absolute;z-index:3;left:12px;top:12px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.8rem;display:grid;gap:2px;min-width:150px;pointer-events:none}
+#panel div{display:flex;justify-content:space-between;gap:14px}#panel span{color:var(--muted)}#panel b{font-family:var(--mono);font-weight:500}
+.tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}
+@media (max-width:700px){#chart{height:430px}#panel{display:none}}
 </style></head><body><div class="wrap">
 <header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="about">About & Contact</a><a href="signals" aria-current="page">Live signals</a></nav></header>
-<div class="pagehead"><div class="eyebrow">Live signals</div><h1 style="margin-top:10px">XAUUSD live signals</h1>
-<p>Signals from the GoldSMC indicator, with Entry, stop loss and three targets. The list refreshes every 30 seconds. Every signal stays on the list, including the ones that were stopped out.</p></div>
-
-<section style="border-top:0;padding-top:8px">
-<div id="demo" class="demo" hidden><strong>Demo data.</strong> These are example rows to show the layout. They are not real signals.</div>
+<div class="pagehead"><div class="eyebrow">Live signals</div><h1 style="margin-top:10px">XAUUSD live signals and chart</h1>
+<p>Signals from the GoldSMC indicator with Entry, stop loss and three targets, drawn on a live gold chart with order blocks, fair value gaps, sweeps and structure marks. Every signal stays on the list, including the ones that were stopped out.</p></div>
+<section style="border-top:0;padding-top:4px">
+<div id="demo" class="demo" hidden><strong>Demo data.</strong> Made-up candles and signals to show the layout. They are not real.</div>
+<div id="setup" class="setup" hidden><strong>The feed is not connected yet.</strong> Set <code>GSMC_FEED_URL</code> in this page to your feed address, then reload. <a href="signals?demo">Preview with demo data</a></div>
 <div class="bar2"><div class="status"><span class="dot" id="dot"></span><span id="stat">Connecting…</span></div>
 <div class="filters" role="group" aria-label="Filter signals"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="buy" aria-pressed="false">BUY</button><button type="button" data-f="sell" aria-pressed="false">SELL</button><button type="button" data-f="open" aria-pressed="false">Open</button></div></div>
 <div id="latest"></div>
-<dl class="facts" id="facts" style="margin-top:22px"></dl>
-</section>
-
+<dl class="facts" id="facts" style="margin-top:20px"></dl></section>
+<section><div class="head"><div class="eyebrow">Chart</div><h2>Gold with GoldSMC markings</h2><p>Candles come from the MT5 chart that runs the indicator. Scroll and zoom with the mouse or your fingers. Times are UTC.</p></div>
+<div class="tools"><div class="layers" role="group" aria-label="Chart layers"><button type="button" data-l="zones" aria-pressed="true">Zones</button><button type="button" data-l="marks" aria-pressed="true">Sweeps and structure</button><button type="button" data-l="ema" aria-pressed="true">EMA 50 / 200</button><button type="button" data-l="levels" aria-pressed="true">Signal levels</button></div><button type="button" id="fit">Fit chart</button></div>
+<div class="chartbox"><div id="chart"></div><div id="panel" hidden></div></div></section>
 <section><div class="head"><div class="eyebrow">History</div><h2>All signals</h2><p>Newest first. Times are shown in your local time.</p></div>
 <div class="scroll"><table><thead><tr><th>Time</th><th>Side</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">TP1</th><th class="n">TP2</th><th class="n">TP3</th><th class="n">Score</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="none" class="empty" hidden>No signals yet. New signals appear here as soon as the indicator fires.</div></section>
-
-<section><div class="head"><div class="eyebrow">Chart</div><h2>Gold price, live</h2><p>A live TradingView chart of gold. It shows the price only; the GoldSMC signals are listed above.</p></div><div id="chart"></div></section>
-
 <footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Signals are not financial advice and past results do not predict future results.</p></footer>
 </div>
-<script>
-/* Where the signals come from. A JSON file on this site, or the address of your alert receiver. */
-var FEED_URL = "signals.json";
-var REFRESH_MS = 30000;
-
-var DEMO = location.search.indexOf("demo") > -1;
-var rowsEl = document.getElementById("rows"), latestEl = document.getElementById("latest"), factsEl = document.getElementById("facts");
-var noneEl = document.getElementById("none"), dot = document.getElementById("dot"), stat = document.getElementById("stat");
-var all = [], filter = "all";
-
-var STATUS = { open:["Open",""], tp1:["TP1 hit","win"], tp2:["TP2 hit","win"], tp3:["TP3 hit","win"], sl:["Stopped","loss"] };
-
-function demoData(){
-  var n = Date.now(), m = 60000;
-  return [
-    {time:new Date(n-25*m).toISOString(), side:"SELL", entry:2648.40, sl:2655.10, tp1:2641.70, tp2:2635.00, tp3:2625.90, score:9, status:"open"},
-    {time:new Date(n-6*3600000).toISOString(), side:"SELL", entry:2661.20, sl:2667.00, tp1:2655.40, tp2:2649.60, tp3:2641.00, score:8, status:"tp2"},
-    {time:new Date(n-20*3600000).toISOString(), side:"BUY", entry:2634.80, sl:2629.30, tp1:2640.30, tp2:2645.80, tp3:2654.00, score:8, status:"sl"}
-  ];
-}
-function num(v){ var x = Number(v); return isFinite(x) ? x.toFixed(2) : "–"; }
-function ago(t){
-  var s = Math.max(0, (Date.now()-t)/1000);
-  if (s < 90) return "just now"; if (s < 3600) return Math.round(s/60)+" min ago";
-  if (s < 86400) return Math.round(s/3600)+" h ago"; return Math.round(s/86400)+" d ago";
-}
-function el(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
-
-function normalise(list){
-  if (list && !Array.isArray(list) && Array.isArray(list.signals)) list = list.signals;
-  if (!Array.isArray(list)) return [];
-  return list.map(function(s){
-    var side = String(s.side||"").toUpperCase();
-    return { t:new Date(s.time).getTime(), side: side === "BUY" ? "BUY" : "SELL", entry:s.entry, sl:s.sl, tp1:s.tp1, tp2:s.tp2, tp3:s.tp3, score:s.score, status:String(s.status||"open").toLowerCase() };
-  }).filter(function(s){ return isFinite(s.t); }).sort(function(a,b){ return b.t - a.t; });
-}
-function visible(){
-  return all.filter(function(s){
-    if (filter === "buy") return s.side === "BUY";
-    if (filter === "sell") return s.side === "SELL";
-    if (filter === "open") return s.status === "open";
-    return true;
-  });
-}
-function statusBadge(st){ var d = STATUS[st] || [st,""]; return el("span","badge "+d[1], d[0]); }
-
-function render(){
-  var list = visible();
-  rowsEl.textContent = ""; latestEl.textContent = "";
-  noneEl.hidden = list.length > 0;
-  list.forEach(function(s){
-    var tr = document.createElement("tr");
-    var tdT = el("td", null, new Date(s.t).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}));
-    var tdS = el("td", "tag " + s.side.toLowerCase(), s.side);
-    tr.appendChild(tdT); tr.appendChild(tdS);
-    [s.entry,s.sl,s.tp1,s.tp2,s.tp3].forEach(function(v){ tr.appendChild(el("td","n",num(v))); });
-    tr.appendChild(el("td","n", s.score == null ? "–" : String(s.score)));
-    var tdSt = document.createElement("td"); tdSt.appendChild(statusBadge(s.status)); tr.appendChild(tdSt);
-    rowsEl.appendChild(tr);
-  });
-  if (list.length){
-    var s = list[0], box = el("div","latest");
-    var top = el("div","top2");
-    top.appendChild(el("span","side "+s.side.toLowerCase(), s.side+" XAUUSD"));
-    top.appendChild(statusBadge(s.status));
-    top.appendChild(el("span",null,"Score "+(s.score == null ? "–" : s.score)+" / 10"));
-    top.appendChild(el("span","",ago(s.t)));
-    top.lastChild.style.color = "var(--muted)"; top.lastChild.style.marginLeft = "auto";
-    box.appendChild(top);
-    var dl = el("dl","lv");
-    [["Entry",s.entry],["Stop loss",s.sl],["TP1",s.tp1],["TP2",s.tp2],["TP3",s.tp3]].forEach(function(p){
-      var d = document.createElement("div"); d.appendChild(el("dt",null,p[0])); d.appendChild(el("dd",null,num(p[1]))); dl.appendChild(d);
-    });
-    box.appendChild(dl); latestEl.appendChild(box);
-  }
-  var total = all.length, open = all.filter(function(s){return s.status==="open";}).length,
-      hit = all.filter(function(s){return /^tp/.test(s.status);}).length, stopped = all.filter(function(s){return s.status==="sl";}).length;
-  factsEl.textContent = "";
-  [["Signals",total],["Open",open],["Target hit",hit],["Stopped out",stopped]].forEach(function(p){
-    var d = document.createElement("div"); d.appendChild(el("dt",null,p[0])); d.appendChild(el("dd",null,String(p[1]))); factsEl.appendChild(d);
-  });
-}
-function setStatus(ok, text){ dot.className = "dot " + (ok ? "ok" : "bad"); stat.textContent = text; }
-
-function load(){
-  if (DEMO){ all = normalise(demoData()); document.getElementById("demo").hidden = false; setStatus(true,"Demo mode"); render(); return; }
-  fetch(FEED_URL + (FEED_URL.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), {cache:"no-store"})
-    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(j){ all = normalise(j); setStatus(true, "Live · updated " + new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})); render(); })
-    .catch(function(){ setStatus(false, "Feed not reachable. Retrying every 30 seconds."); render(); });
-}
-document.querySelectorAll(".filters button").forEach(function(b){
-  b.addEventListener("click", function(){
-    filter = b.getAttribute("data-f");
-    document.querySelectorAll(".filters button").forEach(function(x){ x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
-    render();
-  });
-});
-load(); if (!DEMO) setInterval(load, REFRESH_MS);
-
-/* Live TradingView chart (price only) */
-(function(){
-  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  var s = document.createElement("script");
-  s.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js"; s.async = true;
-  s.text = JSON.stringify({autosize:true, symbol:"OANDA:XAUUSD", interval:"5", timezone:"Etc/UTC", theme: dark ? "dark" : "light", style:"1", locale:"en", allow_symbol_change:false, hide_side_toolbar:true, support_host:"https://www.tradingview.com"});
-  var w = document.createElement("div"); w.className = "tradingview-widget-container"; w.style.height = "100%"; w.style.width = "100%";
-  var inner = document.createElement("div"); inner.className = "tradingview-widget-container__widget"; inner.style.height = "100%"; inner.style.width = "100%";
-  w.appendChild(inner); w.appendChild(s); document.getElementById("chart").appendChild(w);
-})();
-</script></body></html>
+<script>window.GSMC_FEED_URL="";</script>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
+<script src="assets/signals.js"></script>
+</body></html>
