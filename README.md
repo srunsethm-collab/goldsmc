@@ -1,0 +1,1 @@
+GoldSMC: STRONG BUY / SELL signals with Entry, SL & TP1/TP2/TP3. Volume, body, close, pattern, range clue, & structure. bullish and bearish engulfing, hammer, shooting star, morning star & evening star. HH/HL/LH/LL structure, BOS/CHoCH, FVG boxes and Bull/Bear Order Blocks. Buy/sell histogram with a BUY or SELL lean at the POC.
