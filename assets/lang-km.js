@@ -480,5 +480,6 @@ window.GSMC_KM = {
   "GoldSMC guide": "ការណែនាំ GoldSMC"
  },
  "GoldSMC on XAUUSD: order blocks, fair value gaps, sweeps, EMA lines, volume profile and forecast.": "GoldSMC លើ XAUUSD៖ Order Block, Fair Value Gap, Sweep, បន្ទាត់ EMA, Volume Profile និងការព្យាករណ៍។",
- "Gold news": "ព័ត៌មានមាស"
+ "Gold news": "ព័ត៌មានមាស",
+ "Live data is not available right now. Please check back soon.": "<strong>ទិន្នន័យផ្ទាល់មិនអាចប្រើបានឥឡូវនេះទេ។</strong> សូមត្រឡប់មកវិញក្នុងពេលឆាប់ៗ។"
 };
