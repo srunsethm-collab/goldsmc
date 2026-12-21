@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gallery: GoldSMC</title><meta name="description" content="GoldSMC gallery: chart screenshots, signal examples and trade results on XAUUSD.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="assets/style.css"><style>
+#filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+#filters button{font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
+#filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.g{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.g button{display:block;width:100%;padding:0;border:0;background:var(--line);cursor:zoom-in;aspect-ratio:4/3}
+.g img{display:block;width:100%;height:100%;object-fit:cover}
+.g figcaption{padding:12px 14px;display:grid;gap:4px}
+.g h3{font-size:.98rem;line-height:1.3}.g p{color:var(--muted);font-size:.88rem;margin:0}
+.g .meta{display:flex;justify-content:space-between;gap:8px;font-size:.78rem;color:var(--muted)}
+.empty{padding:30px 22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+#lb{border:0;padding:0;background:transparent;max-width:min(96vw,1200px);width:100%;color:#fff}
+#lb::backdrop{background:rgba(5,10,16,.88)}
+#lb .in{display:grid;gap:10px;padding:12px}
+#lb img{max-width:100%;max-height:78vh;margin:0 auto;display:block;border-radius:8px;background:#000}
+#lb .cap{text-align:center}#lb .cap b{display:block;font-family:var(--display)}#lb .cap span{color:#c5cfdb;font-size:.9rem}
+#lb .bt{display:flex;justify-content:center;gap:10px}
+#lb button{font:inherit;padding:8px 16px;border-radius:8px;border:1px solid #3b4b5e;background:#16212e;color:#fff;cursor:pointer}
+</style></head><body><div class="wrap">
+<header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="gallery" aria-current="page">Gallery</a><a href="news">Gold news</a><a href="signals">Live signals</a><a href="about">About & Contact</a></nav></header>
+<div class="pagehead"><div class="eyebrow">Gallery</div><h1 style="margin-top:10px">Charts, signals and results</h1>
+<p>Screenshots of GoldSMC on XAUUSD: chart markings, signal examples and tester results. Tap a picture to see it larger.</p></div>
+<section style="border-top:0;padding-top:4px">
+<div id="filters" role="group" aria-label="Filter pictures" hidden></div>
+<div id="grid"></div><div id="none" class="empty" hidden>No pictures yet. New ones appear here as soon as they are uploaded.</div>
+<div class="note" style="margin-top:24px"><strong>Examples only.</strong> A screenshot shows one moment. It does not mean every signal looks like this or ends this way.</div></section>
+<dialog id="lb" aria-label="Picture viewer"><div class="in"><img id="lbi" alt=""><div class="cap"><b id="lbt"></b><span id="lbc"></span></div><div class="bt"><button type="button" id="prev">&larr; Previous</button><button type="button" id="close">Close</button><button type="button" id="next">Next &rarr;</button></div></div></dialog>
+<footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Backtests are simulations on past data and do not predict future results.</p></footer>
+</div>
+<script>
+(function(){"use strict";
+var $=function(i){return document.getElementById(i)},items=[],cat="all",shown=[],cur=0;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function render(){
+  var g=$("grid");g.textContent="";shown=items.filter(function(i){return cat==="all"||i.category===cat});
+  $("none").hidden=items.length>0;
+  shown.forEach(function(it,n){
+    var f=el("figure","g"),b=el("button");b.type="button";b.setAttribute("aria-label","Open "+(it.title||"picture"));
+    var im=el("img");im.src=it.image;im.alt=it.title||"GoldSMC picture";im.loading="lazy";b.appendChild(im);b.addEventListener("click",function(){open(n)});
+    var c=el("figcaption");if(it.title)c.appendChild(el("h3","",it.title));if(it.caption)c.appendChild(el("p","",it.caption));
+    var m=el("div","meta");m.appendChild(el("span","",it.category||""));m.appendChild(el("span","",it.date||""));c.appendChild(m);
+    f.appendChild(b);f.appendChild(c);g.appendChild(f);});
+}
+function filters(){
+  var cats=[];items.forEach(function(i){if(i.category&&cats.indexOf(i.category)<0)cats.push(i.category)});
+  var box=$("filters");box.textContent="";box.hidden=cats.length<2;if(cats.length<2)return;
+  ["all"].concat(cats).forEach(function(c){var b=el("button","",c==="all"?"All":c);b.type="button";b.setAttribute("aria-pressed",c===cat?"true":"false");
+    b.addEventListener("click",function(){cat=c;filters();render()});box.appendChild(b)});
+}
+function show(){var it=shown[cur];if(!it)return;$("lbi").src=it.image;$("lbi").alt=it.title||"";$("lbt").textContent=it.title||"";$("lbc").textContent=it.caption||""}
+function open(n){cur=n;show();var d=$("lb");if(d.showModal)d.showModal();else d.setAttribute("open","")}
+function step(d){if(!shown.length)return;cur=(cur+d+shown.length)%shown.length;show()}
+$("prev").addEventListener("click",function(){step(-1)});$("next").addEventListener("click",function(){step(1)});
+$("close").addEventListener("click",function(){$("lb").close()});
+$("lb").addEventListener("click",function(e){if(e.target===this)this.close()});
+document.addEventListener("keydown",function(e){if(!$("lb").open)return;if(e.key==="ArrowLeft")step(-1);if(e.key==="ArrowRight")step(1)});
+fetch("data/gallery.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():[]}).catch(function(){return[]}).then(function(l){
+  items=(Array.isArray(l)?l:[]).filter(function(i){return i&&i.image}).sort(function(a,b){return String(b.date||"").localeCompare(String(a.date||""))||String(b.added||"").localeCompare(String(a.added||""))});
+  filters();render();});
+})();
+</script>
+<script src="assets/lang-km.js"></script>
+<script src="assets/lang.js"></script>
+</body></html>

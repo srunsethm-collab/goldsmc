@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>GoldSMC admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#F4F6F8;--surface:#fff;--fg:#0F1B2A;--muted:#52606F;--line:#D9DFE6;--gold:#A8730A;--gold-soft:#F3E7C9;--up:#0A7F58;--down:#C42B40;--on:#fff;--display:"Space Grotesk","Segoe UI",system-ui,sans-serif;--body:"Inter","Segoe UI",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0B131D;--surface:#121D2A;--fg:#E7EDF4;--muted:#93A1B1;--line:#243345;--gold:#E0B04A;--gold-soft:#2A2314;--up:#2DD4A0;--down:#FF6B7F;--on:#0B131D;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--body);padding-inline:16px}
+.wrap{max-width:900px;margin:0 auto;padding-block:20px 60px}h1,h2,h3{font-family:var(--display);margin:0;line-height:1.2}h1{font-size:1.6rem}h2{font-size:1.2rem;margin-bottom:10px}h3{font-size:1rem}
+p{margin:0}.muted{color:var(--muted);font-size:.9rem}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button{font:inherit;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
+label{display:block;font-size:.85rem;color:var(--muted);margin:12px 0 4px}input,select,textarea{font:inherit;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}textarea{min-height:90px;resize:vertical}
+input[type=file]{padding:8px}input[type=checkbox]{width:auto;margin-right:8px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0 14px}
+.btn{font:inherit;font-weight:600;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}.btn.primary{background:var(--gold);border-color:var(--gold);color:var(--on)}.btn.danger{color:var(--down)}.btn:disabled{opacity:.5;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.msg{padding:10px 14px;border-radius:8px;margin-top:14px;font-size:.92rem}.msg.ok{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}.msg.err{background:color-mix(in srgb,var(--down) 14%,transparent);color:var(--down)}.msg.info{background:var(--gold-soft)}
+table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:500}td.n{font-family:var(--mono);text-align:right;white-space:nowrap}.scroll{overflow-x:auto}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item small{color:var(--muted);display:block}
+.gprev{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.gprev img{width:84px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}.thumb{width:56px;height:42px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none}.item .l{display:flex;gap:12px;align-items:flex-start}
+ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li+li{margin-top:6px}code{font-family:var(--mono);font-size:.85em}[hidden]{display:none!important}
+</style></head><body><div class="wrap">
+<div class="top"><div><h1>GoldSMC admin</h1><p class="muted">Upload reports, releases, news and gallery pictures. Changes go straight to your GitHub site.</p></div><div id="who" class="muted"></div></div>
+<div class="tabs" role="tablist"><button data-tab="set" aria-selected="true">Connect</button><button data-tab="rep" aria-selected="false">Backtest reports</button><button data-tab="rel" aria-selected="false">Releases</button><button data-tab="news" aria-selected="false">News</button><button data-tab="gal" aria-selected="false">Gallery</button></div>
+
+<section id="t-set" class="card">
+<h2>Connect to GitHub</h2>
+<p class="muted">This page saves files to your repository through GitHub. The token is the lock: without it nobody can change anything, even though this page is public.</p>
+<div class="row"><div><label for="repo">Repository (owner/name)</label><input id="repo" value="srunsethm-collab/goldsmc" autocomplete="off"></div><div><label for="branch">Branch</label><input id="branch" value="main" autocomplete="off"></div></div>
+<label for="token">Access token</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_...">
+<label><input type="checkbox" id="remember">Remember the token on this device</label>
+<div class="actions"><button class="btn primary" id="connect">Connect</button><button class="btn" id="forget">Forget token</button></div><div id="m-set"></div>
+<h3 style="margin-top:22px">Create the token (one time)</h3>
+<ol class="steps"><li>GitHub → your profile picture → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li><li>Repository access: Only select repositories → choose <code>goldsmc</code>.</li><li>Permissions → Repository permissions → <b>Contents: Read and write</b>. Nothing else.</li><li>Set an expiry (for example 90 days), generate, and paste the token above. GitHub shows it only once.</li></ol>
+</section>
+
+<section id="t-rep" class="card" hidden>
+<h2>Backtest reports</h2>
+<p class="muted">Choose a Strategy Tester report (.html or .xlsx). The numbers are read for you. Check them, then publish.</p>
+<label for="repfile">Report file</label><input id="repfile" type="file" accept=".html,.htm,.xlsx,.xls">
+<div id="repform" hidden>
+<div class="row"><div><label for="r_version">Version name</label><input id="r_version"></div><div><label for="r_note">Note (optional)</label><input id="r_note" placeholder="e.g. SNIPER preset"></div></div>
+<div class="row"><div><label for="r_expert">Expert</label><input id="r_expert"></div><div><label for="r_symbol">Symbol</label><input id="r_symbol"></div><div><label for="r_period">Period</label><input id="r_period"></div></div>
+<div class="row"><div><label for="r_net">Net profit</label><input id="r_net" inputmode="decimal"></div><div><label for="r_pf">Profit factor</label><input id="r_pf" inputmode="decimal"></div><div><label for="r_trades">Trades</label><input id="r_trades" inputmode="numeric"></div><div><label for="r_win">Win rate %</label><input id="r_win" inputmode="decimal"></div></div>
+<div class="row"><div><label for="r_baldd">Balance DD %</label><input id="r_baldd" inputmode="decimal"></div><div><label for="r_eqdd">Equity DD %</label><input id="r_eqdd" inputmode="decimal"></div><div><label for="r_rf">Recovery factor</label><input id="r_rf" inputmode="decimal"></div><div><label for="r_dep">Deposit</label><input id="r_dep" inputmode="decimal"></div></div>
+<label for="r_imgs">Chart images (optional, several allowed)</label><input id="r_imgs" type="file" accept="image/*" multiple>
+<label><input type="checkbox" id="r_keep" checked>Also publish the original report file so visitors can open it</label>
+<div class="actions"><button class="btn primary" id="repgo">Publish report</button></div></div>
+<div id="m-rep"></div></section>
+<section id="l-rep" class="card" hidden><h2>Published reports</h2><div id="list-rep"></div></section>
+
+<section id="t-rel" class="card" hidden>
+<h2>Releases</h2>
+<div class="row"><div><label for="rl_product">Product</label><select id="rl_product"><option>Pro EA</option><option>MT5 Signal</option><option>TradingView</option><option>Guide</option><option>Other</option></select></div><div><label for="rl_ver">Version</label><input id="rl_ver" placeholder="v13.06"></div><div><label for="rl_date">Date</label><input id="rl_date" type="date"></div></div>
+<label for="rl_notes">What changed (one line per point)</label><textarea id="rl_notes"></textarea>
+<label for="rl_files">Files to download (.ex5, .pine, .pdf, .zip)</label><input id="rl_files" type="file" multiple>
+<label><input type="checkbox" id="rl_latest" checked>Mark as latest</label>
+<p class="muted" style="margin-top:8px">Never upload .mq5 source files, your key generator or any secret. This site is public.</p>
+<div class="actions"><button class="btn primary" id="relgo">Publish release</button></div><div id="m-rel"></div></section>
+<section id="l-rel" class="card" hidden><h2>Published releases</h2><div id="list-rel"></div></section>
+
+<section id="t-news" class="card" hidden>
+<h2>News post</h2>
+<label for="n_title">Title</label><input id="n_title"><div class="row"><div><label for="n_date">Date</label><input id="n_date" type="date"></div></div>
+<label for="n_body">Text</label><textarea id="n_body"></textarea>
+<label><input type="checkbox" id="n_pin">Pin to the top</label>
+<div class="actions"><button class="btn primary" id="newsgo">Publish post</button></div><div id="m-news"></div></section>
+<section id="l-news" class="card" hidden><h2>Published posts</h2><div id="list-news"></div></section>
+
+<section id="t-gal" class="card" hidden>
+<h2>Gallery</h2>
+<p class="muted">Choose one or more pictures. Each picture becomes its own item on the Gallery page.</p>
+<label for="g_files">Pictures (PNG, JPG, WebP, GIF)</label><input id="g_files" type="file" accept="image/*" multiple>
+<div id="g_prev" class="gprev"></div>
+<div class="row"><div><label for="g_title">Title</label><input id="g_title" placeholder="e.g. STRONG SELL on XAUUSD M5"></div><div><label for="g_cat">Group</label><input id="g_cat" list="g_cats" placeholder="e.g. Signals"><datalist id="g_cats"><option value="Signals"><option value="Charts"><option value="Results"><option value="Other"></datalist></div><div><label for="g_date">Date</label><input id="g_date" type="date"></div></div>
+<label for="g_cap">Caption (optional)</label><input id="g_cap">
+<p class="muted" style="margin-top:8px">With several pictures, the same title, group and caption are used for all, and a number is added to the title. You can delete or re-upload any item later.</p>
+<label><input type="checkbox" id="g_resize" checked>Shrink large photos to 1600 px wide (faster page, smaller repository)</label>
+<div class="actions"><button class="btn primary" id="galgo">Upload to gallery</button></div><div id="m-gal"></div></section>
+<section id="l-gal" class="card" hidden><h2>Published pictures</h2><div id="list-gal"></div></section>
+</div>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { repo: "", branch: "main", token: "", ok: false }, parsed = null, repFile = null;
+  var TK = "gsmc_admin_token", RK = "gsmc_admin_repo";
+  function today() { return new Date().toISOString().slice(0, 10); }
+  function msg(id, cls, text) { var m = $(id); m.textContent = ""; if (!text) return; var d = document.createElement("div"); d.className = "msg " + cls; d.textContent = text; m.appendChild(d); }
+  function safeName(n) { return String(n).replace(/[^A-Za-z0-9._\-]+/g, "_").replace(/^_+|_+$/g, "") || "file"; }
+  function slug() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  /* ---------- GitHub ---------- */
+  function api(path, opt) {
+    opt = opt || {}; opt.headers = Object.assign({ Authorization: "Bearer " + S.token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }, opt.headers || {});
+    return fetch("https://api.github.com/repos/" + S.repo + path, opt);
+  }
+  function b64(buf) { var b = new Uint8Array(buf), s = "", i; for (i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); }
+  function b64txt(t) { return b64(new TextEncoder().encode(t)); }
+  function enc(p) { return p.split("/").map(encodeURIComponent).join("/"); }
+  function getFile(path) {
+    return api("/contents/" + enc(path) + "?ref=" + encodeURIComponent(S.branch) + "&t=" + Date.now(), { cache: "no-store" }).then(function (r) {
+      if (r.status === 404) return null; if (!r.ok) throw new Error("GitHub said " + r.status + " while reading " + path);
+      return r.json();
+    });
+  }
+  function putFile(path, b64content, message) {
+    return getFile(path).then(function (cur) {
+      var body = { message: message, content: b64content, branch: S.branch }; if (cur && cur.sha) body.sha = cur.sha;
+      return api("/contents/" + enc(path), { method: "PUT", body: JSON.stringify(body) }).then(function (r) {
+        if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error("Could not save " + path + " (" + r.status + "). " + (j.message || "")); });
+        return r.json();
+      });
+    });
+  }
+  function delFile(path, message) {
+    return getFile(path).then(function (cur) {
+      if (!cur) return;
+      return api("/contents/" + enc(path), { method: "DELETE", body: JSON.stringify({ message: message, sha: cur.sha, branch: S.branch }) }).then(function (r) { if (!r.ok) throw new Error("Could not delete " + path + " (" + r.status + ")"); });
+    });
+  }
+  function readJson(path) {
+    return getFile(path).then(function (f) {
+      if (!f) return [];
+      var txt = new TextDecoder().decode(Uint8Array.from(atob(f.content.replace(/\n/g, "")), function (c) { return c.charCodeAt(0); }));
+      try { var j = JSON.parse(txt); return Array.isArray(j) ? j : []; } catch (e) { return []; }
+    });
+  }
+  function writeJson(path, list, message) { return putFile(path, b64txt(JSON.stringify(list, null, 2) + "\n"), message); }
+  function readBuf(file) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = rej; r.readAsArrayBuffer(file); }); }
+
+  /* ---------- connect ---------- */
+  function setTab(t) {
+    document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === t ? "true" : "false"); });
+    ["set", "rep", "rel", "news", "gal"].forEach(function (k) { $("t-" + k).hidden = k !== t; var l = $("l-" + k); if (l) l.hidden = k !== t || !S.ok; });
+  }
+  document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-tab"); if (t !== "set" && !S.ok) { setTab("set"); msg("m-set", "info", "Connect first."); return; } setTab(t); if (S.ok) refreshList(t); }); });
+  function connect() {
+    S.repo = $("repo").value.trim(); S.branch = $("branch").value.trim() || "main"; S.token = $("token").value.trim();
+    if (!/^[\w.\-]+\/[\w.\-]+$/.test(S.repo) || !S.token) { msg("m-set", "err", "Enter the repository as owner/name and paste the token."); return; }
+    msg("m-set", "info", "Checking…"); $("connect").disabled = true;
+    api("", {}).then(function (r) {
+      if (r.status === 401) throw new Error("The token was not accepted. Make a new one."); if (r.status === 404) throw new Error("Repository not found, or the token has no access to it.");
+      if (!r.ok) throw new Error("GitHub said " + r.status); return r.json();
+    }).then(function (j) {
+      if (j.permissions && j.permissions.push === false) throw new Error("This token can only read. Give it Contents: Read and write.");
+      S.ok = true; $("who").textContent = "Connected: " + S.repo;
+      try { if ($("remember").checked) { localStorage.setItem(TK, S.token); } localStorage.setItem(RK, S.repo + "|" + S.branch); } catch (e) {}
+      msg("m-set", "ok", "Connected to " + j.full_name + ". Use the tabs above."); setTab("rep"); refreshList("rep");
+    }).catch(function (e) { S.ok = false; msg("m-set", "err", e.message || "Could not connect."); }).then(function () { $("connect").disabled = false; });
+  }
+  $("connect").addEventListener("click", connect);
+  $("forget").addEventListener("click", function () { try { localStorage.removeItem(TK); } catch (e) {} $("token").value = ""; S.ok = false; $("who").textContent = ""; msg("m-set", "info", "Token removed from this device."); });
+  try { var sv = localStorage.getItem(RK); if (sv) { var p = sv.split("|"); $("repo").value = p[0]; $("branch").value = p[1] || "main"; } var st = localStorage.getItem(TK); if (st) { $("token").value = st; $("remember").checked = true; } } catch (e) {}
+  $("rl_date").value = today(); $("n_date").value = today(); $("g_date").value = today();
+
+  /* ---------- report parsing ---------- */
+  function numOf(v) { if (v == null) return null; var m = String(v).replace(/\u202f/g, " ").match(/-?\d[\d\s\u00a0]*\.?\d*/); if (!m) return null; var x = parseFloat(m[0].replace(/[\s\u00a0]/g, "")); return isFinite(x) ? x : null; }
+  function pctOf(v) { var m = String(v == null ? "" : v).match(/\(([\d.]+)%\)/) || String(v == null ? "" : v).match(/([\d.]+)%/); return m ? parseFloat(m[1]) : null; }
+  function fromPairs(pairs) {
+    var d = {}; pairs.forEach(function (p) { var k = String(p[0]).trim().replace(/:$/, ""); if (k && !(k in d)) d[k] = p[1]; });
+    return { expert: d["Expert"] || "", symbol: d["Symbol"] || "", period: String(d["Period"] || ""), deposit: numOf(d["Initial Deposit"]), net: numOf(d["Total Net Profit"]), pf: numOf(d["Profit Factor"]),
+      trades: numOf(d["Total Trades"]), eqdd: pctOf(d["Equity Drawdown Maximal"]), baldd: pctOf(d["Balance Drawdown Maximal"]), rf: numOf(d["Recovery Factor"]), win: pctOf(d["Profit Trades (% of total)"]) };
+  }
+  function decodeHtml(buf) {
+    var u = new Uint8Array(buf), enc = "utf-8";
+    if (u[0] === 0xFF && u[1] === 0xFE) enc = "utf-16le"; else if (u[0] === 0xFE && u[1] === 0xFF) enc = "utf-16be"; else { var z = 0, i; for (i = 1; i < Math.min(u.length, 400); i += 2) if (u[i] === 0) z++; if (z > 60) enc = "utf-16le"; }
+    return new TextDecoder(enc).decode(buf);
+  }
+  function parseHtml(buf) {
+    var doc = new DOMParser().parseFromString(decodeHtml(buf), "text/html"), cells = [].map.call(doc.querySelectorAll("td,th"), function (c) { return c.textContent.replace(/\s+/g, " ").trim(); }), pairs = [], i;
+    for (i = 0; i < cells.length - 1; i++) if (/:$/.test(cells[i]) && cells[i + 1] !== "") pairs.push([cells[i], cells[i + 1]]);
+    return fromPairs(pairs);
+  }
+  function loadXlsx() {
+    return new Promise(function (res, rej) {
+      if (window.XLSX) return res(); var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; s.onload = res; s.onerror = function () { rej(new Error("Could not load the spreadsheet reader.")); }; document.head.appendChild(s);
+    });
+  }
+  function parseXlsx(buf) {
+    return loadXlsx().then(function () {
+      var wb = XLSX.read(buf, { type: "array" }), rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }), pairs = [];
+      rows.forEach(function (row) { var c = row.filter(function (x) { return x !== "" && x != null; }), i; for (i = 0; i < c.length - 1; i++) if (typeof c[i] === "string" && /:\s*$/.test(c[i])) pairs.push([c[i], c[i + 1]]); });
+      return fromPairs(pairs);
+    });
+  }
+  function versionLabel(expert) {
+    var m = String(expert).match(/v\d+(?:\.\d+)*/i); if (!m) return expert; var rest = String(expert).slice(m.index + m[0].length).split("_").filter(function (x) { return x && !/^M\d+$/i.test(x); });
+    return m[0] + (rest.length ? " " + rest.join(" ") : "");
+  }
+  var F = { expert: "r_expert", symbol: "r_symbol", period: "r_period", net: "r_net", pf: "r_pf", trades: "r_trades", win: "r_win", baldd: "r_baldd", eqdd: "r_eqdd", rf: "r_rf", deposit: "r_dep" };
+  $("repfile").addEventListener("change", function () {
+    var f = this.files[0]; parsed = null; repFile = null; $("repform").hidden = true; msg("m-rep", "", ""); if (!f) return; repFile = f;
+    readBuf(f).then(function (buf) { return /\.xlsx?$/i.test(f.name) ? parseXlsx(buf) : parseHtml(buf); }).then(function (r) {
+      if (r.net == null && !r.expert) throw new Error("This does not look like a Strategy Tester report.");
+      parsed = r; Object.keys(F).forEach(function (k) { $(F[k]).value = r[k] == null ? "" : r[k]; }); $("r_version").value = versionLabel(r.expert); $("repform").hidden = false;
+      var miss = Object.keys(F).filter(function (k) { return r[k] == null || r[k] === ""; });
+      msg("m-rep", miss.length ? "info" : "ok", miss.length ? "Read most of the report. Please fill in: " + miss.join(", ") + "." : "Report read. Check the numbers and publish.");
+    }).catch(function (e) { msg("m-rep", "err", e.message || "Could not read that file."); });
+  });
+  function val(id) { return $(id).value.trim(); }
+  function nv(id) { var x = parseFloat(val(id).replace(",", ".")); return isFinite(x) ? x : null; }
+  $("repgo").addEventListener("click", function () {
+    if (!S.ok || !repFile) return; var btn = this; btn.disabled = true; msg("m-rep", "info", "Publishing…");
+    var id = slug(), rec = { id: id, version: val("r_version"), expert: val("r_expert"), symbol: val("r_symbol"), period: val("r_period"), deposit: nv("r_dep"), net: nv("r_net"), pf: nv("r_pf"), baldd: nv("r_baldd"), eqdd: nv("r_eqdd"), trades: nv("r_trades"), win: nv("r_win"), rf: nv("r_rf"), note: val("r_note"), images: [], added: new Date().toISOString() };
+    var chain = Promise.resolve();
+    if ($("r_keep").checked) chain = chain.then(function () { return readBuf(repFile); }).then(function (buf) { rec.file = "reports/" + id + "-" + safeName(repFile.name); return putFile(rec.file, b64(buf), "Add report file " + rec.version); });
+    [].forEach.call($("r_imgs").files, function (im, i) { chain = chain.then(function () { return readBuf(im); }).then(function (buf) { var p = "assets/uploads/" + id + "-" + (i + 1) + "-" + safeName(im.name); rec.images.push(p); return putFile(p, b64(buf), "Add chart image for " + rec.version); }); });
+    chain.then(function () { return readJson("data/reports.json"); }).then(function (list) { list.push(rec); return writeJson("data/reports.json", list, "Add backtest report " + rec.version); })
+      .then(function () { msg("m-rep", "ok", "Published. The backtest page updates within a minute or two."); $("repform").hidden = true; $("repfile").value = ""; $("r_imgs").value = ""; refreshList("rep"); })
+      .catch(function (e) { msg("m-rep", "err", e.message); }).then(function () { btn.disabled = false; });
+  });
+  $("relgo").addEventListener("click", function () {
+    if (!S.ok) return; var btn = this, ver = val("rl_ver"); if (!ver) { msg("m-rel", "err", "Enter the version."); return; }
+    btn.disabled = true; msg("m-rel", "info", "Publishing…");
+    var id = slug(), rec = { id: id, product: $("rl_product").value, version: ver, date: val("rl_date") || today(), notes: $("rl_notes").value.split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean), files: [], latest: $("rl_latest").checked, added: new Date().toISOString() };
+    var chain = Promise.resolve();
+    [].forEach.call($("rl_files").files, function (f) {
+      if (/\.(mq5|mqh|py|bat|log)$/i.test(f.name)) { chain = chain.then(function () { throw new Error(f.name + " is source or a private tool. It was not uploaded. Remove it and try again."); }); return; }
+      chain = chain.then(function () { return readBuf(f); }).then(function (buf) { var p = "downloads/" + safeName(f.name); rec.files.push({ name: f.name, path: p }); return putFile(p, b64(buf), "Add download " + f.name); });
+    });
+    chain.then(function () { return readJson("data/releases.json"); }).then(function (list) {
+      if (rec.latest) list.forEach(function (r) { if (r.product === rec.product) r.latest = false; });
+      list.push(rec); return writeJson("data/releases.json", list, "Add release " + rec.product + " " + rec.version);
+    }).then(function () { msg("m-rel", "ok", "Published. The releases page updates within a minute or two."); $("rl_files").value = ""; $("rl_notes").value = ""; $("rl_ver").value = ""; refreshList("rel"); })
+      .catch(function (e) { msg("m-rel", "err", e.message); }).then(function () { btn.disabled = false; });
+  });
+  $("newsgo").addEventListener("click", function () {
+    if (!S.ok) return; var btn = this, title = val("n_title"); if (!title) { msg("m-news", "err", "Enter a title."); return; }
+    btn.disabled = true; msg("m-news", "info", "Publishing…");
+    var rec = { id: slug(), title: title, body: $("n_body").value.trim(), date: val("n_date") || today(), pinned: $("n_pin").checked, added: new Date().toISOString() };
+    readJson("data/posts.json").then(function (list) { list.push(rec); return writeJson("data/posts.json", list, "Add news post"); })
+      .then(function () { msg("m-news", "ok", "Published. The News page updates within a minute or two."); $("n_title").value = ""; $("n_body").value = ""; refreshList("news"); })
+      .catch(function (e) { msg("m-news", "err", e.message); }).then(function () { btn.disabled = false; });
+  });
+
+  /* ---------- gallery ---------- */
+  var gUrls = [];
+  $("g_files").addEventListener("change", function () {
+    gUrls.forEach(function (u) { URL.revokeObjectURL(u); }); gUrls = []; var box = $("g_prev"); box.textContent = "";
+    [].slice.call(this.files, 0, 24).forEach(function (f) { var im = document.createElement("img"), u = URL.createObjectURL(f); gUrls.push(u); im.src = u; im.alt = ""; box.appendChild(im); });
+  });
+  function shrink(file, maxW) {
+    if (!/^image\/(png|jpeg|webp)$/i.test(file.type) || !window.createImageBitmap) return readBuf(file).then(function (b) { return { buf: b, name: file.name }; });
+    return createImageBitmap(file).then(function (bm) {
+      if (bm.width <= maxW) return readBuf(file).then(function (b) { return { buf: b, name: file.name }; });
+      var c = document.createElement("canvas"); c.width = maxW; c.height = Math.round(bm.height * maxW / bm.width);
+      var x = c.getContext("2d"); x.drawImage(bm, 0, 0, c.width, c.height);
+      var png = /png/i.test(file.type), name = file.name.replace(/\.[^.]+$/, "") + (png ? ".png" : ".jpg");
+      return new Promise(function (res) { c.toBlob(function (bl) { res(bl); }, png ? "image/png" : "image/jpeg", 0.88); }).then(function (bl) { return bl ? readBuf(bl).then(function (b) { return { buf: b, name: name }; }) : readBuf(file).then(function (b) { return { buf: b, name: file.name }; }); });
+    }).catch(function () { return readBuf(file).then(function (b) { return { buf: b, name: file.name }; }); });
+  }
+  $("galgo").addEventListener("click", function () {
+    if (!S.ok) return; var files = [].slice.call($("g_files").files), btn = this;
+    if (!files.length) { msg("m-gal", "err", "Choose at least one picture."); return; }
+    var bad = files.filter(function (f) { return !/^image\//.test(f.type); }); if (bad.length) { msg("m-gal", "err", bad[0].name + " is not a picture."); return; }
+    btn.disabled = true; var title = val("g_title"), recs = [], chain = Promise.resolve(), done = 0;
+    files.forEach(function (f, i) {
+      chain = chain.then(function () { msg("m-gal", "info", "Uploading " + (i + 1) + " of " + files.length + "…"); return $("g_resize").checked ? shrink(f, 1600) : readBuf(f).then(function (b) { return { buf: b, name: f.name }; }); })
+        .then(function (r) {
+          var id = slug(), p = "assets/uploads/gallery-" + id + "-" + safeName(r.name);
+          return putFile(p, b64(r.buf), "Add gallery picture").then(function () {
+            recs.push({ id: id, title: files.length > 1 && title ? title + " " + (i + 1) : title, caption: val("g_cap"), category: val("g_cat"), date: val("g_date") || today(), image: p, images: [p], added: new Date().toISOString() }); done++;
+          });
+        });
+    });
+    chain.catch(function (e) { msg("m-gal", "err", e.message); }).then(function () {
+      if (!recs.length) { btn.disabled = false; return; }
+      return readJson("data/gallery.json").then(function (list) { return writeJson("data/gallery.json", list.concat(recs), "Add " + recs.length + " gallery picture(s)"); })
+        .then(function () { msg("m-gal", done === files.length ? "ok" : "info", done === files.length ? "Published " + done + " picture(s). The Gallery page updates within a minute or two." : "Published " + done + " of " + files.length + ". Upload the rest again."); $("g_files").value = ""; $("g_prev").textContent = ""; $("g_title").value = ""; $("g_cap").value = ""; refreshList("gal"); })
+        .catch(function (e) { msg("m-gal", "err", e.message); }).then(function () { btn.disabled = false; });
+    });
+  });
+
+  /* ---------- lists ---------- */
+  var FILEKEY = { rep: "data/reports.json", rel: "data/releases.json", news: "data/posts.json", gal: "data/gallery.json" };
+  function refreshList(t) {
+    if (!FILEKEY[t]) return; var box = $("list-" + t); box.textContent = "Loading…"; $("l-" + t).hidden = false;
+    readJson(FILEKEY[t]).then(function (list) {
+      box.textContent = ""; if (!list.length) { box.textContent = "Nothing published yet."; return; }
+      list.slice().reverse().forEach(function (it) {
+        var row = document.createElement("div"); row.className = "item"; var left = document.createElement("div"), b = document.createElement("b"), sm = document.createElement("small");
+        if (t === "rep") { b.textContent = it.version || it.expert; sm.textContent = (it.period || "") + "  ·  net " + (it.net == null ? "–" : it.net) + "  ·  PF " + (it.pf == null ? "–" : it.pf); }
+        else if (t === "rel") { b.textContent = (it.product || "") + " " + (it.version || ""); sm.textContent = (it.date || "") + "  ·  " + (it.files || []).length + " file(s)" + (it.latest ? "  ·  latest" : ""); }
+        else if (t === "gal") { b.textContent = it.title || "(no title)"; sm.textContent = (it.date || "") + (it.category ? "  ·  " + it.category : ""); }
+        else { b.textContent = it.title; sm.textContent = (it.date || "") + (it.pinned ? "  ·  pinned" : ""); }
+        if (t === "gal" && it.image) { var th = document.createElement("img"); th.className = "thumb"; th.alt = ""; th.src = "https://raw.githubusercontent.com/" + S.repo + "/" + S.branch + "/" + it.image; var wr = document.createElement("div"); wr.className = "l"; var tx = document.createElement("div"); tx.appendChild(b); tx.appendChild(sm); wr.appendChild(th); wr.appendChild(tx); row.appendChild(wr); }
+        else { left.appendChild(b); left.appendChild(sm); row.appendChild(left); }
+        var del = document.createElement("button"); del.className = "btn danger"; del.textContent = "Delete"; del.addEventListener("click", function () {
+          if (!confirm("Delete this entry and its uploaded files?")) return; del.disabled = true;
+          var paths = [].concat(it.file || [], it.images || [], (it.files || []).map(function (f) { return f.path; }));
+          readJson(FILEKEY[t]).then(function (cur) { return writeJson(FILEKEY[t], cur.filter(function (x) { return x.id !== it.id; }), "Remove " + (it.version || it.title || "entry")); })
+            .then(function () { return paths.reduce(function (p, path) { return p.then(function () { return delFile(path, "Remove file"); }); }, Promise.resolve()); })
+            .then(function () { refreshList(t); }).catch(function (e) { alert(e.message); del.disabled = false; });
+        }); row.appendChild(del); box.appendChild(row);
+      });
+    }).catch(function (e) { box.textContent = e.message; });
+  }
+  window.__admin = { parseHtml: parseHtml, parseXlsx: parseXlsx };
+})();
+</script></body></html>
