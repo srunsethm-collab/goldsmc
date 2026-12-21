@@ -43,7 +43,7 @@
     var a1 = hi(120, 150), a2 = lo(200, 240), a3 = hi(280, 320), a4 = lo(330, 360);
     return {
       symbol: "XAUUSD", tf: "M1", offset: 0, bias: 38, biasTxt: "BUY lean", rsi: 58.4, updated: now, candles: c,
-      signals: [sig(a2 + 8, "BUY", "tp2", 9), sig(a3 + 6, "SELL", "sl", 8), sig(a4 + 9, "BUY", "open", 9)],
+      signals: [sig(a2 + 8, "BUY", "tp2", 9), sig(a3 + 6, "SELL", "sl", 8), sig(a4 + 9, "BUY", "open", 9)].concat(older(c, sig)),
       zones: [
         { k: "OB", up: false, t: c[a3 - 3][0], hi: c[a3][2], lo: c[a3][3] + 1.2 },
         { k: "OB", up: true, t: c[a2 - 2][0], hi: c[a2][2], lo: c[a2][3] },
@@ -59,6 +59,11 @@
     };
   }
 
+  function older(c, sig) {
+    var out = [], days = [9, 12, 20, 26, 38, 45, 52, 58, 66, 75], st = ["tp1", "sl", "tp3", "tp2", "sl", "tp1", "tp2", "sl", "tp3", "tp1"], i, s;
+    for (i = 0; i < days.length; i++) { s = sig(300, i % 2 ? "SELL" : "BUY", st[i], 8); s.t = c[300][0] - days[i] * 86400 - i * 3600; out.push(s); }
+    return out;
+  }
   /* ---------- chart ---------- */
   var chart, candles, emaF, emaS, canvas, ctx, hasChart = false, priceLines = [], lastSig = "", srLines = [];
   var C = {};
@@ -221,8 +226,61 @@
       box.appendChild(dl); latest.appendChild(box);
     }
     var o = 0, hit = 0, st = 0; all.forEach(function (s) { if (s.status === "open") o++; else if (s.status === "sl") st++; else hit++; });
+    renderMonthly();
     facts.textContent = "";
     [["Signals", all.length], ["Open", o], ["Target hit", hit], ["Stopped out", st]].forEach(function (p) { var d = document.createElement("div"); d.appendChild(el("dt", null, p[0])); d.appendChild(el("dd", null, String(p[1]))); facts.appendChild(d); });
+  }
+  /* ---------- monthly report ---------- */
+  var lot = 0.01;
+  try { var sv = parseFloat(localStorage.getItem("gsmc_lot")); if (sv > 0) lot = sv; } catch (e) {}
+  function sigResult(s) {                       // returns {r: result in R, p: price move} or null while open
+    var risk = Math.abs(Number(s.entry) - Number(s.sl));
+    if (!(risk > 0) || s.status === "open") return null;
+    var move;
+    if (s.status === "sl") move = -risk;
+    else if (s.status === "tp1" || s.status === "tp2" || s.status === "tp3") move = Math.abs(Number(s[s.status]) - Number(s.entry));
+    else return null;
+    if (!isFinite(move)) return null;
+    return { r: move / risk, p: move };
+  }
+  function renderMonthly() {
+    var body = $("mrows"), foot = $("mfoot"); if (!body) return;
+    body.textContent = ""; foot.textContent = "";
+    var months = {}, tot = { n: 0, w: 0, l: 0, r: 0, p: 0 };
+    all.forEach(function (s) {
+      var res = sigResult(s); if (!res) return;
+      var d = new Date((s.t - off) * 1000), key = d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2);
+      var m = months[key] || (months[key] = { key: key, y: d.getUTCFullYear(), mo: d.getUTCMonth(), n: 0, w: 0, l: 0, r: 0, p: 0 });
+      m.n++; res.p > 0 ? m.w++ : m.l++; m.r += res.r; m.p += res.p;
+      tot.n++; res.p > 0 ? tot.w++ : tot.l++; tot.r += res.r; tot.p += res.p;
+    });
+    var list = Object.keys(months).sort().reverse().map(function (k) { return months[k]; });
+    $("mnone").hidden = list.length > 0; $("mwrap").hidden = list.length === 0;
+    var maxR = 1; list.forEach(function (m) { maxR = Math.max(maxR, Math.abs(m.r)); });
+    var names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    function usd(p) { return p * 100 * lot; }
+    function sgn(v, d, pre) { return (v > 0 ? "+" : v < 0 ? "−" : "") + (pre || "") + Math.abs(v).toFixed(d); }
+    function row(tr, m, label) {
+      var td = el("td", "ver", label); tr.appendChild(td);
+      tr.appendChild(el("td", "n", String(m.n))); tr.appendChild(el("td", "n up", String(m.w))); tr.appendChild(el("td", "n dn", String(m.l)));
+      tr.appendChild(el("td", "n", m.n ? Math.round(m.w / m.n * 100) + "%" : "–"));
+      var tr_ = el("td", "n"); var sp = el("span", m.r >= 0 ? "up" : "dn", sgn(m.r, 2) + " R"); tr_.appendChild(sp);
+      if (label !== "Total") { var bar = el("span", "bar" + (m.r < 0 ? " neg" : "")); bar.style.width = Math.max(2, Math.abs(m.r) / maxR * 100) + "%"; tr_.appendChild(bar); }
+      tr.appendChild(tr_);
+      tr.appendChild(el("td", "n " + (m.p >= 0 ? "up" : "dn"), sgn(m.p, 2)));
+      tr.appendChild(el("td", "n " + (m.p >= 0 ? "up" : "dn"), sgn(usd(m.p), 2, "$")));
+    }
+    list.forEach(function (m) { var tr = document.createElement("tr"); row(tr, m, names[m.mo] + " " + m.y); body.appendChild(tr); });
+    if (list.length) { var t = document.createElement("tr"); t.className = "tot"; row(t, tot, "Total"); foot.appendChild(t); }
+  }
+  var lotEl = $("lot");
+  if (lotEl) {
+    lotEl.value = String(lot);
+    lotEl.addEventListener("input", function () {
+      var v = parseFloat(lotEl.value); if (!(v > 0)) return; lot = v;
+      try { localStorage.setItem("gsmc_lot", String(v)); } catch (e) {}
+      renderMonthly();
+    });
   }
   function renderPanel() {
     var p = $("panel"); if (!data) { p.hidden = true; return; } p.hidden = false; p.textContent = "";
