@@ -34,6 +34,8 @@
 #none.empty{border:1px dashed var(--line);border-radius:12px;background:var(--surface);padding:34px 22px;margin-top:12px}
 #none.empty::before{display:block;width:40px;height:40px;margin:0 auto 12px}
 #none.empty[hidden]{display:none}
+.lotrow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:.92rem}.lotrow input{font:inherit;width:96px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}.lotrow .hint{color:var(--muted);font-size:.85rem}tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:0}.bar{display:block}
+#mnone.empty{border:1px dashed var(--line);border-radius:12px;background:var(--surface)}#mnone.empty[hidden]{display:none}
 </style></head><body><div class="wrap">
 <header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="news">Gold news</a><a href="signals" aria-current="page">Live signals</a><a href="about">About & Contact</a></nav></header>
 <div class="pagehead"><div class="eyebrow">Live signals</div><h1 style="margin-top:10px">XAUUSD live signals and chart</h1>
@@ -52,6 +54,11 @@
 <section><div class="head"><div class="eyebrow">History</div><h2>All signals</h2><p>Newest first. Times are shown in your local time.</p></div>
 <div class="scroll"><table><thead><tr><th>Time</th><th>Side</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">TP1</th><th class="n">TP2</th><th class="n">TP3</th><th class="n">Score</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="none" class="empty" hidden>No signals yet. New signals appear here as soon as the indicator fires.</div></section>
+<section id="monthly"><div class="head"><div class="eyebrow">Monthly report</div><h2>Profit after SL and TP, by month</h2><p>Only signals that are finished count: a signal that hit a target is a win, and one that was stopped is a loss. Open signals are left out until they close.</p></div>
+<div class="lotrow"><label for="lot">Lot size</label><input id="lot" type="number" min="0.01" step="0.01" value="0.01" inputmode="decimal"><span class="hint">1 lot = 100 oz of gold. Dollar figures are an estimate for this lot size.</span></div>
+<div class="scroll" id="mwrap"><table><thead><tr><th>Month</th><th class="n">Closed</th><th class="n">Wins</th><th class="n">Losses</th><th class="n">Win rate</th><th class="n">Result (R)</th><th class="n">Price move</th><th class="n">Est. profit (USD)</th></tr></thead><tbody id="mrows"></tbody><tfoot id="mfoot"></tfoot></table></div>
+<div id="mnone" class="empty" hidden>No finished signals yet. The report fills in as signals hit a target or the stop.</div>
+<div class="note" style="margin-top:20px"><strong>How this is worked out.</strong> R is the stop distance: a stop is &minus;1 R, and a target hit pays the distance to that target divided by the stop distance. The report assumes the whole position closes at the highest target reached, or at the stop. It does not include spread, commission or partial closes, so real results will differ. A signal that reached TP1 and was then stopped at breakeven counts as a TP1 win.</div></section>
 <footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Signals are not financial advice and past results do not predict future results.</p></footer>
 </div>
 <script>window.GSMC_FEED_URL="https://goldsmc-feed.srunseth-m.workers.dev/data";</script>
