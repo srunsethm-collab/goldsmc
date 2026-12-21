@@ -28,13 +28,20 @@
 #panel div{display:flex;justify-content:space-between;gap:14px}#panel span{color:var(--muted)}#panel b{font-family:var(--mono);font-weight:500}
 .tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}
 @media (max-width:700px){#chart{height:430px}#panel{display:none}}
+.setup{display:flex;align-items:center;gap:10px;border:1px dashed var(--line);background:var(--surface)}
+.setup[hidden]{display:none}
+.setup::before,#none.empty::before{content:"";flex:none;width:22px;height:22px;background:var(--muted);opacity:.6;-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'%20fill='none'%20stroke='black'%20stroke-width='1.6'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='4.6'%20fill='black'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9'%20fill='none'%20stroke='black'%20stroke-width='1.6'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='4.6'%20fill='black'/%3E%3C/svg%3E") center/contain no-repeat}
+#none.empty{border:1px dashed var(--line);border-radius:12px;background:var(--surface);padding:34px 22px;margin-top:12px}
+#none.empty::before{display:block;width:40px;height:40px;margin:0 auto 12px}
+#none.empty[hidden]{display:none}
 </style></head><body><div class="wrap">
 <header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="news">Gold news</a><a href="signals" aria-current="page">Live signals</a><a href="about">About & Contact</a></nav></header>
 <div class="pagehead"><div class="eyebrow">Live signals</div><h1 style="margin-top:10px">XAUUSD live signals and chart</h1>
 <p>Signals from the GoldSMC indicator with Entry, stop loss and three targets, drawn on a live gold chart with order blocks, fair value gaps, sweeps and structure marks. Every signal stays on the list, including the ones that were stopped out.</p></div>
 <section style="border-top:0;padding-top:4px">
 <div id="demo" class="demo" hidden><strong>Demo data.</strong> Made-up candles and signals to show the layout. They are not real.</div>
-<div id="setup" class="setup" hidden><strong>The feed is not connected yet.</strong> Set <code>GSMC_FEED_URL</code> in this page to your feed address, then reload. <a href="signals?demo">Preview with demo data</a></div>
+<div id="setup" class="setup" hidden><strong>Live data is not available right now.</strong> Please check back soon.</div>
+<!-- owner note: this box shows when GSMC_FEED_URL is not set or the feed is not reachable. Preview with demo data: signals?demo -->
 <div class="bar2"><div class="status"><span class="dot" id="dot"></span><span id="stat">Connecting…</span></div>
 <div class="filters" role="group" aria-label="Filter signals"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="buy" aria-pressed="false">BUY</button><button type="button" data-f="sell" aria-pressed="false">SELL</button><button type="button" data-f="open" aria-pressed="false">Open</button></div></div>
 <div id="latest"></div>
