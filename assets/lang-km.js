@@ -592,3 +592,6 @@ Object.assign(window.GSMC_KM, {
  "Market board": "ក្តារទីផ្សារ",
  "Live mini charts for the main pairs, gold, oil and Bitcoin. Each chart shows today's move.": "ក្រាហ្វតូចៗផ្ទាល់សម្រាប់គូសំខាន់ៗ មាស ប្រេង និង Bitcoin។ ក្រាហ្វនីមួយៗបង្ហាញការផ្លាស់ប្តូរថ្ងៃនេះ។"
 });
+Object.assign(window.GSMC_KM, {
+ "Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.": "ប្រអប់ផ្ទាល់សម្រាប់គូសំខាន់ៗ មាស ប្រេង និង Bitcoin។ ពណ៌ក្រហមមានន័យថាតម្លៃធ្លាក់ថ្ងៃនេះ ពណ៌ខៀវមានន័យថាតម្លៃឡើង។ ខ្សែបង្ហាញផ្លូវតម្លៃថ្ងៃនេះ។"
+});
