@@ -3,6 +3,19 @@
 <title>Market Tools: GoldSMC</title><meta name="description" content="COMEX gold Commitment of Traders and open interest from the official CFTC data, plus links to CME open interest tools.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="assets/style.css"><style>
+.sent{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.sr{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center;margin-top:10px}
+.sr>span{font-size:.88rem;color:var(--muted)}
+.sbar{display:flex;height:30px;border-radius:5px;overflow:hidden;background:#e5576b;color:#fff;font:500 .8rem var(--mono);line-height:30px;justify-content:space-between;position:relative}
+.sbar i{position:absolute;left:0;top:0;bottom:0;background:#3f83c9}.sbar b{position:relative;font-weight:500;padding:0 8px}
+.shead{display:grid;grid-template-columns:1fr auto 1fr;font-weight:600;font-size:.85rem;margin-left:142px}.shead span:last-child{text-align:right}
+@media (max-width:520px){.sr{grid-template-columns:1fr;gap:4px}.shead{margin-left:0}}
+.perf{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+#perfp{display:flex;gap:8px;margin-bottom:8px}#perfp button{font:inherit;font-size:.86rem;padding:5px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
+#perfp button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
+.pf{display:grid;grid-template-columns:44px minmax(0,1fr) 72px;gap:10px;align-items:center;margin-top:8px;font:500 .84rem var(--mono)}.pf b{text-align:right;font-weight:500}
+.pft{position:relative;height:18px;border-left:0;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
+.pft i{position:absolute;top:0;bottom:0;left:50%;background:var(--up);border-radius:0 4px 4px 0}.pft i.neg{left:auto;right:50%;background:var(--down);border-radius:4px 0 0 4px}
 .ttabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
 .ttabs button{font:inherit;font-size:.9rem;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
 .ttabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
@@ -29,6 +42,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 
 <div class="ttabs" role="tablist" aria-label="Market tools">
 <button type="button" role="tab" data-tab="cot" aria-selected="true">Commitment of Traders</button>
+<button type="button" role="tab" data-tab="sent" aria-selected="false">XAUUSD buy / sell</button>
 <button type="button" role="tab" data-tab="oi" aria-selected="false">Open interest</button>
 <button type="button" role="tab" data-tab="fx" aria-selected="false">Forex board</button>
 <button type="button" role="tab" data-tab="ta" aria-selected="false">Gold technicals</button>
@@ -46,6 +60,13 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="scroll"><table><thead><tr><th>Report date</th><th class="n">Open interest</th><th class="n">Non-comm long</th><th class="n">Non-comm short</th><th class="n">Non-comm net</th><th class="n">Net change</th><th class="n">Comm net</th><th class="n">Net change</th></tr></thead><tbody id="rows"></tbody></table></div></div>
 <div class="note" style="margin-top:20px"><strong>How to read it.</strong> Non-commercials are large speculators. Commercials are hedgers, and they are often on the other side of the funds. Rising speculator net longs while price rises usually means trend buying. Very high or very low readings can mean a crowded trade. The report is weekly and two to three days old when it comes out, so it shows the background, not a trade signal.</div></section>
 
+<section id="p-sent" class="panel" hidden style="border-top:0;padding-top:4px">
+<div class="head"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
+<p>Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
+<div class="sent"><div class="shead"><span>BUY</span><span>XAUUSD</span><span>SELL</span></div><div id="bars"><p class="hmeta">Waiting for the CFTC data…</p></div></div>
+<p class="hmeta" id="sdate" style="margin-top:10px"></p>
+<p style="margin-top:10px"><a href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live broker ratios on FXSSI →</a></p></section>
+
 <section id="p-oi" class="panel" hidden style="border-top:0;padding-top:4px">
 <div class="head"><div class="eyebrow">Open interest</div><h2>Futures open interest and the CME strike heatmap</h2>
 <p>Open interest is the number of contracts still open. The chart below is the weekly total for COMEX gold futures from the CFTC report.</p></div>
@@ -60,6 +81,10 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 
 <section id="p-fx" class="panel" hidden style="border-top:0;padding-top:4px">
 <div class="head"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p>Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div>
+<div class="perf"><h3>Currency performance against the US dollar</h3><p class="hmeta">Green means the currency gained on the dollar. Red means it fell.</p>
+<div id="perfp" role="group" aria-label="Period"><button type="button" data-d="1" aria-pressed="true">1 day</button><button type="button" data-d="7" aria-pressed="false">1 week</button><button type="button" data-d="30" aria-pressed="false">1 month</button></div>
+<div id="perf">Loading…</div><p class="hmeta" id="perfdate" style="margin:10px 0 0"></p>
+<p style="margin-top:8px"><a href="https://finviz.com/forex" target="_blank" rel="noopener">Compare on Finviz Forex →</a></p></div>
 <div class="tvw-grid"><div class="tvw" data-widget="quotes" data-h="440"></div><div class="tvw" data-widget="heat" data-h="440"></div></div>
 <div class="tvw" data-widget="cross" data-h="440" style="margin-top:16px"></div></section>
 
@@ -81,7 +106,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <script>
 (function(){"use strict";
 var $=function(i){return document.getElementById(i)};
-var TABS=["cot","oi","fx","ta","src"];
+var TABS=["cot","sent","oi","fx","ta","src"];
 function setTab(t){if(TABS.indexOf(t)<0)t="cot";
   document.querySelectorAll(".ttabs button").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===t?"true":"false")});
   TABS.forEach(function(k){$("p-"+k).hidden=k!==t});
@@ -91,7 +116,7 @@ window.addEventListener("hashchange",function(){setTab(location.hash.slice(1))})
 setTab(location.hash.slice(1));
 
 var API="https://publicreporting.cftc.gov/resource/6dca-aqww.json";
-var FIELDS=["report_date_as_yyyy_mm_dd","market_and_exchange_names","open_interest_all","noncomm_positions_long_all","noncomm_positions_short_all","comm_positions_long_all","comm_positions_short_all","change_in_open_interest_all","change_in_noncomm_long_all","change_in_noncomm_short_all","change_in_comm_long_all","change_in_comm_short_all"];
+var FIELDS=["report_date_as_yyyy_mm_dd","market_and_exchange_names","open_interest_all","noncomm_positions_long_all","noncomm_positions_short_all","comm_positions_long_all","comm_positions_short_all","change_in_open_interest_all","change_in_noncomm_long_all","change_in_noncomm_short_all","change_in_comm_long_all","change_in_comm_short_all","nonrept_positions_long_all","nonrept_positions_short_all"];
 var URL_=API+"?$select="+encodeURIComponent(FIELDS.join(","))+"&$where="+encodeURIComponent("cftc_contract_market_code='088691'")+"&$order="+encodeURIComponent("report_date_as_yyyy_mm_dd DESC")+"&$limit=104";
 function n(v){return Number(v)||0}
 function f(v){return Math.round(v).toLocaleString("en-US")}
@@ -116,11 +141,20 @@ function line(box,dates,vals,fmt){
   box.appendChild(s);box.style.color="var(--fg)";
 }
 
+function bars(r){
+  var box=$("bars");box.textContent="";
+  [["Large speculators",r.ncl,r.ncs],["Small traders",r.rl,r.rs],["Commercials",r.cml,r.cms]].forEach(function(x){
+    if(!(x[1]+x[2]>0))return;var p=100*x[1]/(x[1]+x[2]),row=el("div","sr"),b=el("div","sbar"),i=el("i");i.style.width=p.toFixed(2)+"%";
+    b.appendChild(i);b.appendChild(el("b","",p.toFixed(2)+"%"));b.appendChild(el("b","",(100-p).toFixed(2)+"%"));
+    b.title="Long "+f(x[1])+" · Short "+f(x[2])+" contracts";row.appendChild(el("span","",x[0]));row.appendChild(b);box.appendChild(row)});
+  $("sdate").textContent="Positions as of "+r.d.slice(0,10)+". Updated weekly.";
+}
 function render(rows){
   var r0=rows[0],r1=rows[1],asc=rows.slice().reverse(),dates=asc.map(function(r){return r.d});
   var nc=function(r){return r.ncl-r.ncs},cm=function(r){return r.cml-r.cms};
   var ncs=asc.map(nc),mn=Math.min.apply(null,ncs),mx=Math.max.apply(null,ncs),pos=mx>mn?Math.round(100*(nc(r0)-mn)/(mx-mn)):50;
   $("dot").className="dot ok";$("stat").textContent="Latest report: "+r0.d.slice(0,10)+" · "+rows.length+" weeks loaded · "+(r0.name||"GOLD");
+  bars(r0);
   var F=$("facts");F.textContent="";
   fact(F,"Open interest",f(r0.oi),sg(r0.coi)+" vs last week");
   fact(F,"Non-comm net",sg(nc(r0)),sg(r0.cncl-r0.cncs)+" vs last week",cl(nc(r0)));
@@ -137,6 +171,7 @@ function render(rows){
 }
 function fail(msg){
   $("dot").className="dot bad";$("stat").textContent="Could not load the CFTC data";
+  $("bars").textContent="The CFTC data could not be loaded. Please try again later.";$("sdate").textContent="";
   ["cotmsg","oimsg"].forEach(function(id){var b=$(id);b.textContent="";var e=el("div","empty","The CFTC data could not be loaded ("+msg+"). This is a temporary problem with the connection or the CFTC site. Nothing is shown rather than showing wrong numbers.");
     var btn=el("button","retry","Try again");btn.type="button";btn.addEventListener("click",load);e.appendChild(document.createElement("br"));e.appendChild(btn);b.appendChild(e)});
 }
@@ -144,7 +179,7 @@ function load(){
   $("dot").className="dot";$("stat").textContent="Loading from the CFTC…";$("cotmsg").textContent="";$("oimsg").textContent="";
   fetch(URL_).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(d){
     if(!Array.isArray(d)||d.length<2)throw new Error("no rows returned");
-    render(d.map(function(x){return{d:x.report_date_as_yyyy_mm_dd||"",name:x.market_and_exchange_names,oi:n(x.open_interest_all),ncl:n(x.noncomm_positions_long_all),ncs:n(x.noncomm_positions_short_all),cml:n(x.comm_positions_long_all),cms:n(x.comm_positions_short_all),coi:n(x.change_in_open_interest_all),cncl:n(x.change_in_noncomm_long_all),cncs:n(x.change_in_noncomm_short_all),ccml:n(x.change_in_comm_long_all),ccms:n(x.change_in_comm_short_all)}}));
+    render(d.map(function(x){return{d:x.report_date_as_yyyy_mm_dd||"",name:x.market_and_exchange_names,oi:n(x.open_interest_all),ncl:n(x.noncomm_positions_long_all),ncs:n(x.noncomm_positions_short_all),cml:n(x.comm_positions_long_all),cms:n(x.comm_positions_short_all),coi:n(x.change_in_open_interest_all),cncl:n(x.change_in_noncomm_long_all),cncs:n(x.change_in_noncomm_short_all),ccml:n(x.change_in_comm_long_all),ccms:n(x.change_in_comm_short_all),rl:n(x.nonrept_positions_long_all),rs:n(x.nonrept_positions_short_all)}}));
   }).catch(function(e){fail(e.message||"network error")});
 }
 function heat(){
@@ -173,6 +208,7 @@ load();heat();
 })();
 </script>
 <script src="assets/widgets.js"></script>
+<script src="assets/perf.js"></script>
 <script src="assets/lang-km.js"></script>
 <script src="assets/lang.js"></script>
 </body></html>
