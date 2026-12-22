@@ -91,7 +91,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="note" style="margin-top:20px"><strong>Why levels matter for gold.</strong> Strikes with very large open interest often act as price magnets or barriers near expiry. Check them on QuikStrike and compare with the order blocks and sweeps on your GoldSMC chart. This is background information only.</div></section>
 
 <section id="p-fx" class="panel" hidden="" style="border-top:0;padding-top:4px">
-<div class="head"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p>Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div>
+
 
 <div class="head" style="margin-top:8px"><h2 style="font-size:1.2rem">Market board</h2><p>Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.</p></div>
 <div id="fxtiles" class="fxt"></div><p class="hmeta" id="fxnote" style="margin-top:8px"></p>
@@ -100,7 +100,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <p class="stsum"><span>Strongest:</span> <b class="up" id="st-top"></b> <span>Weakest:</span> <b class="dn" id="st-low"></b></p>
 <div class="stgrid"><div class="perf"><h3>Currency strength</h3><p class="hmeta">Each currency compared with the average of all of them.</p><div id="st-cur"></div></div>
 <div class="perf"><h3>All markets, strongest to weakest</h3><p class="hmeta">Every tile above, ranked by today's change. Green rose, red fell.</p><div id="st-pair"></div></div></div></div>
-<div class="perf"><h3>Currency performance against the US dollar</h3><p class="hmeta">Green means the currency gained on the dollar. Red means it fell.</p>
+<div class="head"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p>Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div><div class="perf"><h3>Currency performance against the US dollar</h3><p class="hmeta">Green means the currency gained on the dollar. Red means it fell.</p>
 <div id="perfp" role="group" aria-label="Period"><button type="button" data-d="1" aria-pressed="true">1 day</button><button type="button" data-d="7" aria-pressed="false">1 week</button><button type="button" data-d="30" aria-pressed="false">1 month</button></div>
 <div id="perf">Loading…</div><p class="hmeta" id="perfdate" style="margin:10px 0 0"></p>
 <p style="margin-top:8px"><a href="https://finviz.com/forex" target="_blank" rel="noopener">Compare on Finviz Forex →</a></p></div><div class="tvw-grid" style="margin-top:20px"><div class="tvw" data-widget="quotes" data-h="440"></div><div class="tvw" data-widget="heat" data-h="440"></div></div>
@@ -273,5 +273,6 @@ load();heat();
 <script src="assets/strength.js"></script>
 <script src="assets/lang-km.js"></script>
 <script src="assets/lang.js"></script>
+
 
 </body></html>
