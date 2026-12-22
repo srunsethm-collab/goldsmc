@@ -7,7 +7,7 @@
     box.textContent = "";
     var max = Math.max.apply(null, rows.map(function (r) { return Math.abs(r[1]); })) || 1;
     rows.sort(function (a, b) { return b[1] - a[1]; }).forEach(function (r) {
-      var v = Math.round(r[1] * 100) / 100, line = el("div", "pf st"), track = el("div", "pft"), bar = el("i", v < 0 ? "neg" : "");
+      var v = Math.round(r[1] * 100) / 100, line = el("div", "pf st" + (r[0].length > 8 ? " wide" : "")), track = el("div", "pft"), bar = el("i", v < 0 ? "neg" : "");
       bar.style.width = (48 * Math.abs(r[1]) / max).toFixed(1) + "%"; track.appendChild(bar);
       line.appendChild(el("span", "", r[0])); line.appendChild(track);
       line.appendChild(el("b", v > 0 ? "up" : v < 0 ? "dn" : "", (v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(2) + "%"));
@@ -18,8 +18,9 @@
     var pairs = [], usd = { USD: 0 };
     items.forEach(function (it) {
       var m = FX.exec(it.label), p = Number(it.pct);
-      if (!m || !isFinite(p)) return;
+      if (!isFinite(p)) return;
       pairs.push([it.label, p]);
+      if (!m) return;
       /* change of each currency measured in US dollars */
       if (m[2] === "USD") usd[m[1]] = p;
       else if (m[1] === "USD") usd[m[2]] = 100 * (1 / (1 + p / 100) - 1);

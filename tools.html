@@ -16,7 +16,7 @@
 .pf{display:grid;grid-template-columns:44px minmax(0,1fr) 72px;gap:10px;align-items:center;margin-top:8px;font:500 .84rem var(--mono)}.pf b{text-align:right;font-weight:500}
 .pft{position:relative;height:18px;border-left:0;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
 .pft i{position:absolute;top:0;bottom:0;left:50%;background:var(--up);border-radius:0 4px 4px 0}.pft i.neg{left:auto;right:50%;background:var(--down);border-radius:4px 0 0 4px}
-.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.stgrid .perf{margin:0}.pf.st{grid-template-columns:64px minmax(0,1fr) 64px}.stsum{margin:0 0 12px}.stsum b{margin-right:18px;font-family:var(--mono)}
+.stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.stgrid .perf{margin:0}.pf.st{grid-template-columns:104px minmax(0,1fr) 64px}#st-pair .pf.wide>span{font-size:.74rem}.stsum{margin:0 0 12px}.stsum b{margin-right:18px;font-family:var(--mono)}
 .ttabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
 .ttabs button{font:inherit;font-size:.9rem;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
 .ttabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
@@ -102,7 +102,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div id="strength" hidden><div class="head" style="margin-top:24px"><h2 style="font-size:1.2rem">Relative performance: strong and weak</h2><p>Today's change, from the same prices as the tiles above. A description of today so far, not a trade signal.</p></div>
 <p class="stsum"><span>Strongest:</span> <b class="up" id="st-top"></b> <span>Weakest:</span> <b class="dn" id="st-low"></b></p>
 <div class="stgrid"><div class="perf"><h3>Currency strength</h3><p class="hmeta">Each currency compared with the average of all of them.</p><div id="st-cur"></div></div>
-<div class="perf"><h3>Pairs, strongest to weakest</h3><p class="hmeta">Green means the pair rose. Red means it fell.</p><div id="st-pair"></div></div></div></div>
+<div class="perf"><h3>All markets, strongest to weakest</h3><p class="hmeta">Every tile above, ranked by today's change. Green rose, red fell.</p><div id="st-pair"></div></div></div></div>
 <div class="tvw-grid" style="margin-top:20px"><div class="tvw" data-widget="quotes" data-h="440"></div><div class="tvw" data-widget="heat" data-h="440"></div></div>
 <div class="tvw" data-widget="cross" data-h="440" style="margin-top:16px"></div></section>
 

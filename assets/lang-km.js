@@ -606,3 +606,8 @@ Object.assign(window.GSMC_KM, {
  "Pairs, strongest to weakest": "គូរូបិយប័ណ្ណ ពីខ្លាំងទៅខ្សោយ",
  "Green means the pair rose. Red means it fell.": "ពណ៌បៃតងមានន័យថាគូនោះឡើង។ ពណ៌ក្រហមមានន័យថាធ្លាក់។"
 });
+
+Object.assign(window.GSMC_KM, {
+ "All markets, strongest to weakest": "ទីផ្សារទាំងអស់ ពីខ្លាំងទៅខ្សោយ",
+ "Every tile above, ranked by today's change. Green rose, red fell.": "ប្រអប់ទាំងអស់ខាងលើ តម្រៀបតាមការប្រែប្រួលថ្ងៃនេះ។ ពណ៌បៃតងគឺឡើង ពណ៌ក្រហមគឺធ្លាក់។"
+});
