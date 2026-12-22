@@ -595,3 +595,14 @@ Object.assign(window.GSMC_KM, {
 Object.assign(window.GSMC_KM, {
  "Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.": "ប្រអប់ផ្ទាល់សម្រាប់គូសំខាន់ៗ មាស ប្រេង និង Bitcoin។ ពណ៌ក្រហមមានន័យថាតម្លៃធ្លាក់ថ្ងៃនេះ ពណ៌ខៀវមានន័យថាតម្លៃឡើង។ ខ្សែបង្ហាញផ្លូវតម្លៃថ្ងៃនេះ។"
 });
+
+Object.assign(window.GSMC_KM, {
+ "Relative performance: strong and weak": "ការប្រៀបធៀបកម្លាំង៖ ខ្លាំង និងខ្សោយ",
+ "Today's change, from the same prices as the tiles above. A description of today so far, not a trade signal.": "ការប្រែប្រួលថ្ងៃនេះ គណនាពីតម្លៃដូចគ្នានឹងប្រអប់ខាងលើ។ វាពិពណ៌នាអំពីថ្ងៃនេះ មិនមែនជាសញ្ញាជួញដូរទេ។",
+ "Strongest:": "ខ្លាំងបំផុត៖",
+ "Weakest:": "ខ្សោយបំផុត៖",
+ "Currency strength": "កម្លាំងរូបិយប័ណ្ណ",
+ "Each currency compared with the average of all of them.": "រូបិយប័ណ្ណនីមួយៗ ប្រៀបធៀបនឹងមធ្យមភាគនៃទាំងអស់។",
+ "Pairs, strongest to weakest": "គូរូបិយប័ណ្ណ ពីខ្លាំងទៅខ្សោយ",
+ "Green means the pair rose. Red means it fell.": "ពណ៌បៃតងមានន័យថាគូនោះឡើង។ ពណ៌ក្រហមមានន័យថាធ្លាក់។"
+});
