@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem}th,td{text-align:left
 ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li+li{margin-top:6px}code{font-family:var(--mono);font-size:.85em}[hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <div class="top"><div><h1>GoldSMC admin</h1><p class="muted">Upload reports, releases, news and gallery pictures. Changes go straight to your GitHub site.</p></div><div id="who" class="muted"></div></div>
-<div class="tabs" role="tablist"><button data-tab="set" aria-selected="true">Connect</button><button data-tab="rep" aria-selected="false">Backtest reports</button><button data-tab="rel" aria-selected="false">Releases</button><button data-tab="news" aria-selected="false">News</button><button data-tab="gal" aria-selected="false">Gallery</button></div>
+<div class="tabs" role="tablist"><button data-tab="set" aria-selected="true">Connect</button><button data-tab="rep" aria-selected="false">Backtest reports</button><button data-tab="rel" aria-selected="false">Releases</button><button data-tab="news" aria-selected="false">News</button><button data-tab="gal" aria-selected="false">Gallery</button><button data-tab="heat" aria-selected="false">Heatmap</button></div>
 
 <section id="t-set" class="card">
 <h2>Connect to GitHub</h2>
@@ -78,6 +78,16 @@ ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li+li{margin-top:6px}code{fon
 <p class="muted" style="margin-top:8px">With several pictures, the same title, group and caption are used for all, and a number is added to the title. You can delete or re-upload any item later.</p>
 <label><input type="checkbox" id="g_resize" checked>Shrink large photos to 1600 px wide (faster page, smaller repository)</label>
 <div class="actions"><button class="btn primary" id="galgo">Upload to gallery</button></div><div id="m-gal"></div></section>
+<section id="t-heat" class="card" hidden>
+<h2>Open interest heatmap (Market Tools page)</h2>
+<p class="muted">Open CME QuikStrike, select the table with the mouse, copy it, and paste it here. The first row must be the column names and the first column the strike prices. Tabs or commas both work. Publishing replaces the table that is on the site now.</p>
+<div class="row"><div><label for="h_title">Title</label><input id="h_title" value="Gold options open interest"></div><div><label for="h_date">As of</label><input id="h_date" type="date"></div><div><label for="h_src">Source note</label><input id="h_src" value="CME QuikStrike"></div></div>
+<div class="row"><div><label for="h_atm">At-the-money strike (optional)</label><input id="h_atm" inputmode="numeric" placeholder="e.g. 3640"></div></div>
+<label for="h_grp">Header groups (optional)</label><textarea id="h_grp" rows="4" placeholder="F: GCG7 | 66 DTE · 3652.9 | 4&#10;F: GCJ7 | 129 DTE · 3682.4 | 4&#10;E: OGF7 | 7 DTE | 2&#10;E: OGG7 | 36 DTE | 2"></textarea>
+<p class="muted">F: lines are the futures month (top row) and E: lines the option expiry. Format: name | small text | number of columns it covers. The table header row then has just Call and Put names.</p>
+<label for="h_txt">Table</label><textarea id="h_txt" rows="10" placeholder="Strike&#9;Call Jan&#9;Put Jan&#10;4200&#9;1520&#9;310&#10;4250&#9;2210&#9;540"></textarea>
+<div class="actions"><button class="btn" id="hprev">Check table</button><button class="btn primary" id="hgo">Publish heatmap</button><button class="btn" id="hdel">Remove heatmap</button></div>
+<div id="m-heat"></div><div id="h_view" class="scroll"></div></section>
 <section id="l-gal" class="card" hidden><h2>Published pictures</h2><div id="list-gal"></div></section>
 </div>
 <script>
@@ -133,7 +143,7 @@ ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li+li{margin-top:6px}code{fon
   /* ---------- connect ---------- */
   function setTab(t) {
     document.querySelectorAll(".tabs button").forEach(function (b) { b.setAttribute("aria-selected", b.getAttribute("data-tab") === t ? "true" : "false"); });
-    ["set", "rep", "rel", "news", "gal"].forEach(function (k) { $("t-" + k).hidden = k !== t; var l = $("l-" + k); if (l) l.hidden = k !== t || !S.ok; });
+    ["set", "rep", "rel", "news", "gal", "heat"].forEach(function (k) { $("t-" + k).hidden = k !== t; var l = $("l-" + k); if (l) l.hidden = k !== t || !S.ok; });
   }
   document.querySelectorAll(".tabs button").forEach(function (b) { b.addEventListener("click", function () { var t = b.getAttribute("data-tab"); if (t !== "set" && !S.ok) { setTab("set"); msg("m-set", "info", "Connect first."); return; } setTab(t); if (S.ok) refreshList(t); }); });
   function connect() {
@@ -153,7 +163,7 @@ ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li+li{margin-top:6px}code{fon
   $("connect").addEventListener("click", connect);
   $("forget").addEventListener("click", function () { try { localStorage.removeItem(TK); } catch (e) {} $("token").value = ""; S.ok = false; $("who").textContent = ""; msg("m-set", "info", "Token removed from this device."); });
   try { var sv = localStorage.getItem(RK); if (sv) { var p = sv.split("|"); $("repo").value = p[0]; $("branch").value = p[1] || "main"; } var st = localStorage.getItem(TK); if (st) { $("token").value = st; $("remember").checked = true; } } catch (e) {}
-  $("rl_date").value = today(); $("n_date").value = today(); $("g_date").value = today();
+  $("rl_date").value = today(); $("n_date").value = today(); $("g_date").value = today(); $("h_date").value = today();
 
   /* ---------- report parsing ---------- */
   function numOf(v) { if (v == null) return null; var m = String(v).replace(/\u202f/g, " ").match(/-?\d[\d\s\u00a0]*\.?\d*/); if (!m) return null; var x = parseFloat(m[0].replace(/[\s\u00a0]/g, "")); return isFinite(x) ? x : null; }
@@ -233,6 +243,47 @@ ol.steps{margin:8px 0 0;padding-left:20px}ol.steps li+li{margin-top:6px}code{fon
     readJson("data/posts.json").then(function (list) { list.push(rec); return writeJson("data/posts.json", list, "Add news post"); })
       .then(function () { msg("m-news", "ok", "Published. The News page updates within a minute or two."); $("n_title").value = ""; $("n_body").value = ""; refreshList("news"); })
       .catch(function (e) { msg("m-news", "err", e.message); }).then(function () { btn.disabled = false; });
+  });
+
+  /* ---------- heatmap ---------- */
+  function splitRow(l) { var d = l.indexOf("\t") >= 0 ? "\t" : l.indexOf(";") >= 0 ? ";" : l.indexOf(",") >= 0 ? "," : null; return (d ? l.split(d) : l.split(/\s{2,}/)).map(function (x) { return x.trim(); }); }
+  function num(x) { if (x == null) return null; x = String(x).replace(/[,\s]/g, ""); if (x === "" || x === "-" || x === "\u2014") return null; var n = Number(x); if (!isFinite(n)) throw new Error("\"" + x + "\" is not a number."); return n; }
+  function parseGrid() {
+    var lines = $("h_txt").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    if (lines.length < 2) throw new Error("Paste a header row and at least one strike row.");
+    var cols = splitRow(lines[0]).slice(1).filter(function (c) { return c !== ""; });
+    if (!cols.length || cols.length > 40) throw new Error("The header row needs 1 to 40 column names after the first cell.");
+    if (lines.length > 401) throw new Error("Too many rows (limit 400).");
+    var rows = lines.slice(1).map(function (l, i) {
+      var c = splitRow(l), k = num(c[0]); if (k == null) throw new Error("Row " + (i + 2) + ": the first cell must be the strike.");
+      var vals = []; for (var j = 0; j < cols.length; j++) vals.push(num(c[j + 1])); return { strike: k, values: vals };
+    });
+    var out = { title: val("h_title"), asof: val("h_date"), source: val("h_src"), columns: cols, rows: rows, added: new Date().toISOString() };
+    var atm = val("h_atm"); if (atm) { var an = num(atm); if (an != null) out.atm = an; }
+    var G = [], P = []; $("h_grp").value.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean).forEach(function (l) {
+      var kind = l.charAt(0).toUpperCase(), p = l.slice(2).split("|").map(function (x) { return x.trim(); });
+      if ((kind !== "F" && kind !== "E") || l.charAt(1) !== ":" || p.length < 3 || !(Number(p[2]) > 0)) throw new Error("Header group line not understood: " + l);
+      var g = { label: p[0], sub: p[1], span: Number(p[2]) }; (kind === "F" ? P : G).push(g);
+    });
+    [G, P].forEach(function (L) { if (L.length && L.reduce(function (s, g) { return s + g.span; }, 0) !== cols.length) throw new Error("The header groups must cover exactly " + cols.length + " columns."); });
+    if (G.length) out.groups = G; if (P.length) out.parents = P;
+    return out;
+  }
+  function showGrid(d) {
+    var v = $("h_view"); v.textContent = ""; var t = document.createElement("table"), h = document.createElement("tr"); h.appendChild(document.createElement("th")).textContent = "Strike";
+    d.columns.forEach(function (c) { h.appendChild(document.createElement("th")).textContent = c; }); t.appendChild(h);
+    d.rows.slice(0, 40).forEach(function (r) { var tr = document.createElement("tr"); tr.appendChild(document.createElement("td")).textContent = r.strike; r.values.forEach(function (x) { tr.appendChild(document.createElement("td")).textContent = x == null ? "" : x; }); t.appendChild(tr); });
+    v.appendChild(t);
+  }
+  $("hprev").addEventListener("click", function () { try { var d = parseGrid(); showGrid(d); msg("m-heat", "ok", d.rows.length + " strikes and " + d.columns.length + " columns found. Check the table below, then publish."); } catch (e) { $("h_view").textContent = ""; msg("m-heat", "err", e.message); } });
+  $("hgo").addEventListener("click", function () {
+    if (!S.ok) return; var d, btn = this; try { d = parseGrid(); } catch (e) { msg("m-heat", "err", e.message); return; }
+    btn.disabled = true; msg("m-heat", "info", "Publishing…");
+    writeJson("data/oi-heatmap.json", d, "Update open interest heatmap").then(function () { showGrid(d); msg("m-heat", "ok", "Published. The Market Tools page updates within a minute or two."); }).catch(function (e) { msg("m-heat", "err", e.message); }).then(function () { btn.disabled = false; });
+  });
+  $("hdel").addEventListener("click", function () {
+    if (!S.ok || !confirm("Remove the heatmap from the Market Tools page?")) return;
+    delFile("data/oi-heatmap.json", "Remove open interest heatmap").then(function () { msg("m-heat", "ok", "Removed."); }).catch(function (e) { msg("m-heat", "err", e.message); });
   });
 
   /* ---------- gallery ---------- */
