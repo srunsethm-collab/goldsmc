@@ -587,24 +587,8 @@ Object.assign(window.GSMC_KM, {
  "The calendar, headlines, quotes and technicals on this site are free TradingView widgets. The sites below open on their own websites, and GoldSMC is not affiliated with them.": "ប្រតិទិន ព័ត៌មាន តម្លៃ និងការវិភាគបច្ចេកទេសនៅលើគេហទំព័រនេះ គឺជា Widget ឥតគិតថ្លៃរបស់ TradingView។ គេហទំព័រខាងក្រោមបើកនៅគេហទំព័ររបស់គេ ហើយ GoldSMC មិនមានទំនាក់ទំនងជាមួយពួកគេទេ។"
 });
 
-/* buy / sell bars */
+/* market board */
 Object.assign(window.GSMC_KM, {
- "XAUUSD buy / sell": "XAUUSD ទិញ / លក់",
- "Positioning": "ស្ថានភាពកាន់កាប់",
- "XAUUSD buy and sell ratio": "សមាមាត្រទិញ និងលក់ XAUUSD",
- "Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.": "ភាគរយនៃការកាន់កាប់ទិញ (Long) និងលក់ (Short) ក្នុង COMEX gold futures ពីរបាយការណ៍ CFTC ប្រចាំសប្តាហ៍។ នេះមិនមែនជាទិន្នន័យផ្ទាល់ពី Broker សម្រាប់ spot XAUUSD ទេ។",
- "Large speculators": "អ្នកវិនិយោគធំ",
- "Small traders": "អ្នកជួញដូរតូច",
- "Commercials": "ក្រុមពាណិជ្ជកម្ម",
- "Live broker ratios on FXSSI →": "សមាមាត្រផ្ទាល់ពី Broker នៅលើ FXSSI →"
-});
-
-/* currency performance */
-Object.assign(window.GSMC_KM, {
- "Currency performance against the US dollar": "ដំណើរការរូបិយប័ណ្ណធៀបនឹងដុល្លារអាមេរិក",
- "Green means the currency gained on the dollar. Red means it fell.": "ពណ៌បៃតង មានន័យថារូបិយប័ណ្ណឡើងថ្លៃធៀបនឹងដុល្លារ។ ពណ៌ក្រហម មានន័យថាវាធ្លាក់ថ្លៃ។",
- "1 day": "១ ថ្ងៃ",
- "1 week": "១ សប្តាហ៍",
- "1 month": "១ ខែ",
- "Compare on Finviz Forex →": "ប្រៀបធៀបនៅលើ Finviz Forex →"
+ "Market board": "ក្តារទីផ្សារ",
+ "Live mini charts for the main pairs, gold, oil and Bitcoin. Each chart shows today's move.": "ក្រាហ្វតូចៗផ្ទាល់សម្រាប់គូសំខាន់ៗ មាស ប្រេង និង Bitcoin។ ក្រាហ្វនីមួយៗបង្ហាញការផ្លាស់ប្តូរថ្ងៃនេះ។"
 });
