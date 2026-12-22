@@ -561,3 +561,28 @@ window.GSMC_KM = {
  "The licence check is skipped in the Strategy Tester, so backtests need no key.": "ការត្រួតពិនិត្យអាជ្ញាប័ណ្ណត្រូវបានរំលងក្នុង Strategy Tester ដូច្នេះ Backtest មិនត្រូវការ Key ទេ។",
  "Quick setup. Copy the .ex5 file into MQL5\\Experts and restart MT5. Open an XAUUSD M5 chart and drag the EA onto it. On the Common tab tick Allow Algo Trading, and switch on the Algo Trading button at the top of MT5. Paste your key on the Inputs tab. See guide section 18. Trade results are simulations and can differ on a live account.": "<strong>ការដំឡើងរហ័ស។</strong> ចម្លងឯកសារ .ex5 ទៅក្នុង <code>MQL5\\Experts</code> ហើយចាប់ផ្តើម MT5 ឡើងវិញ។ បើកក្រាហ្វ XAUUSD M5 ហើយអូស EA ដាក់លើវា។ នៅផ្ទាំង Common ធីក Allow Algo Trading ហើយបើកប៊ូតុង Algo Trading នៅខាងលើ MT5។ បិទភ្ជាប់ Key របស់អ្នកនៅផ្ទាំង Inputs។ មើល <a href=\"guide#s18\">ផ្នែកទី ១៨ នៃការណែនាំ</a>។ លទ្ធផលជួញដូរជាការក្លែងធ្វើ ហើយអាចខុសគ្នានៅលើគណនីពិត។"
 };
+
+/* calendar, headlines and forex board */
+Object.assign(window.GSMC_KM, {
+ "Calendar": "ប្រតិទិន",
+ "Economic calendar": "ប្រតិទិនសេដ្ឋកិច្ច",
+ "Medium and high importance events for the major currencies. Check it before you trade.": "ព្រឹត្តិការណ៍សំខាន់មធ្យម និងខ្ពស់ សម្រាប់រូបិយប័ណ្ណធំៗ។ សូមពិនិត្យមុនពេលជួញដូរ។",
+ "Headlines": "ចំណងជើងព័ត៌មាន",
+ "Gold and forex headlines": "ព័ត៌មានមាស និង Forex",
+ "Live headlines supplied by TradingView and its news providers.": "ព័ត៌មានផ្ទាល់ផ្តល់ដោយ TradingView និងដៃគូព័ត៌មានរបស់ខ្លួន។",
+ "More sources": "ប្រភពបន្ថែម",
+ "Other sites traders check": "គេហទំព័រផ្សេងទៀតដែលអ្នកជួញដូរតាមដាន",
+ "These open on their own websites. GoldSMC is not affiliated with them.": "តំណទាំងនេះបើកនៅគេហទំព័ររបស់គេ។ GoldSMC មិនមានទំនាក់ទំនងជាមួយពួកគេទេ។",
+ "Economic calendar with impact levels, plus news and forums.": "ប្រតិទិនសេដ្ឋកិច្ចមានកម្រិតផលប៉ះពាល់ ព្រមទាំងព័ត៌មាន និងវេទិកាពិភាក្សា។",
+ "Trader sentiment and order book tools. Some are free, some paid.": "ឧបករណ៍មើលមនោសញ្ចេតនាអ្នកជួញដូរ និង Order Book។ ខ្លះឥតគិតថ្លៃ ខ្លះត្រូវបង់ប្រាក់។",
+ "Forex performance, quotes and charts.": "ដំណើរការ តម្លៃ និងក្រាហ្វ Forex។",
+ "Forex board": "ផ្ទាំង Forex",
+ "Gold technicals": "បច្ចេកទេសមាស",
+ "Gold, dollar and major currencies": "មាស ដុល្លារ និងរូបិយប័ណ្ណធំៗ",
+ "Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.": "មាសច្រើនតែផ្លាស់ទីផ្ទុយពីដុល្លារអាមេរិក ដូច្នេះសូមពិនិត្យដុល្លារមុនជួញដូរមាស។ តម្លៃបានមកពី TradingView ហើយអាចខុសពី Broker របស់អ្នក។",
+ "Technicals": "ការវិភាគបច្ចេកទេស",
+ "XAUUSD technical summary": "សង្ខេបបច្ចេកទេស XAUUSD",
+ "TradingView's summary of moving averages and oscillators. It is not a GoldSMC signal.": "សេចក្តីសង្ខេបរបស់ TradingView អំពី Moving Average និង Oscillator។ នេះមិនមែនជាសញ្ញា GoldSMC ទេ។",
+ "Widgets and other sites": "Widget និងគេហទំព័រផ្សេងទៀត",
+ "The calendar, headlines, quotes and technicals on this site are free TradingView widgets. The sites below open on their own websites, and GoldSMC is not affiliated with them.": "ប្រតិទិន ព័ត៌មាន តម្លៃ និងការវិភាគបច្ចេកទេសនៅលើគេហទំព័រនេះ គឺជា Widget ឥតគិតថ្លៃរបស់ TradingView។ គេហទំព័រខាងក្រោមបើកនៅគេហទំព័ររបស់គេ ហើយ GoldSMC មិនមានទំនាក់ទំនងជាមួយពួកគេទេ។"
+});

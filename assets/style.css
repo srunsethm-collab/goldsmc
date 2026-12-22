@@ -107,3 +107,14 @@ header.top nav a[href="signals"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='ht
 
 /* Gold news: gold icon */
 header.top nav a[href="news"]::before{background:var(--gold)}
+
+/* TradingView widgets and source links */
+.tvw{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px;overflow:hidden;min-width:0}
+.tvw-credit{font-size:.78rem;text-align:center;padding-top:6px}.tvw-credit a{color:var(--muted)}
+.tvw-fail{padding:40px 20px;text-align:center;color:var(--muted)}
+.tvw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.srclinks a{display:block;margin-top:6px}
+
+/* menu icons for Gallery and Market Tools */
+header.top nav a[href="gallery"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%205h16v14H4zM4%2016l5-5%204%204%203-3%204%204M15%209h.01'/%3E%3C/svg%3E")}
+header.top nav a[href="tools"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%206h9M17%206h3M4%2012h3M11%2012h9M4%2018h11M19%2018h1M15%204v4M9%2010v4M17%2016v4'/%3E%3C/svg%3E")}

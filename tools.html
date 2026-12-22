@@ -30,6 +30,8 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="ttabs" role="tablist" aria-label="Market tools">
 <button type="button" role="tab" data-tab="cot" aria-selected="true">Commitment of Traders</button>
 <button type="button" role="tab" data-tab="oi" aria-selected="false">Open interest</button>
+<button type="button" role="tab" data-tab="fx" aria-selected="false">Forex board</button>
+<button type="button" role="tab" data-tab="ta" aria-selected="false">Gold technicals</button>
 <button type="button" role="tab" data-tab="src" aria-selected="false">Data sources</button></div>
 
 <section id="p-cot" class="panel" style="border-top:0;padding-top:4px">
@@ -56,19 +58,30 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="card links"><h3>CME gold volume and open interest</h3><p>Daily volume and open interest by contract month for gold futures and options.</p><a href="https://www.cmegroup.com/markets/metals/precious/gold.volume.html" target="_blank" rel="noopener">Gold volume and OI →</a><a href="https://www.cmegroup.com/market-data/volume-open-interest.html" target="_blank" rel="noopener">All volume and OI reports →</a></div></div>
 <div class="note" style="margin-top:20px"><strong>Why levels matter for gold.</strong> Strikes with very large open interest often act as price magnets or barriers near expiry. Check them on QuikStrike and compare with the order blocks and sweeps on your GoldSMC chart. This is background information only.</div></section>
 
+<section id="p-fx" class="panel" hidden style="border-top:0;padding-top:4px">
+<div class="head"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p>Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div>
+<div class="tvw-grid"><div class="tvw" data-widget="quotes" data-h="440"></div><div class="tvw" data-widget="heat" data-h="440"></div></div>
+<div class="tvw" data-widget="cross" data-h="440" style="margin-top:16px"></div></section>
+
+<section id="p-ta" class="panel" hidden style="border-top:0;padding-top:4px">
+<div class="head"><div class="eyebrow">Technicals</div><h2>XAUUSD technical summary</h2><p>TradingView's summary of moving averages and oscillators. It is not a GoldSMC signal.</p></div>
+<div class="tvw" data-widget="ta" data-h="460" style="max-width:560px"></div></section>
+
 <section id="p-src" class="panel" hidden style="border-top:0;padding-top:4px">
 <div class="head"><div class="eyebrow">Where the data comes from</div><h2>Official free sources</h2></div>
 <div class="cards">
 <div class="card links"><h3>CFTC Commitment of Traders</h3><p>Free public API, no key needed. This page reads the legacy futures-only dataset for gold, code 088691.</p><a href="https://publicreporting.cftc.gov" target="_blank" rel="noopener">CFTC Public Reporting →</a><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener">About the COT report →</a></div>
 <div class="card links"><h3>CME Group</h3><p>Volume, open interest reports and the QuikStrike tools.</p><a href="https://www.cmegroup.com/market-data/volume-open-interest.html" target="_blank" rel="noopener">Volume and open interest →</a><a href="https://www.cmegroup.com/tools-information/quikstrike/open-interest-heatmap.html" target="_blank" rel="noopener">Open Interest Heatmap →</a><a href="https://www.cmegroup.com/market-data/market-data-api.html" target="_blank" rel="noopener">CME market data APIs →</a></div>
 <div class="card"><h3>What is not free</h3><p>Strike-level options open interest as a data feed needs a paid CME data licence. Futures totals and the full COT report are free.</p></div></div>
+<div class="head" style="margin-top:32px"><h2 style="font-size:1.2rem">Widgets and other sites</h2><p>The calendar, headlines, quotes and technicals on this site are free TradingView widgets. The sites below open on their own websites, and GoldSMC is not affiliated with them.</p></div>
+<div class="cards"><div class="card srclinks"><h3>Forex Factory</h3><p>Economic calendar with impact levels, plus news and forums.</p><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Calendar →</a><a href="https://www.forexfactory.com/news" target="_blank" rel="noopener">News →</a></div><div class="card srclinks"><h3>FXSSI</h3><p>Trader sentiment and order book tools. Some are free, some paid.</p><a href="https://fxssi.com/tools/" target="_blank" rel="noopener">All tools →</a></div><div class="card srclinks"><h3>Finviz</h3><p>Forex performance, quotes and charts.</p><a href="https://finviz.com/forex" target="_blank" rel="noopener">Forex overview →</a></div></div>
 <p class="muted" style="margin-top:16px">Information only, not financial advice. Past positioning does not predict future price moves.</p></section>
 <footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Backtests are simulations on past data and do not predict future results.</p></footer>
 </div>
 <script>
 (function(){"use strict";
 var $=function(i){return document.getElementById(i)};
-var TABS=["cot","oi","src"];
+var TABS=["cot","oi","fx","ta","src"];
 function setTab(t){if(TABS.indexOf(t)<0)t="cot";
   document.querySelectorAll(".ttabs button").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===t?"true":"false")});
   TABS.forEach(function(k){$("p-"+k).hidden=k!==t});
@@ -159,6 +172,7 @@ function heat(){
 load();heat();
 })();
 </script>
+<script src="assets/widgets.js"></script>
 <script src="assets/lang-km.js"></script>
 <script src="assets/lang.js"></script>
 </body></html>
