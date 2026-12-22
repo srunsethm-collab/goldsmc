@@ -30,6 +30,14 @@
 .retry{font:inherit;font-size:.88rem;margin-top:10px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
 .links a{display:block;margin-top:6px}
 .fxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.fxt{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:2px;background:#161b25;border-radius:12px;overflow:hidden}
+.fxt:empty{display:none}
+.ft{position:relative;color:#fff;padding:10px 12px 4px;min-height:200px;display:grid;grid-template-rows:auto auto 1fr}
+.ft .r1{display:flex;justify-content:space-between;gap:8px;font:600 .8rem var(--body)}
+.ft .px{font:700 1.75rem var(--display);line-height:1.15}
+.ft .hl{position:absolute;right:12px;top:32px;font:600 .72rem var(--mono);text-align:right;line-height:1.5}
+.ft .hl .hit{background:#f5c518;color:#111;padding:0 4px;border-radius:3px}
+.ft svg{display:block;width:100%;height:105px;align-self:end}
 .fxgrid>div{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);height:230px}
 .hmeta{color:var(--muted);font-size:.88rem;margin:0 0 10px}
 table.heat{border-collapse:collapse;width:100%;min-width:520px;font-size:.84rem}
@@ -87,8 +95,9 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div id="perfp" role="group" aria-label="Period"><button type="button" data-d="1" aria-pressed="true">1 day</button><button type="button" data-d="7" aria-pressed="false">1 week</button><button type="button" data-d="30" aria-pressed="false">1 month</button></div>
 <div id="perf">Loading…</div><p class="hmeta" id="perfdate" style="margin:10px 0 0"></p>
 <p style="margin-top:8px"><a href="https://finviz.com/forex" target="_blank" rel="noopener">Compare on Finviz Forex →</a></p></div>
-<div class="head" style="margin-top:8px"><h2 style="font-size:1.2rem">Market board</h2><p>Live mini charts for the main pairs, gold, oil and Bitcoin. Each chart shows today's move.</p></div>
-<div id="fxgrid" class="fxgrid"></div>
+<div class="head" style="margin-top:8px"><h2 style="font-size:1.2rem">Market board</h2><p>Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.</p></div>
+<div id="fxtiles" class="fxt"></div><p class="hmeta" id="fxnote" style="margin-top:8px"></p>
+<div id="fxgrid" class="fxgrid" hidden></div>
 <div class="tvw-grid" style="margin-top:20px"><div class="tvw" data-widget="quotes" data-h="440"></div><div class="tvw" data-widget="heat" data-h="440"></div></div>
 <div class="tvw" data-widget="cross" data-h="440" style="margin-top:16px"></div></section>
 
@@ -111,6 +120,39 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 (function(){"use strict";
 var $=function(i){return document.getElementById(i)};
 var TABS=["cot","sent","oi","fx","ta","src"];
+window.GSMC_FX_URL=window.GSMC_FX_URL||"https://goldsmc-fx.srunseth-m.workers.dev/fx";
+var tilesTimer=null,tilesOk=false;
+function mixc(a,t,k){return"rgb("+a.map(function(v,i){return Math.round(v+(t[i]-v)*k)}).join(",")+")"}
+function fmt(v,dp){return Number(v).toLocaleString("en-US",{minimumFractionDigits:dp,maximumFractionDigits:dp})}
+function drawTiles(d){
+  var box=document.getElementById("fxtiles");box.textContent="";
+  d.items.forEach(function(it){
+    var k=Math.min(1,Math.abs(it.pct)/0.5),bg=it.pct<0?mixc([43,51,69],[205,45,60],0.25+0.75*k):mixc([43,51,69],[52,100,150],0.15+0.5*k);
+    var t=document.createElement("div");t.className="ft";t.style.background=bg;
+    var r1=document.createElement("div");r1.className="r1";var a=document.createElement("span");a.textContent=it.label;var c=document.createElement("span");c.textContent=(it.chg>0?"+":it.chg<0?"\u2212":"")+fmt(Math.abs(it.chg),it.dp)+" ("+Math.abs(it.pct).toFixed(2)+"%)";r1.appendChild(a);r1.appendChild(c);
+    var px=document.createElement("div");px.className="px";px.textContent=fmt(it.price,it.dp);
+    var hl=document.createElement("div");hl.className="hl";
+    var h=document.createElement("div");h.textContent="H "+fmt(it.high,it.dp);var l=document.createElement("div");l.textContent="L "+fmt(it.low,it.dp);
+    var eps=Math.pow(10,-it.dp)/2;if(it.price>=it.high-eps)h.className="hit";if(it.price<=it.low+eps)l.className="hit";hl.appendChild(h);hl.appendChild(l);
+    var sp=it.spark||[],mn=Math.min.apply(null,sp),mx=Math.max.apply(null,sp),rg=mx-mn||1,n=sp.length;
+    var pts=sp.map(function(v,i){return(n<2?0:i/(n-1)*200).toFixed(1)+","+(56-(v-mn)/rg*52).toFixed(1)}).join(" ");
+    var ns="http://www.w3.org/2000/svg",sv=document.createElementNS(ns,"svg");sv.setAttribute("viewBox","0 0 200 60");sv.setAttribute("preserveAspectRatio","none");sv.setAttribute("aria-hidden","true");
+    var pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts);pl.setAttribute("fill","none");pl.setAttribute("stroke","rgba(255,255,255,.8)");pl.setAttribute("stroke-width","1.4");pl.setAttribute("vector-effect","non-scaling-stroke");sv.appendChild(pl);
+    t.appendChild(r1);t.appendChild(px);t.appendChild(hl);t.appendChild(sv);box.appendChild(t);
+  });
+  var tm=new Date(d.t||Date.now());document.getElementById("fxnote").textContent="Updated "+tm.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+" · source: "+(d.source||"market data")+" · prices can differ from your broker";
+}
+function loadTiles(){
+  if(tilesOk||tilesTimer){return}
+  function go(){
+    fetch(window.GSMC_FX_URL,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(d){
+      if(!d||!Array.isArray(d.items)||!d.items.length)throw new Error("no data");tilesOk=true;drawTiles(d);document.getElementById("fxgrid").hidden=true;
+    }).catch(function(){
+      if(!tilesOk){document.getElementById("fxnote").textContent="The live tiles are not available right now, so TradingView charts are shown instead.";document.getElementById("fxgrid").hidden=false;loadMini();clearInterval(tilesTimer);tilesTimer=null}
+    });
+  }
+  go();tilesTimer=setInterval(function(){if(!document.getElementById("p-fx").hidden&&tilesOk)go()},60000);
+}
 var miniDone=false,MINI=[["FX:EURUSD"],["FX:GBPUSD"],["FX:USDJPY"],["TVC:USOIL"],["FX:USDCAD"],["FX:USDCHF"],["FX:AUDUSD"],["OANDA:XAUUSD"],["FX:NZDUSD"],["FX:EURGBP"],["FX:GBPJPY"],["BITSTAMP:BTCUSD"]];
 function loadMini(){
   if(miniDone)return;miniDone=true;var g=document.getElementById("fxgrid"),theme=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
@@ -122,7 +164,7 @@ function loadMini(){
 }
 function setTab(t){if(TABS.indexOf(t)<0)t="cot";
   document.querySelectorAll(".ttabs button").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===t?"true":"false")});
-  TABS.forEach(function(k){$("p-"+k).hidden=k!==t});if(t==="fx")loadMini();
+  TABS.forEach(function(k){$("p-"+k).hidden=k!==t});if(t==="fx")loadTiles();
   try{history.replaceState(null,"",t==="cot"?location.pathname+location.search:"#"+t)}catch(e){}}
 document.querySelectorAll(".ttabs button").forEach(function(b){b.addEventListener("click",function(){setTab(b.getAttribute("data-tab"))})});
 window.addEventListener("hashchange",function(){setTab(location.hash.slice(1))});
