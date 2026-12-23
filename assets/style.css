@@ -118,3 +118,10 @@ header.top nav a[href="news"]::before{background:var(--gold)}
 /* menu icons for Gallery and Market Tools */
 header.top nav a[href="gallery"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%205h16v14H4zM4%2016l5-5%204%204%203-3%204%204M15%209h.01'/%3E%3C/svg%3E")}
 header.top nav a[href="tools"]{--ic:url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='none'%20stroke='black'%20stroke-width='1.8'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M4%206h9M17%206h3M4%2012h3M11%2012h9M4%2018h11M19%2018h1M15%204v4M9%2010v4M17%2016v4'/%3E%3C/svg%3E")}
+
+/* menu spans the full width of the page content on desktop (all pages share this file) */
+@media (min-width:821px){
+header.top nav{flex:1 1 100%;justify-content:space-between}
+header.top nav a{flex:1 1 auto}
+header.top nav .gs-lang{flex:none}
+}
