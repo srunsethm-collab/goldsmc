@@ -17,6 +17,7 @@
 .pft{position:relative;height:18px;border-left:0;background:linear-gradient(var(--line),var(--line)) center/1px 100% no-repeat}
 .pft i{position:absolute;top:0;bottom:0;left:50%;background:var(--up);border-radius:0 4px 4px 0}.pft i.neg{left:auto;right:50%;background:var(--down);border-radius:4px 0 0 4px}
 .stgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}.stgrid .perf{margin:0}.pf.st{grid-template-columns:104px minmax(0,1fr) 64px}#st-pair .pf.wide>span{font-size:.74rem}.stsum{margin:0 0 12px}.stsum b{margin-right:18px;font-family:var(--mono)}
+.dy-km{display:none}html[lang="km"] .dy-km{display:inline}html[lang="km"] .dy-en{display:none}#dy-bar[hidden]{display:none}
 .ttabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
 .ttabs button{font:inherit;font-size:.9rem;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}
 .ttabs button[aria-selected="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
@@ -72,6 +73,8 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="note" style="margin-top:20px"><strong>How to read it.</strong> Non-commercials are large speculators. Commercials are hedgers, and they are often on the other side of the funds. Rising speculator net longs while price rises usually means trend buying. Very high or very low readings can mean a crowded trade. The report is weekly and two to three days old when it comes out, so it shows the background, not a trade signal.</div></section>
 
 <section id="p-sent" class="panel" hidden="" style="border-top:0;padding-top:4px">
+<div id="daily" class="perf" hidden><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
+<div id="live" class="perf"><h3>Retail trader sentiment</h3><p class="hmeta">From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.</p><div id="forexsentiment-widget" data-domain="srunsethm-collab.github.io" data-symbol="XAUUSD" data-theme="light" data-width="300px" data-height="200px"><a href="https://forexsentiment.live/detail/XAUUSD" target="_blank" rel="noopener">XAU/USD Forex Sentiment — ForexSentiment.live</a></div></div>
 <div class="head"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
 <p>Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
 <div class="sent"><div class="shead"><span>BUY</span><span>XAUUSD</span><span>SELL</span></div><div id="bars"><p class="hmeta">Waiting for the CFTC data…</p></div></div>
@@ -271,6 +274,7 @@ load();heat();
 <script src="assets/widgets.js"></script>
 <script src="assets/perf.js"></script>
 <script src="assets/strength.js"></script>
+<script src="assets/daily.js"></script>
 <script src="assets/lang-km.js"></script>
 <script src="assets/lang.js"></script>
 

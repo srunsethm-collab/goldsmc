@@ -611,3 +611,9 @@ Object.assign(window.GSMC_KM, {
  "All markets, strongest to weakest": "ទីផ្សារទាំងអស់ ពីខ្លាំងទៅខ្សោយ",
  "Every tile above, ranked by today's change. Green rose, red fell.": "ប្រអប់ទាំងអស់ខាងលើ តម្រៀបតាមការប្រែប្រួលថ្ងៃនេះ។ ពណ៌បៃតងគឺឡើង ពណ៌ក្រហមគឺធ្លាក់។"
 });
+
+Object.assign(window.GSMC_KM, {
+ "GoldSMC daily update": "ព័ត៌មានប្រចាំថ្ងៃពី GoldSMC",
+ "Retail trader sentiment": "ទស្សនៈរបស់អ្នកជួញដូររាយ",
+ "From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.": "ពី ForexSentiment.live។ ធ្វើបច្ចុប្បន្នភាពច្រើនដងក្នុងមួយថ្ងៃ ដូច្នេះអាចខុសពី broker របស់អ្នក និងគេហទំព័រផ្សេង។"
+});
