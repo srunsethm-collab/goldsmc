@@ -75,6 +75,11 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <section id="p-sent" class="panel" hidden="" style="border-top:0;padding-top:4px">
 <div id="daily" class="perf" hidden><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
 <div id="live" class="perf"><h3>Retail trader sentiment</h3><p class="hmeta">From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.</p><div id="forexsentiment-widget" data-domain="srunsethm-collab.github.io" data-symbol="XAUUSD" data-theme="light" data-width="300px" data-height="200px"><a href="https://forexsentiment.live/detail/XAUUSD" target="_blank" rel="noopener">XAU/USD Forex Sentiment — ForexSentiment.live</a></div></div>
+<div id="brk" class="perf" hidden><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta"></p>
+<div class="shead"><span>BUY</span><span id="brk-sym">XAUUSD</span><span>SELL</span></div><div id="brk-bars"></div>
+<p class="hmeta" id="brk-old" style="margin-top:10px" hidden>Data may be out of date.</p>
+<p class="hmeta" style="margin-top:10px">Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker.</p>
+<p style="margin-top:6px"><a id="brk-link" href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live ratios on FXSSI →</a></p></div>
 <div class="head"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
 <p>Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
 <div class="sent"><div class="shead"><span>BUY</span><span>XAUUSD</span><span>SELL</span></div><div id="bars"><p class="hmeta">Waiting for the CFTC data…</p></div></div>
@@ -255,6 +260,9 @@ function heat(){
     if(gr){gr.forEach(function(g){for(var k=0;k<g.span;k++)lab.push(g.label+" "+(cols[lab.length]||""))})}else{lab=cols.slice()}
     var mx=0,all=[];d.rows.forEach(function(r){r.values.forEach(function(v,i){if(v!=null){if(v>mx)mx=v;all.push({k:r.strike,c:lab[i]||"",v:v})}})});
     box.appendChild(el("p","hmeta",(d.title||"Options open interest by strike")+(d.asof?" · as of "+d.asof:"")+(d.source?" · source: "+d.source:"")+" · darker green = more open interest"+(d.atm!=null?" · gold lines = at-the-money strike":"")));
+    var ts=d.asof?Date.parse(d.asof):NaN;
+    if(isFinite(ts)){var bd=0,dd=new Date(ts),nw=new Date();dd.setUTCDate(dd.getUTCDate()+1);while(dd<=nw){var wd=dd.getUTCDay();if(wd>0&&wd<6)bd++;dd.setUTCDate(dd.getUTCDate()+1)}
+      if(bd>=2)box.appendChild(el("p","hmeta dn","Data may be out of date. CME updates open interest every trading day; check QuikStrike for the latest."))}
     var w=el("div","scroll"),t=el("table","heat"),h=el("thead"),nr=1+(pa?1:0)+(gr?1:0);
     function hc(tr,g){var th=el("th","",g.label);th.colSpan=g.span;if(g.sub){var sm=el("small","",g.sub);th.appendChild(sm)}tr.appendChild(th)}
     var tr1=el("tr"),sk=el("th","","Strike");sk.rowSpan=nr;tr1.appendChild(sk);
@@ -268,7 +276,26 @@ function heat(){
     all.slice(0,3).forEach(function(x){tp.appendChild(el("span","",x.k+" \u00b7 "+x.c+" \u00b7 "+f(x.v)))});box.appendChild(tp);
   });
 }
-load();heat();
+function brokers(){
+  fetch("data/broker-ratio.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
+    var box=$("brk");if(!d||!Array.isArray(d.rows)||!d.rows.length){box.hidden=true;return}
+    var bars=$("brk-bars");bars.textContent="";
+    function row(name,b,s,avg){
+      var p=100*b/((b+s)||1),r=el("div","sr"),bar=el("div","sbar"),i=el("i");i.style.width=p.toFixed(2)+"%";
+      bar.appendChild(i);bar.appendChild(el("b","",b.toFixed(2)+"%"));bar.appendChild(el("b","",s.toFixed(2)+"%"));
+      r.appendChild(el("span","",name));r.appendChild(bar);
+      if(avg){r.style.marginTop="16px";r.style.paddingTop="14px";r.style.borderTop="1px dashed var(--line)"}
+      bars.appendChild(r)}
+    d.rows.slice().sort(function(a,b){return b.buy-a.buy}).forEach(function(x){if(isFinite(x.buy)&&isFinite(x.sell))row(String(x.name),+x.buy,+x.sell,false)});
+    if(d.average&&isFinite(d.average.buy)&&isFinite(d.average.sell))row("Average",+d.average.buy,+d.average.sell,true);
+    var ts=Date.parse(d.asof),when=isFinite(ts)?new Date(ts).toLocaleString([],{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+    $("brk-sym").textContent=d.symbol||"XAUUSD";
+    $("brk-meta").textContent=(d.symbol||"XAUUSD")+(when?" \u00b7 "+when:"")+" \u00b7 "+(d.source||"FXSSI");
+    if(d.url&&/^https:\/\//.test(d.url))$("brk-link").href=d.url;
+    $("brk-old").hidden=!(isFinite(ts)&&Date.now()-ts>864e5);
+    box.hidden=false});
+}
+load();heat();brokers();
 })();
 </script>
 <script src="assets/widgets.js"></script>
@@ -276,6 +303,17 @@ load();heat();
 <script src="assets/strength.js"></script>
 <script src="assets/daily.js"></script>
 <script src="assets/lang-km.js"></script>
+<script>
+(function(){var K=window.GSMC_KM;if(!K)return;
+K["Broker buy and sell ratio"]="សមាមាត្រ BUY និង SELL របស់ Broker";
+K["Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker."]="ទីតាំងរបស់អ្នកជួញដូរតូចៗនៅ Broker មួយក្រុម ដែលចម្លងដោយដៃពី FXSSI។ នេះជារូបភាពមួយប្លែក មិនមែនជាទិន្នន័យផ្ទាល់ទេ ហើយវាខុសពី Broker របស់អ្នក។";
+K["Live ratios on FXSSI →"]="មើលសមាមាត្រផ្ទាល់នៅ FXSSI →";
+K["Average"]="មធ្យម";
+K["Data may be out of date."]="ទិន្នន័យអាចហួសសម័យ។";
+K["Data may be out of date. CME updates open interest every trading day; check QuikStrike for the latest."]="ទិន្នន័យអាចហួសសម័យ។ CME ធ្វើបច្ចុប្បន្នភាព Open Interest រាល់ថ្ងៃជួញដូរ សូមពិនិត្យ QuikStrike សម្រាប់ទិន្នន័យថ្មីបំផុត។";
+})();
+</script>
+
 <script src="assets/lang.js"></script>
 
 
