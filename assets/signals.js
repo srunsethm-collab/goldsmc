@@ -145,6 +145,10 @@
       });
       (d.sr || []).forEach(function (p) { srLines.push(candles.createPriceLine({ price: Number(p), color: "#8A94A0", lineWidth: 1, lineStyle: 1, axisLabelVisible: false, title: "" })); });
     }
+    /* POC and value area sent by MT5 (0 or missing = not drawn) */
+    [["POC", d.poc, C.dark ? "#E7EDF4" : "#111827", 0, 2], ["VAH", d.vah, "#B8860B", 2, 1], ["VAL", d.val, "#B8860B", 2, 1]].forEach(function (p) {
+      if (+p[1] > 0) priceLines.push(candles.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
+    });
     lastSig = "";
   }
 
