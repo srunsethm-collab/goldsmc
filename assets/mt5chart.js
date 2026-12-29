@@ -28,7 +28,7 @@
       autoSize: true,
       layout: { background: { type: "solid", color: css("--surface", "#fff") }, textColor: css("--muted", "#52606F") },
       grid: { vertLines: { visible: false }, horzLines: { color: "rgba(128,128,128,.15)" } },
-      timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 12, barSpacing: 7 },
+      timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 32, barSpacing: 7 },
       crosshair: { mode: 0 }
     });
     series = chart.addCandlestickSeries({ upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350" });
@@ -66,15 +66,12 @@
       if (+p[1] > 0) lines.push(series.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
     });
     var cur = sigs[sigs.length - 1], done = { sl: "stopped out", tp1: "TP1 hit", tp2: "TP2 hit", tp3: "TP3 hit", open: "open" };
-    if (cur) [["Entry", cur.entry, "#2962FF", 0], ["SL", cur.sl, "#D93A4F", 2], ["TP1", cur.tp1, "#0E9F6E", 2], ["TP2", cur.tp2, "#0E9F6E", 2], ["TP3", cur.tp3, "#0E9F6E", 2]].forEach(function (p) {
-      lines.push(series.createPriceLine({ price: +p[1], color: p[2], lineWidth: 1, lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
-    });
     var last = bars[bars.length - 1];
     $("mt5-info").textContent = (data.symbol || "XAUUSD") + " " + (data.tf || "") + " · " + last.close.toFixed(2) + (data.rsi != null ? " · RSI 14: " + (+data.rsi).toFixed(1) : "") + (data.biasTxt ? " · Bias: " + data.biasTxt : "") +
       (cur ? " · Last signal: " + cur.side + " " + (+cur.entry).toFixed(2) + " (" + (done[cur.status] || cur.status) + ")" : "");
     var age = Date.now() / 1000 - (data.updated || 0), when = new Date((data.updated || 0) * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
     status(age < 600, (age < 600 ? "Live · updated " : "MT5 feed paused or market closed · last update ") + when);
-    if (first) { first = false; chart.timeScale().scrollToPosition(12, false); }
+    if (first) { first = false; chart.timeScale().scrollToPosition(32, false); }
     sig = "";
   }
 
@@ -125,6 +122,53 @@
     used.push([bx, by, bx + bw, by + bh]);
   }
 
+  /* Entry / SL / TP zones, lines, price tags and forecast, as in the TradingView script (v5.36) */
+  function tvPlan(c, s, xOf, yOf, sp, right, m1) {
+    var n = c.length, last = c[n - 1], xl = xOf(last.time); if (xl == null) return;
+    var f = function (v) { return (+v).toFixed(2); };
+    ctx.font = "600 10px Inter, system-ui, sans-serif";
+    if (s) {
+      var buy = s.side === "BUY", x0 = xOf(s.ct), hit = { tp1: 1, tp2: 2, tp3: 3 }[s.status] || 0;
+      var lv = [["ENTRY", s.entry, buy ? "#2196F3" : "#FF9800", []], ["SL", s.sl, "#FF3B5C", [6, 4]], ["TP1", s.tp1, "#00A85A", []], ["TP2", s.tp2, "#00923F", []], ["TP3", s.tp3, "#00796B", [2, 3]]];
+      var tags = lv.map(function (l, i) { return (i > 1 && hit >= i - 1 ? "✓ " : "") + l[0] + " " + f(l[1]); });
+      var tw = Math.max.apply(null, tags.map(function (t) { return ctx.measureText(t).width; })) + 12;
+      var x1 = xl + sp * Math.max(4, Math.min(25, (right - xl - tw - 4) / sp)), y = lv.map(function (l) { return yOf(+l[1]); });
+      if (x0 != null && y.every(function (v) { return v != null; })) {
+        [[0, 1, "255,59,92", .13], [0, 2, "0,230,118", .14], [2, 3, "0,200,83", .11], [3, 4, "0,150,36", .09]].forEach(function (z) {
+          ctx.fillStyle = "rgba(" + z[2] + "," + z[3] + ")"; ctx.fillRect(x0, Math.min(y[z[0]], y[z[1]]), x1 - x0, Math.abs(y[z[1]] - y[z[0]]));
+        });
+        lv.forEach(function (l, i) {
+          ctx.strokeStyle = l[2]; ctx.lineWidth = i < 2 ? 2 : 1.5; ctx.setLineDash(l[3]);
+          ctx.beginPath(); ctx.moveTo(x0, y[i]); ctx.lineTo(x1, y[i]); ctx.stroke(); ctx.setLineDash([]);
+        });
+        var prev = -1e9;            /* keep the five tags from covering each other */
+        [0, 1, 2, 3, 4].sort(function (a, b) { return y[a] - y[b]; }).forEach(function (i) {
+          var ty = Math.max(y[i], prev + 16); prev = ty;
+          ctx.fillStyle = lv[i][2]; ctx.fillRect(x1, ty - 7.5, tw, 15);
+          ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(tags[i], x1 + 6, ty + .5);
+          used.push([x1, ty - 7.5, x1 + tw, ty + 7.5]);
+        });
+      }
+    }
+    if (n < 30) return;
+    /* forecast: 24-bar slope, damping 0.5, small EMA bias, 10 bars ahead */
+    var emaLast = function (len) { var k = 2 / (len + 1), e = c[0].close; c.forEach(function (b) { e = b.close * k + e * (1 - k); }); return e; };
+    var atr = 0;
+    for (var i = 1; i < n; i++) {
+      var tr = Math.max(c[i].high - c[i].low, Math.abs(c[i].high - c[i - 1].close), Math.abs(c[i].low - c[i - 1].close));
+      atr = i <= 14 ? (atr * (i - 1) + tr) / i : (atr * 13 + tr) / 14;
+    }
+    var ef = emaLast(m1 ? 34 : 50), es = emaLast(m1 ? 144 : 200);
+    var drift = (last.close - c[n - 25].close) / 24 * 0.5 + (ef > es ? .02 : ef < es ? -.02 : 0) * atr;
+    var end = last.close + drift * 10, ya = yOf(last.close), yb = yOf(end); if (ya == null || yb == null) return;
+    var col = drift >= 0 ? "#00C853" : "#FF3B5C", xe = xl + 10 * sp;
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xl, ya); ctx.lineTo(xe, yb); ctx.stroke();
+    var txt = "Forecast " + (drift >= 0 ? "▲ " : "▼ ") + f(end), w = ctx.measureText(txt).width + 10;
+    var r = place(Math.min(xe + w / 2, right - w / 2 - 2), yb, w, 15, drift >= 0); if (!r) return;
+    ctx.fillStyle = col; ctx.fillRect(r[0], r[1], w, 15);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(txt, r[0] + 5, r[1] + 8);
+  }
+
   function draw() {
     if (!data || !bars.length) return;
     var w = host.clientWidth, h = host.clientHeight, dpr = window.devicePixelRatio || 1, ts = chart.timeScale(), last = bars[bars.length - 1];
@@ -143,6 +187,10 @@
       ctx.fillText(z.k === "OB" ? (z.up ? "Bull OB" : "Bear OB") : z.k === "FVG" ? "FVG " + (z.up ? "▲" : "▼") : (z.lbl || "Zone"), x + 4, a + 3);
     });
     used = [];
+    var ns = (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; })[0];
+    if (ns) ns = Object.assign({ ct: ns.t + TZ }, ns);
+    var sp = chart.timeScale().options().barSpacing;
+    tvPlan(bars, ns, function (t) { return ts.timeToCoordinate(t); }, function (p) { return series.priceToCoordinate(p); }, sp, right, /M1$/.test(data.tf || ""));
     (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).slice(0, 2).forEach(function (s) {
       var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0];
       if (x == null || !c) return;
