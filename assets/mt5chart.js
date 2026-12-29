@@ -58,7 +58,9 @@
       return { time: s.t + TZ, position: buy ? "belowBar" : "aboveBar", color: buy ? "#0E9F6E" : "#D93A4F", shape: buy ? "arrowUp" : "arrowDown", text: s.side + " " + (s.score == null ? "" : s.score) };
     }));
     lines.forEach(function (l) { series.removePriceLine(l); });
-    lines = (data.sr || []).slice(0, 12).map(function (p) { return series.createPriceLine({ price: +p, color: "#8A94A0", lineWidth: 1, lineStyle: 1, axisLabelVisible: false, title: "" }); });
+    var px = bars[bars.length - 1].close;
+    lines = (data.sr || []).slice(0, 12).map(function (p) { var res = +p > px; return series.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" }); });
+    swingLines(data.sw, function (o) { lines.push(series.createPriceLine(o)); });
     /* POC and value area sent by MT5 (0 or missing = not drawn) */
     [["POC", data.poc, css("--fg", "#111827"), 0, 2], ["VAH", data.vah, "#B8860B", 2, 1], ["VAL", data.val, "#B8860B", 2, 1]].forEach(function (p) {
       if (+p[1] > 0) lines.push(series.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
@@ -76,11 +78,51 @@
     sig = "";
   }
 
+  var used = [];                   /* label boxes already drawn, so labels do not cover each other */
+  function place(x, y, w, h, above) {
+    for (var n = 0; n < 4; n++) {
+      var top = above ? y - 6 - h - n * (h + 2) : y + 6 + n * (h + 2), r = [x - w / 2, top, x + w / 2, top + h];
+      if (!used.some(function (u) { return r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1]; })) { used.push(r); return r; }
+    }
+    return null;                   /* no free space: skip (zoom in to see it) */
+  }
+  function tag(x, y, text, color, above) {
+    ctx.font = "600 9px Inter, system-ui, sans-serif";
+    var r = place(x, y, ctx.measureText(text).width + 8, 13, above); if (!r) return;
+    ctx.fillStyle = color; ctx.fillRect(r[0], r[1], r[2] - r[0], 13);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, r[1] + 7);
+  }
+  var SWC = { HH: "#009678", LH: "#c85a3c", HL: "#096ec8", LL: "#5a46c8" };
+  /* lines at the last two swing highs and lows */
+  function swingLines(sw, add) {
+    [false, true].forEach(function (low) {
+      (sw || []).filter(function (m) { return m.up === low; }).slice(-2).reverse().forEach(function (m, i) {
+        add({ price: +m.p, color: SWC[m.k], lineWidth: i ? 1 : 2, lineStyle: i ? 2 : 0, axisLabelVisible: true, title: (i ? "Prev " : "") + m.k });
+      });
+    });
+  }
   function badge(x, y, text, color, above) {
     ctx.font = "600 10px Inter, system-ui, sans-serif";
-    var w = ctx.measureText(text).width + 10, top = above ? y - 22 : y + 6;
-    ctx.fillStyle = color; ctx.fillRect(x - w / 2, top, w, 16);
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, top + 8.5);
+    var r = place(x, y, ctx.measureText(text).width + 10, 16, above); if (!r) return;
+    ctx.fillStyle = color; ctx.fillRect(r[0], r[1], r[2] - r[0], 16);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, r[1] + 8.5);
+  }
+
+  /* STRONG BUY / SELL box, as on the MT5 chart. Kept inside the pane so it can always be read. */
+  function strongBox(s, x, y, w, h) {
+    var buy = s.side === "BUY", q = +s.score || 0, hit = { tp1: 1, tp2: 2, tp3: 3 }[s.status] || 0;
+    var f = function (v) { return (+v).toFixed(2); };
+    var rows = ["Q" + q + " " + (q >= 8 ? "A+" : q >= 6 ? "A" : q >= 4 ? "B" : "C") + " ★", (buy ? "▲ STRONG BUY" : "▼ STRONG SELL") + (s.tag ? " [" + String(s.tag).split(" ")[0] + "]" : ""),
+      "E " + f(s.entry), (s.status === "sl" ? "X SL HIT " : "X SL ") + f(s.sl),
+      "TP1 " + f(s.tp1) + (hit >= 1 ? "  hit" : ""), "TP2 " + f(s.tp2) + (hit >= 2 ? "  hit" : ""), "TP3 " + f(s.tp3) + (hit >= 3 ? "  hit" : "")];
+    ctx.font = "700 10px Inter, system-ui, sans-serif";
+    var bw = Math.max.apply(null, rows.map(function (t) { return ctx.measureText(t).width; })) + 14, bh = rows.length * 13 + 6;
+    var bx = Math.max(2, Math.min(x - 8, w - bw - 2)), by = Math.max(2, Math.min(buy ? y + 16 : y - bh - 16, h - bh - 2));
+    ctx.fillStyle = q >= 7 ? (buy ? "rgba(0,140,70,.94)" : "rgba(205,35,50,.94)") : (buy ? "rgba(96,160,120,.94)" : "rgba(215,110,118,.94)");
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    rows.forEach(function (t, i) { ctx.fillText(t, bx + 7, by + 10 + i * 13); });
+    used.push([bx, by, bx + bw, by + bh]);
   }
 
   function draw() {
@@ -100,10 +142,25 @@
       ctx.fillStyle = "rgb(" + c + ")"; ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top";
       ctx.fillText(z.k === "OB" ? (z.up ? "Bull OB" : "Bear OB") : z.k === "FVG" ? "FVG " + (z.up ? "▲" : "▼") : (z.lbl || "Zone"), x + 4, a + 3);
     });
+    used = [];
+    (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).slice(0, 2).forEach(function (s) {
+      var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0];
+      if (x == null || !c) return;
+      var y = series.priceToCoordinate(s.side === "BUY" ? c.low : c.high); if (y == null) return;
+      strongBox(s, x, y, right, h - ts.height());
+    });
     (data.marks || []).forEach(function (m) {
       var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
       if (m.k === "Sweep") badge(x, y, "Sweep " + (m.up ? "▲" : "▼"), m.up ? "#16b88f" : "#e53950", !m.up);
       else badge(x, y, m.k + (m.up ? " ▲" : " ▼"), m.k === "BOS" ? "#0f8f86" : "#e08a00", m.up);
+    });
+    (data.sw || []).slice().sort(function (p, q) { return q.t - p.t; }).forEach(function (m) {
+      var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
+      tag(x, y, m.k, SWC[m.k], !m.up);
+    });
+    (data.pat || []).slice().reverse().forEach(function (m) {
+      var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
+      tag(x, y, m.k, m.up ? "rgba(0,150,120,.85)" : "rgba(200,70,50,.85)", !m.up);
     });
     ctx.restore();
   }
