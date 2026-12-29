@@ -49,8 +49,8 @@ table.heat td.k{position:sticky;left:0;background:var(--surface);font-weight:600
 table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}table.heat tr.atm td{border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)}.tops{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.tops span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.84rem;background:var(--surface)}
 </style></head><body><div class="wrap">
 <header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="gallery">Gallery</a><a href="news">Gold news</a><a href="tools" aria-current="page">Market Tools</a><a href="signals">Live signals</a><a href="about">About &amp; Contact</a></nav></header>
-<div class="pagehead" style="width: 100%; max-width: none;"><div class="eyebrow">Market Tools</div><h1 style="margin-top:10px">Gold positioning and open interest</h1>
-<p style="max-width: none;">Real COMEX gold (GC) futures data from the official CFTC Commitment of Traders report, plus direct links to the CME tools for open interest by strike. Nothing on this page is made up: if the data cannot load, the page says so.</p></div>
+<div class="pagehead"><div class="eyebrow">Market Tools</div><h1 style="margin-top:10px">Gold positioning and open interest</h1>
+<p>Real COMEX gold (GC) futures data from the official CFTC Commitment of Traders report, plus direct links to the CME tools for open interest by strike. Nothing on this page is made up: if the data cannot load, the page says so.</p></div>
 
 <div class="ttabs" role="tablist" aria-label="Market tools">
 <button type="button" role="tab" data-tab="cot" aria-selected="true">Commitment of Traders</button>
@@ -61,8 +61,8 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <button type="button" role="tab" data-tab="src" aria-selected="false">Data sources</button></div>
 
 <section id="p-cot" class="panel" style="border-top:0;padding-top:4px">
-<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Futures positioning</div><h2>COMEX gold Commitment of Traders</h2>
-<p style="max-width: none;">Weekly CFTC data, legacy futures-only report, contract code 088691. Positions are as of Tuesday and published on Friday afternoon (US Eastern time). One contract is 100 troy ounces.</p></div>
+<div class="head"><div class="eyebrow">Futures positioning</div><h2>COMEX gold Commitment of Traders</h2>
+<p>Weekly CFTC data, legacy futures-only report, contract code 088691. Positions are as of Tuesday and published on Friday afternoon (US Eastern time). One contract is 100 troy ounces.</p></div>
 <div class="status"><span class="dot" id="dot"></span><span id="stat">Loading from the CFTC…</span></div>
 <dl class="facts" id="facts"></dl>
 <div id="cotmsg"></div>
@@ -70,55 +70,53 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="chartc" id="c-cm" hidden=""><h3>Commercial net position</h3><p>Hedgers (producers, refiners, banks): long minus short contracts, last two years.</p><div id="g-cm"></div></div>
 <div id="tbl" hidden=""><div class="head" style="margin-top:28px"><h2 style="font-size:1.2rem">Latest 12 reports</h2></div>
 <div class="scroll"><table><thead><tr><th>Report date</th><th class="n">Open interest</th><th class="n">Non-comm long</th><th class="n">Non-comm short</th><th class="n">Non-comm net</th><th class="n">Net change</th><th class="n">Comm net</th><th class="n">Net change</th></tr></thead><tbody id="rows"></tbody></table></div></div>
-<div class="note" style="margin-top: 20px; width: 100%; max-width: none;"><strong>How to read it.</strong> Non-commercials are large speculators. Commercials are hedgers, and they are often on the other side of the funds. Rising speculator net longs while price rises usually means trend buying. Very high or very low readings can mean a crowded trade. The report is weekly and two to three days old when it comes out, so it shows the background, not a trade signal.</div></section>
+<div class="note" style="margin-top:20px"><strong>How to read it.</strong> Non-commercials are large speculators. Commercials are hedgers, and they are often on the other side of the funds. Rising speculator net longs while price rises usually means trend buying. Very high or very low readings can mean a crowded trade. The report is weekly and two to three days old when it comes out, so it shows the background, not a trade signal.</div></section>
 
 <section id="p-sent" class="panel" hidden="" style="border-top:0;padding-top:4px">
-<div id="daily" class="perf" hidden=""><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden=""><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
+<div id="daily" class="perf" hidden><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
 <div id="live" class="perf"><h3>Retail trader sentiment</h3><p class="hmeta">From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.</p><div id="forexsentiment-widget" data-domain="srunsethm-collab.github.io" data-symbol="XAUUSD" data-theme="light" data-width="300px" data-height="200px"><a href="https://forexsentiment.live/detail/XAUUSD" target="_blank" rel="noopener">XAU/USD Forex Sentiment — ForexSentiment.live</a></div></div>
-<div id="brk" class="perf" hidden=""><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta"></p>
+<div id="brk" class="perf" hidden><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta"></p>
 <div class="shead"><span>BUY</span><span id="brk-sym">XAUUSD</span><span>SELL</span></div><div id="brk-bars"></div>
-<p class="hmeta" id="brk-old" style="margin-top:10px" hidden="">Data may be out of date.</p>
+<p class="hmeta" id="brk-old" style="margin-top:10px" hidden>Data may be out of date.</p>
 <p class="hmeta" style="margin-top:10px">Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker.</p>
 <p style="margin-top:6px"><a id="brk-link" href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live ratios on FXSSI →</a></p></div>
-<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
-<p style="max-width: none;">Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
+<div class="head"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
+<p>Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
 <div class="sent"><div class="shead"><span>BUY</span><span>XAUUSD</span><span>SELL</span></div><div id="bars"><p class="hmeta">Waiting for the CFTC data…</p></div></div>
 <p class="hmeta" id="sdate" style="margin-top:10px"></p>
 <p style="margin-top:10px"><a href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live broker ratios on FXSSI →</a></p></section>
 
 <section id="p-oi" class="panel" hidden="" style="border-top:0;padding-top:4px">
-<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Open interest</div><h2>Futures open interest and the CME strike heatmap</h2>
-<p style="max-width: none;">Open interest is the number of contracts still open. The chart below is the weekly total for COMEX gold futures from the CFTC report.</p></div>
+<div class="head"><div class="eyebrow">Open interest</div><h2>Futures open interest and the CME strike heatmap</h2>
+<p>Open interest is the number of contracts still open. The chart below is the weekly total for COMEX gold futures from the CFTC report.</p></div>
 <div class="chartc" id="c-oi" hidden=""><h3>COMEX gold futures open interest</h3><p>Total contracts, last two years. Weekly, from the CFTC report.</p><div id="g-oi"></div></div>
 <div id="oimsg"></div>
-<div class="head" style="margin-top: 32px; width: 100%; max-width: none;"><h2 style="font-size:1.2rem">Open interest by strike (options heatmap)</h2>
-<p style="max-width: none;">CME shows this heatmap in its QuikStrike tool and does not offer it as a free data feed. The table below is a copy of numbers taken from QuikStrike and published by hand, so check its date. The live version is on the CME site.</p></div>
+<div class="head" style="margin-top:32px"><h2 style="font-size:1.2rem">Open interest by strike (options heatmap)</h2>
+<p>CME shows this heatmap in its QuikStrike tool and does not offer it as a free data feed. The table below is a copy of numbers taken from QuikStrike and published by hand, so check its date. The live version is on the CME site.</p></div>
 <div id="hm"></div>
 <div class="cards" style="margin-top:20px"><div class="card links"><h3>QuikStrike Open Interest Heatmap</h3><p>Options open interest by strike and expiry. Choose Gold in the product list.</p><a href="https://www.cmegroup.com/tools-information/quikstrike/open-interest-heatmap.html" target="_blank" rel="noopener">Open the heatmap →</a></div>
 <div class="card links"><h3>CME gold volume and open interest</h3><p>Daily volume and open interest by contract month for gold futures and options.</p><a href="https://www.cmegroup.com/markets/metals/precious/gold.volume.html" target="_blank" rel="noopener">Gold volume and OI →</a><a href="https://www.cmegroup.com/market-data/volume-open-interest.html" target="_blank" rel="noopener">All volume and OI reports →</a></div></div>
-<div class="note" style="margin-top: 20px; width: 100%; max-width: none;"><strong>Why levels matter for gold.</strong> Strikes with very large open interest often act as price magnets or barriers near expiry. Check them on QuikStrike and compare with the order blocks and sweeps on your GoldSMC chart. This is background information only.</div></section>
+<div class="note" style="margin-top:20px"><strong>Why levels matter for gold.</strong> Strikes with very large open interest often act as price magnets or barriers near expiry. Check them on QuikStrike and compare with the order blocks and sweeps on your GoldSMC chart. This is background information only.</div></section>
 
 <section id="p-fx" class="panel" hidden="" style="border-top:0;padding-top:4px">
 
 
-<div class="head" style="margin-top: 8px; width: 100%; max-width: none;"><h2 style="font-size:1.2rem">Market board</h2><p style="max-width: none;">Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.</p></div>
+<div class="head" style="margin-top:8px"><h2 style="font-size:1.2rem">Market board</h2><p>Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.</p></div>
 <div id="fxtiles" class="fxt"></div><p class="hmeta" id="fxnote" style="margin-top:8px"></p>
 <div id="fxgrid" class="fxgrid" hidden=""></div>
 <div id="strength" hidden=""><div class="head" style="margin-top:24px"><h2 style="font-size:1.2rem">Relative performance: strong and weak</h2><p>Today's change, from the same prices as the tiles above. A description of today so far, not a trade signal.</p></div>
 <p class="stsum"><span>Strongest:</span> <b class="up" id="st-top"></b> <span>Weakest:</span> <b class="dn" id="st-low"></b></p>
 <div class="stgrid"><div class="perf"><h3>Currency strength</h3><p class="hmeta">Each currency compared with the average of all of them.</p><div id="st-cur"></div></div>
 <div class="perf"><h3>All markets, strongest to weakest</h3><p class="hmeta">Every tile above, ranked by today's change. Green rose, red fell.</p><div id="st-pair"></div></div></div></div>
-<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p style="max-width: none;">Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div><div class="perf"><h3>Currency performance against the US dollar</h3><p class="hmeta">Green means the currency gained on the dollar. Red means it fell.</p>
+<div class="head"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p>Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div><div class="perf"><h3>Currency performance against the US dollar</h3><p class="hmeta">Green means the currency gained on the dollar. Red means it fell.</p>
 <div id="perfp" role="group" aria-label="Period"><button type="button" data-d="1" aria-pressed="true">1 day</button><button type="button" data-d="7" aria-pressed="false">1 week</button><button type="button" data-d="30" aria-pressed="false">1 month</button></div>
 <div id="perf">Loading…</div><p class="hmeta" id="perfdate" style="margin:10px 0 0"></p>
 <p style="margin-top:8px"><a href="https://finviz.com/forex" target="_blank" rel="noopener">Compare on Finviz Forex →</a></p></div><div class="tvw-grid" style="margin-top:20px"><div class="tvw" data-widget="quotes" data-h="440"></div><div class="tvw" data-widget="heat" data-h="440"></div></div>
 <div class="tvw" data-widget="cross" data-h="440" style="margin-top:16px"></div></section>
 
 <section id="p-ta" class="panel" hidden="" style="border-top:0;padding-top:4px">
-<div class="head" style="margin-top: 8px; width: 100%; max-width: none;"><div class="eyebrow">Live price</div><h2>XAUUSD live chart</h2><p style="max-width: none;">TradingView's chart of OANDA spot gold, in Cambodia time (UTC+7). Prices may differ from your broker.</p></div>
-<div class="tvw" data-widget="chart" data-h="560"></div>
-<div class="head" style="margin-top: 32px; margin-left: auto; margin-right: auto; width: 100%; max-width: none;"><div class="eyebrow">Technicals</div><h2>XAUUSD technical summary</h2><p style="max-width: none;">TradingView's summary of moving averages and oscillators. It is not a GoldSMC signal.</p></div>
-<div class="tvw" data-widget="ta" data-h="460" style="max-width: none; margin-left: auto; margin-right: auto; width: 100%;"></div></section>
+<div class="head" style="margin-left: auto; margin-right: auto;"><div class="eyebrow">Technicals</div><h2>XAUUSD technical summary</h2><p>TradingView's summary of moving averages and oscillators. It is not a GoldSMC signal.</p></div>
+<div class="tvw" data-widget="ta" data-h="460" style="max-width: 560px; margin-left: auto; margin-right: auto;"></div></section>
 
 <section id="p-src" class="panel" hidden="" style="border-top:0;padding-top:4px">
 <div class="head"><div class="eyebrow">Where the data comes from</div><h2>Official free sources</h2></div>
@@ -126,7 +124,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="card links"><h3>CFTC Commitment of Traders</h3><p>Free public API, no key needed. This page reads the legacy futures-only dataset for gold, code 088691.</p><a href="https://publicreporting.cftc.gov" target="_blank" rel="noopener">CFTC Public Reporting →</a><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" target="_blank" rel="noopener">About the COT report →</a></div>
 <div class="card links"><h3>CME Group</h3><p>Volume, open interest reports and the QuikStrike tools.</p><a href="https://www.cmegroup.com/market-data/volume-open-interest.html" target="_blank" rel="noopener">Volume and open interest →</a><a href="https://www.cmegroup.com/tools-information/quikstrike/open-interest-heatmap.html" target="_blank" rel="noopener">Open Interest Heatmap →</a><a href="https://www.cmegroup.com/market-data/market-data-api.html" target="_blank" rel="noopener">CME market data APIs →</a></div>
 <div class="card"><h3>What is not free</h3><p>Strike-level options open interest as a data feed needs a paid CME data licence. Futures totals and the full COT report are free.</p></div></div>
-<div class="head" style="margin-top: 32px; width: 100%; max-width: none;"><h2 style="font-size:1.2rem">Widgets and other sites</h2><p style="max-width: none;">The calendar, headlines, quotes and technicals on this site are free TradingView widgets. The sites below open on their own websites, and GoldSMC is not affiliated with them.</p></div>
+<div class="head" style="margin-top:32px"><h2 style="font-size:1.2rem">Widgets and other sites</h2><p>The calendar, headlines, quotes and technicals on this site are free TradingView widgets. The sites below open on their own websites, and GoldSMC is not affiliated with them.</p></div>
 <div class="cards"><div class="card srclinks"><h3>Forex Factory</h3><p>Economic calendar with impact levels, plus news and forums.</p><a href="https://www.forexfactory.com/calendar" target="_blank" rel="noopener">Calendar →</a><a href="https://www.forexfactory.com/news" target="_blank" rel="noopener">News →</a></div><div class="card srclinks"><h3>FXSSI</h3><p>Trader sentiment and order book tools. Some are free, some paid.</p><a href="https://fxssi.com/tools/" target="_blank" rel="noopener">All tools →</a></div><div class="card srclinks"><h3>Finviz</h3><p>Forex performance, quotes and charts.</p><a href="https://finviz.com/forex" target="_blank" rel="noopener">Forex overview →</a></div></div>
 <p class="muted" style="margin-top:16px">Information only, not financial advice. Past positioning does not predict future price moves.</p></section>
 <footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Backtests are simulations on past data and do not predict future results.</p></footer>
@@ -134,7 +132,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <script>
 (function(){"use strict";
 var $=function(i){return document.getElementById(i)};
-var TABS=["cot","sent","oi","fx","ta","src"];
+var TABS=["cot","sent","oi","fx","ta","src"],DEF="cot";
 window.GSMC_FX_URL=window.GSMC_FX_URL||"https://goldsmc-feed.srunseth-m.workers.dev/fx";
 var tilesTimer=null,tilesOk=false;
 function mixc(a,t,k){return"rgb("+a.map(function(v,i){return Math.round(v+(t[i]-v)*k)}).join(",")+")"}
@@ -178,13 +176,24 @@ function loadMini(){
     sc.text=JSON.stringify({symbol:p[0],width:"100%",height:"100%",locale:"en",dateRange:"1D",colorTheme:theme,isTransparent:true,autosize:true,largeChartUrl:"",chartOnly:false});
     w.appendChild(i);w.appendChild(sc);c.appendChild(w);g.appendChild(c)});
 }
-function setTab(t){if(TABS.indexOf(t)<0)t="cot";
+function setTab(t){if(TABS.indexOf(t)<0)t=DEF;
   document.querySelectorAll(".ttabs button").forEach(function(b){b.setAttribute("aria-selected",b.getAttribute("data-tab")===t?"true":"false")});
   TABS.forEach(function(k){$("p-"+k).hidden=k!==t});if(t==="fx")loadTiles();
-  try{history.replaceState(null,"",t==="cot"?location.pathname+location.search:"#"+t)}catch(e){}}
+  try{history.replaceState(null,"",t===DEF?location.pathname+location.search:"#"+t)}catch(e){}}
 document.querySelectorAll(".ttabs button").forEach(function(b){b.addEventListener("click",function(){setTab(b.getAttribute("data-tab"))})});
 window.addEventListener("hashchange",function(){setTab(location.hash.slice(1))});
 setTab(location.hash.slice(1));
+  /* button order chosen in the admin page (data/tools-tabs.json) */
+  fetch("data/tools-tabs.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
+    if(!d||!Array.isArray(d.order))return;
+    var box=document.querySelector(".ttabs"),btn={},seen={},list=[];
+    box.querySelectorAll("button").forEach(function(b){btn[b.getAttribute("data-tab")]=b});
+    d.order.forEach(function(k){if(btn[k]&&!seen[k]){seen[k]=1;list.push(k)}});
+    Object.keys(btn).forEach(function(k){if(!seen[k])list.push(k)});
+    list.forEach(function(k){box.appendChild(btn[k])});
+    TABS=list;DEF=list[0];
+    if(!location.hash.slice(1))setTab(DEF);
+  });
 
 var API="https://publicreporting.cftc.gov/resource/6dca-aqww.json";
 var FIELDS=["report_date_as_yyyy_mm_dd","market_and_exchange_names","open_interest_all","noncomm_positions_long_all","noncomm_positions_short_all","comm_positions_long_all","comm_positions_short_all","change_in_open_interest_all","change_in_noncomm_long_all","change_in_noncomm_short_all","change_in_comm_long_all","change_in_comm_short_all","nonrept_positions_long_all","nonrept_positions_short_all"];
@@ -311,18 +320,12 @@ K["Broker buy and sell ratio"]="សមាមាត្រ BUY និង SELL រ�
 K["Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker."]="ទីតាំងរបស់អ្នកជួញដូរតូចៗនៅ Broker មួយក្រុម ដែលចម្លងដោយដៃពី FXSSI។ នេះជារូបភាពមួយប្លែក មិនមែនជាទិន្នន័យផ្ទាល់ទេ ហើយវាខុសពី Broker របស់អ្នក។";
 K["Live ratios on FXSSI →"]="មើលសមាមាត្រផ្ទាល់នៅ FXSSI →";
 K["Average"]="មធ្យម";
-K["XAUUSD live chart"]="ក្រាហ្វតម្លៃមាស XAUUSD ផ្ទាល់";
-K["TradingView's chart of OANDA spot gold, in Cambodia time (UTC+7). Prices may differ from your broker."]="ក្រាហ្វ TradingView សម្រាប់តម្លៃមាស Spot របស់ OANDA តាមម៉ោងកម្ពុជា (UTC+7)។ តម្លៃអាចខុសពី Broker របស់អ្នក។";
 K["Data may be out of date."]="ទិន្នន័យអាចហួសសម័យ។";
 K["Data may be out of date. CME updates open interest every trading day; check QuikStrike for the latest."]="ទិន្នន័យអាចហួសសម័យ។ CME ធ្វើបច្ចុប្បន្នភាព Open Interest រាល់ថ្ងៃជួញដូរ សូមពិនិត្យ QuikStrike សម្រាប់ទិន្នន័យថ្មីបំផុត។";
 })();
 </script>
 
 <script src="assets/lang.js"></script>
-
-
-
-
 
 
 
