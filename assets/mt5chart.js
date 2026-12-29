@@ -10,7 +10,7 @@
   if (!host || !panel) return;
   var chart, series, ema50, ema200, canvas, ctx, data, bars = [], lines = [], sig = "", timer, libAsked = false, first = true;
   var panelBox, on = { panel: true, strong: true, zones: true, marks: true, ema: true, levels: true, forecast: true, swings: true, names: true, poc: true, sr: true }, filter = "all";
-  var minScore = 7;
+  var minScore = 6;
   var follow = true;
 
   function $(i) { return document.getElementById(i); }
