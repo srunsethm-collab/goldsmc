@@ -9,6 +9,8 @@
   var host = document.getElementById("mt5-chart"), panel = document.getElementById("p-ta");
   if (!host || !panel) return;
   var chart, series, ema50, ema200, canvas, ctx, data, bars = [], lines = [], sig = "", timer, libAsked = false, first = true;
+  var show = { strong: true, zones: true, marks: true, ema: true, levels: true };
+  var minScore = 7;
 
   function $(i) { return document.getElementById(i); }
   function status(ok, text) { $("mt5-dot").className = "dot " + (ok ? "ok" : "bad"); $("mt5-stat").textContent = text; }
@@ -37,7 +39,23 @@
     canvas = document.createElement("canvas");
     canvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5";
     host.appendChild(canvas); ctx = canvas.getContext("2d");
-    (function loop() { if (!panel.hidden) draw(); requestAnimationFrame(loop); })();
+    (function loop() { if (!panel.hidden) draw(); requestAnimationFrame(loop); 
+  function wireControls() {
+    document.querySelectorAll(".layers button[data-l]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-l");
+        show[k] = !show[k];
+        b.setAttribute("aria-pressed", show[k] ? "true" : "false");
+        if (data) show();
+      });
+    });
+    var sel = document.getElementById("mt5-score");
+    if (sel) sel.addEventListener("change", function () { minScore = +sel.value || 0; if (data) show(); });
+    var fit = document.getElementById("mt5-fit");
+    if (fit) fit.addEventListener("click", function () { if (chart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
+  }
+  wireControls();
+})();
   }
 
   function ema(len) {
@@ -177,7 +195,7 @@
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var right = w - chart.priceScale("right").width();
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, right, h - ts.height()); ctx.clip();
-    (data.zones || []).forEach(function (z) {
+    if (show.zones) (data.zones || []).forEach(function (z) {
       var t = z.t + TZ, x = ts.timeToCoordinate(t); if (x == null) { if (t < bars[0].time) x = 0; else return; }
       var a = series.priceToCoordinate(z.hi), b = series.priceToCoordinate(z.lo); if (a == null || b == null) return;
       var c = z.k === "FVG" ? "60,140,230" : z.k === "OB" || z.k === "STAR" ? (z.up ? "0,150,70" : "210,40,50") : "150,80,200";
@@ -191,13 +209,13 @@
     if (ns) ns = Object.assign({ ct: ns.t + TZ }, ns);
     var sp = chart.timeScale().options().barSpacing;
     tvPlan(bars, ns, function (t) { return ts.timeToCoordinate(t); }, function (p) { return series.priceToCoordinate(p); }, sp, right, /M1$/.test(data.tf || ""));
-    (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).slice(0, 2).forEach(function (s) {
+    (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return show.strong && (+s.score || 0) >= minScore; }).slice(0, 5).forEach(function (s) {
       var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0];
       if (x == null || !c) return;
       var y = series.priceToCoordinate(s.side === "BUY" ? c.low : c.high); if (y == null) return;
       strongBox(s, x, y, right, h - ts.height());
     });
-    (data.marks || []).forEach(function (m) {
+    if (show.marks) (data.marks || []).forEach(function (m) {
       var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
       if (m.k === "Sweep") badge(x, y, "Sweep " + (m.up ? "▲" : "▼"), m.up ? "#16b88f" : "#e53950", !m.up);
       else badge(x, y, m.k + (m.up ? " ▲" : " ▼"), m.k === "BOS" ? "#0f8f86" : "#e08a00", m.up);
