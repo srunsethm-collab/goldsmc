@@ -6,7 +6,9 @@
   var DEMO = location.search.indexOf("demo") > -1;
   var $ = function (id) { return document.getElementById(id); };
   var data = null, all = [], filter = "all";
-  var show = { zones: true, marks: true, ema: true, levels: true };
+  var show = { zones: true, marks: true, ema: true, levels: true, strong: true, forecast: true, swings: true, names: true, poc: true, sr: true };
+  var minScore = 6;
+  var follow = true;
 
   /* ---------- helpers ---------- */
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -129,7 +131,7 @@
     emaF.setData(show.ema ? emaCalc(cs, 50) : []); emaS.setData(show.ema ? emaCalc(cs, 200) : []);
     // signal arrows
     var mk = [];
-    all.forEach(function (s) {
+    chartList().forEach(function (s) {
       var tt = T(s.t); if (!cs.length || tt < cs[0].time) return;
       mk.push({ time: tt, position: s.side === "BUY" ? "belowBar" : "aboveBar", color: s.side === "BUY" ? "#0E9F6E" : "#D93A4F", shape: s.side === "BUY" ? "arrowUp" : "arrowDown", text: s.side + " " + (s.score == null ? "" : s.score) });
     });
@@ -140,14 +142,15 @@
     srLines.forEach(function (l) { candles.removePriceLine(l); }); srLines = [];
     if (show.levels) {
       var px = cs.length ? cs[cs.length - 1].close : 0;
-      (d.sr || []).forEach(function (p) { var res = +p > px; srLines.push(candles.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" })); });
-      swingLines(d.sw, function (o) { srLines.push(candles.createPriceLine(o)); });
+      (show.sr ? d.sr || [] : []).forEach(function (p) { var res = +p > px; srLines.push(candles.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" })); });
     }
+    if (show.swings) swingLines(d.sw, function (o) { srLines.push(candles.createPriceLine(o)); });
     /* POC and value area sent by MT5 (0 or missing = not drawn) */
-    [["POC", d.poc, C.dark ? "#E7EDF4" : "#111827", 0, 2], ["VAH", d.vah, "#B8860B", 2, 1], ["VAL", d.val, "#B8860B", 2, 1]].forEach(function (p) {
+    if (show.poc) [["POC", d.poc, C.dark ? "#E7EDF4" : "#111827", 0, 2], ["VAH", d.vah, "#B8860B", 2, 1], ["VAL", d.val, "#B8860B", 2, 1]].forEach(function (p) {
       if (+p[1] > 0) priceLines.push(candles.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
     });
     lastSig = "";
+    if (follow && chart) chart.timeScale().scrollToPosition(32, false);
   }
 
   /* ---------- overlay drawing ---------- */
@@ -227,7 +230,7 @@
         });
       }
     }
-    if (n < 30) return;
+    if (n < 30 || !show.forecast) return;
     /* forecast: 24-bar slope, damping 0.5, small EMA bias, 10 bars ahead */
     var emaLast = function (len) { var k = 2 / (len + 1), e = c[0].close; c.forEach(function (b) { e = b.close * k + e * (1 - k); }); return e; };
     var atr = 0;
@@ -249,7 +252,7 @@
     if (!hasChart || !cs.length) return;
     var host = $("chart"), w = host.clientWidth, h = host.clientHeight, dpr = window.devicePixelRatio || 1;
     var last = cs[cs.length - 1], xl = xOf(last.time), xp = cs.length > 1 ? xOf(cs[cs.length - 2].time) : null;
-    var sg = [w, h, dpr, xl, xp, yOf(last.close), yOf(last.close + 10), show.zones, show.marks, show.levels].join("|");
+    var sg = [w, h, dpr, xl, xp, yOf(last.close), yOf(last.close + 10), show.zones, show.marks, show.levels, show.strong, show.forecast, show.swings, show.names, filter, minScore].join("|");
     if (sg === lastSig) return; lastSig = sg;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -270,7 +273,7 @@
       ctx.fillStyle = bd; ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(lbl, x0 + 5, Math.min(ya, yb) + 3);
     });
     // signal boxes
-    if (show.levels) all.slice(1, 8).forEach(function (s) {
+    if (show.levels) chartList().slice(1, 8).forEach(function (s) {
       var x0 = xOf(T(s.t)); if (x0 == null) return; var x1 = Math.min(paneR, x0 + 14 * sp), buy = s.side === "BUY";
       var ye = yOf(s.entry), ys = yOf(s.sl), yt = yOf(s.tp3); if (ye == null || ys == null || yt == null) return;
       ctx.fillStyle = C.win; ctx.fillRect(x0, Math.min(ye, yt), x1 - x0, Math.abs(yt - ye));
@@ -279,13 +282,14 @@
     });
     // marks: sweeps, BOS, CHoCH
     used = [];
-    var ns = show.levels ? all.slice().sort(function (p, q) { return q.t - p.t; })[0] : null;
+    var ns = show.levels ? chartList()[0] : null;
     if (ns) ns = Object.assign({ ct: T(ns.t) }, ns);
     tvPlan(cs, ns, xOf, yOf, sp, paneR, /M1$/.test(data.tf || ""));
-    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 7; }).slice(0, 4).forEach(function (s) {
-      var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0];
-      if (x == null || !c) return;
-      var y = yOf(s.side === "BUY" ? c.low : c.high); if (y == null) return;
+    if (show.strong) chartList().slice(0, 6).forEach(function (s, i) {
+      var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0], old = t < cs[0].time;
+      if (!old && (x == null || !c)) return;
+      if (old) { if (i > 1) return; x = 12 + i * 150; }   /* older than the first candle: pin it to the left */
+      var y = yOf(old ? +s.entry : (s.side === "BUY" ? c.low : c.high)); if (y == null) return;
       strongBox(s, x, y, paneR, h - chart.timeScale().height());
     });
     if (show.marks && data.marks) data.marks.forEach(function (m) {
@@ -294,12 +298,12 @@
       else badgeDraw(x, y, m.k + (m.up ? " ▲" : " ▼"), m.k === "BOS" ? "#0f8f86" : "#e08a00", m.up);
     });
     // swing points and candle names
-    if (show.marks) {
-      (data.sw || []).slice().sort(function (p, q) { return q.t - p.t; }).forEach(function (m) {
+    {
+      (show.swings ? data.sw || [] : []).slice().sort(function (p, q) { return q.t - p.t; }).forEach(function (m) {
         var x = xOf(T(m.t)), y = yOf(m.p); if (x == null || y == null) return;
         tag(x, y, m.k, SWC[m.k], !m.up);
       });
-      (data.pat || []).slice().reverse().forEach(function (m) {
+      (show.names ? data.pat || [] : []).slice().reverse().forEach(function (m) {
         var x = xOf(T(m.t)), y = yOf(m.p); if (x == null || y == null) return;
         tag(x, y, m.k, m.up ? "rgba(0,150,120,.85)" : "rgba(200,70,50,.85)", !m.up);
       });
@@ -316,7 +320,26 @@
       return true;
     });
   }
+  /* signals for the chart and the boxes: BUY / SELL / Open filter plus the minimum score */
+  function chartList() { return visible().filter(function (s) { return (+s.score || 0) >= minScore; }); }
+  /* green BUY / red SELL boxes above the chart, newest first */
+  function renderBoxes(list, offsetSec, zone) {
+    var host = document.getElementById("boxes"); if (!host) return; host.textContent = ""; host.style.display = show.strong ? "grid" : "none";
+    var mk = function (text, css) { var d = document.createElement("div"); if (text != null) d.textContent = text; if (css) d.style.cssText = css; return d; };
+    if (!list.length) { host.appendChild(mk("No signals match this filter.")); return; }
+    list.slice(0, 6).forEach(function (s) {
+      var buy = s.side === "BUY", hit = { tp1: 1, tp2: 2, tp3: 3 }[s.status] || 0, f = function (v) { return (+v).toFixed(2); };
+      var card = mk(null, "background:" + (buy ? "#0A7F4A" : "#C42B40") + ";color:#fff;border-radius:10px;padding:10px 12px;font-size:.82rem;line-height:1.55;font-family:var(--mono)");
+      var o = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }; if (zone) o.timeZone = zone;
+      [(buy ? "▲ STRONG BUY" : "▼ STRONG SELL") + "  Q" + (+s.score || 0), new Date((s.t + offsetSec) * 1000).toLocaleString([], o),
+       "Entry " + f(s.entry), "SL " + f(s.sl) + (s.status === "sl" ? "  HIT" : ""),
+       "TP1 " + f(s.tp1) + (hit >= 1 ? "  ✓" : ""), "TP2 " + f(s.tp2) + (hit >= 2 ? "  ✓" : ""), "TP3 " + f(s.tp3) + (hit >= 3 ? "  ✓" : "")
+      ].forEach(function (t, i) { card.appendChild(mk(t, i ? "" : "font-weight:700")); });
+      host.appendChild(card);
+    });
+  }
   function renderList() {
+    renderBoxes(chartList(), -off);
     var rows = $("rows"), latest = $("latest"), facts = $("facts"), none = $("none"), list = visible();
     rows.textContent = ""; latest.textContent = ""; none.hidden = list.length > 0;
     list.forEach(function (s) {
@@ -461,6 +484,7 @@
       });
     });
     best.signals = all;
+    list.forEach(function (d) { ["sw", "pat", "poc", "vah", "val", "sr"].forEach(function (k) { if (best[k] == null && d[k] != null) best[k] = d[k]; }); });
     return best;
   }
   function load() {
@@ -473,11 +497,20 @@
     }).catch(function () { setStatus(false, "Feed not reachable. Retrying every 30 seconds."); renderList(); });
   }
   document.querySelectorAll(".filters button[data-f]").forEach(function (b) {
-    b.addEventListener("click", function () { filter = b.getAttribute("data-f"); document.querySelectorAll(".filters button[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); renderList(); });
+    b.addEventListener("click", function () { filter = b.getAttribute("data-f"); document.querySelectorAll(".filters button[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-f") === filter ? "true" : "false"); }); if (data) setData(data); renderList(); });
   });
   document.querySelectorAll(".layers button").forEach(function (b) {
-    b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); });
+    b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); renderList(); });
   });
   $("fit").addEventListener("click", function () { if (hasChart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
+  var sc = $("score");
+  if (sc) sc.addEventListener("change", function () { minScore = +sc.value || 0; if (data) setData(data); renderList(); });
+  var fol = document.getElementById("follow");
+  if (fol) fol.addEventListener("click", function () {
+    follow = !follow;
+    fol.setAttribute("aria-pressed", follow ? "true" : "false");
+    fol.textContent = follow ? "Following" : "Follow";
+    if (follow && hasChart) chart.timeScale().scrollToPosition(32, false);
+  });
   load(); if (!DEMO) setInterval(load, REFRESH);
 })();
