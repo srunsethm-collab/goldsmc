@@ -74,14 +74,14 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 
 <section id="p-sent" class="panel" hidden="" style="border-top:0;padding-top:4px">
 <div id="daily" class="perf" hidden=""><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden=""><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
-<div id="live" class="perf"><h3>Retail trader sentiment</h3><p class="hmeta">From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.</p><div id="forexsentiment-widget" data-domain="srunsethm-collab.github.io" data-symbol="XAUUSD" data-theme="light" data-width="300px" data-height="200px"><a href="https://forexsentiment.live/detail/XAUUSD" target="_blank" rel="noopener">XAU/USD Forex Sentiment — ForexSentiment.live</a></div></div>
-<div id="brk" class="perf" hidden=""><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta"></p>
+<div id="live" class="perf" style="width: 100%; max-width: none;"><h3>Retail trader sentiment</h3><p class="hmeta" style="max-width: none;">From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.</p><div id="forexsentiment-widget" data-domain="srunsethm-collab.github.io" data-symbol="XAUUSD" data-theme="light" data-width="300px" data-height="200px"><a href="https://forexsentiment.live/detail/XAUUSD" target="_blank" rel="noopener">XAU/USD Forex Sentiment — ForexSentiment.live</a></div></div>
+<div id="brk" class="perf" hidden="" style="width: 100%; max-width: none;"><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta" style="max-width: none;"></p>
 <div class="shead"><span>BUY</span><span id="brk-sym">XAUUSD</span><span>SELL</span></div><div id="brk-bars"></div>
-<p class="hmeta" id="brk-old" style="margin-top:10px" hidden="">Data may be out of date.</p>
-<p class="hmeta" style="margin-top:10px">Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker.</p>
-<p style="margin-top:6px"><a id="brk-link" href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live ratios on FXSSI →</a></p></div>
-<div class="head"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
-<p>Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
+<p class="hmeta" id="brk-old" style="margin-top: 10px; max-width: none;" hidden="">Data may be out of date.</p>
+<p class="hmeta" style="margin-top: 10px; max-width: none;">Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker.</p>
+<p style="margin-top: 6px; max-width: none;"><a id="brk-link" href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live ratios on FXSSI →</a></p></div>
+<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
+<p style="max-width: none;">Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
 <div class="sent"><div class="shead"><span>BUY</span><span>XAUUSD</span><span>SELL</span></div><div id="bars"><p class="hmeta">Waiting for the CFTC data…</p></div></div>
 <p class="hmeta" id="sdate" style="margin-top:10px"></p>
 <p style="margin-top:10px"><a href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live broker ratios on FXSSI →</a></p></section>
