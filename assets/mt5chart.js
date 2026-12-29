@@ -59,6 +59,10 @@
     }));
     lines.forEach(function (l) { series.removePriceLine(l); });
     lines = (data.sr || []).slice(0, 12).map(function (p) { return series.createPriceLine({ price: +p, color: "#8A94A0", lineWidth: 1, lineStyle: 1, axisLabelVisible: false, title: "" }); });
+    /* POC and value area sent by MT5 (0 or missing = not drawn) */
+    [["POC", data.poc, css("--fg", "#111827"), 0, 2], ["VAH", data.vah, "#B8860B", 2, 1], ["VAL", data.val, "#B8860B", 2, 1]].forEach(function (p) {
+      if (+p[1] > 0) lines.push(series.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
+    });
     var cur = sigs[sigs.length - 1], done = { sl: "stopped out", tp1: "TP1 hit", tp2: "TP2 hit", tp3: "TP3 hit", open: "open" };
     if (cur) [["Entry", cur.entry, "#2962FF", 0], ["SL", cur.sl, "#D93A4F", 2], ["TP1", cur.tp1, "#0E9F6E", 2], ["TP2", cur.tp2, "#0E9F6E", 2], ["TP3", cur.tp3, "#0E9F6E", 2]].forEach(function (p) {
       lines.push(series.createPriceLine({ price: +p[1], color: p[2], lineWidth: 1, lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
