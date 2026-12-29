@@ -282,7 +282,7 @@
     var ns = show.levels ? all.slice().sort(function (p, q) { return q.t - p.t; })[0] : null;
     if (ns) ns = Object.assign({ ct: T(ns.t) }, ns);
     tvPlan(cs, ns, xOf, yOf, sp, paneR, /M1$/.test(data.tf || ""));
-    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).slice(0, 2).forEach(function (s) {
+    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 7; }).slice(0, 4).forEach(function (s) {
       var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0];
       if (x == null || !c) return;
       var y = yOf(s.side === "BUY" ? c.low : c.high); if (y == null) return;
@@ -309,7 +309,11 @@
   /* ---------- table, latest, facts ---------- */
   function visible() {
     return all.filter(function (s) {
-      if (filter === "buy") return s.side === "BUY"; if (filter === "sell") return s.side === "SELL"; if (filter === "open") return s.status === "open"; return true;
+      if (filter === "buy") return s.side === "BUY";
+      if (filter === "sell") return s.side === "SELL";
+      if (filter === "open") return s.status === "open";
+      if (filter === "strong") return (+s.score || 0) >= 7;
+      return true;
     });
   }
   function renderList() {
