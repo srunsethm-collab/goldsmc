@@ -9,7 +9,7 @@
   var host = document.getElementById("mt5-chart"), panel = document.getElementById("p-ta");
   if (!host || !panel) return;
   var chart, series, ema50, ema200, canvas, ctx, data, bars = [], lines = [], sig = "", timer, libAsked = false, first = true;
-  var on = { strong: true, zones: true, marks: true, ema: true, levels: true, forecast: true, swings: true, names: true, poc: true, sr: true }, filter = "all";
+  var panelBox, on = { panel: true, strong: true, zones: true, marks: true, ema: true, levels: true, forecast: true, swings: true, names: true, poc: true, sr: true }, filter = "all";
   var minScore = 7;
   var follow = true;
 
@@ -83,6 +83,46 @@
       if (filter === "buy") return s.side === "BUY"; if (filter === "sell") return s.side === "SELL"; if (filter === "open") return s.status === "open"; return true;
     });
   }
+  /* tap a box above the chart: move the chart to that candle so the box and arrow show there */
+  function jumpTo(s) {
+    var t = s.t + TZ, i = -1;
+    bars.forEach(function (c, k) { if (c.time === t) i = k; });
+    if (i < 0 || !chart) return;
+    follow = false;
+    var b = document.getElementById("mt5-follow"); if (b) { b.textContent = "Follow"; b.setAttribute("aria-pressed", "false"); }
+    chart.timeScale().setVisibleLogicalRange({ from: i - 45, to: i + 55 });
+    host.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  /* info panel on the chart: price and bias, plus where the last BUY and SELL are */
+  function renderPanel() {
+    if (!panelBox) {
+      panelBox = document.createElement("div");
+      panelBox.style.cssText = "position:absolute;left:10px;top:10px;z-index:6;min-width:158px;padding:7px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);opacity:.94;font-size:.74rem;line-height:1.6";
+    }
+    if (panelBox.parentNode !== host) host.appendChild(panelBox);
+    panelBox.style.display = on.panel ? "block" : "none";
+    panelBox.textContent = "";
+    var row = function (name, value, color, s) {
+      var d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b");
+      d.style.cssText = "display:flex;justify-content:space-between;gap:12px";
+      a.textContent = name; a.style.color = "var(--muted)"; b.textContent = value; b.style.cssText = "font-family:var(--mono);font-weight:600" + (color ? ";color:" + color : "");
+      d.appendChild(a); d.appendChild(b); panelBox.appendChild(d);
+      if (s) { d.style.cursor = "pointer"; d.title = "Show this signal on the chart"; d.addEventListener("click", function () { jumpTo(s); }); }
+    };
+    row("Symbol", (data.symbol || "XAUUSD") + " " + (data.tf || ""));
+    row("Price", bars[bars.length - 1].close.toFixed(2));
+    row("Bias", (data.biasTxt || "–") + (data.bias != null ? " (" + data.bias + ")" : ""));
+    row("RSI 14", data.rsi != null ? (+data.rsi).toFixed(1) : "–");
+    ["BUY", "SELL"].forEach(function (side) {
+      var s = (data.signals || []).filter(function (x) { return x.side === side; }).sort(function (a, b) { return b.t - a.t; })[0];
+      var color = side === "BUY" ? "var(--up)" : "var(--down)";
+      if (!s) { row("Last " + side, "none yet", color); return; }
+      var seen = bars.some(function (c) { return c.time === s.t + TZ; });
+      var time = new Date((s.t + TZ) * 1000).toLocaleString([], { timeZone: "UTC", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      row("Last " + side, (+s.entry).toFixed(2), color, seen ? s : null);
+      row("", time + (seen ? " · show ▶" : " · too old"), color, seen ? s : null);
+    });
+  }
   /* green BUY / red SELL boxes above the chart, newest first */
   function renderBoxes(list, offsetSec, zone) {
     var host = document.getElementById("boxes"); if (!host) return; host.textContent = ""; host.style.display = on.strong ? "grid" : "none";
@@ -90,12 +130,16 @@
     if (!list.length) { host.appendChild(mk("No signals match this filter.")); return; }
     list.slice(0, 6).forEach(function (s) {
       var buy = s.side === "BUY", hit = { tp1: 1, tp2: 2, tp3: 3 }[s.status] || 0, f = function (v) { return (+v).toFixed(2); };
-      var card = mk(null, "background:" + (buy ? "#0A7F4A" : "#C42B40") + ";color:#fff;border-radius:10px;padding:10px 12px;font-size:.82rem;line-height:1.55;font-family:var(--mono)");
+      var card = mk(null, "background:" + (buy ? "#0A7F4A" : "#C42B40") + ";color:#fff;border-radius:6px;padding:4px 6px;font-size:.6rem;line-height:1.3;text-align:center;font-family:var(--mono)");
       var o = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }; if (zone) o.timeZone = zone;
       [(buy ? "▲ STRONG BUY" : "▼ STRONG SELL") + "  Q" + (+s.score || 0), new Date((s.t + offsetSec) * 1000).toLocaleString([], o),
        "Entry " + f(s.entry), "SL " + f(s.sl) + (s.status === "sl" ? "  HIT" : ""),
        "TP1 " + f(s.tp1) + (hit >= 1 ? "  ✓" : ""), "TP2 " + f(s.tp2) + (hit >= 2 ? "  ✓" : ""), "TP3 " + f(s.tp3) + (hit >= 3 ? "  ✓" : "")
       ].forEach(function (t, i) { card.appendChild(mk(t, i ? "" : "font-weight:700")); });
+      var seen = bars.some(function (c) { return c.time === s.t + TZ; });
+      var note = mk(seen ? "▼ show on chart" : "not on chart: too old", "margin-top:2px;opacity:.85");
+      card.appendChild(note);
+      if (seen) { card.style.cursor = "pointer"; card.addEventListener("click", function () { jumpTo(s); }); }
       host.appendChild(card);
     });
   }
@@ -145,6 +189,8 @@
       .sort(function (a, b) { return a.time - b.time; });
     series.setData(bars); ema50.setData(on.ema ? ema(50) : []); ema200.setData(on.ema ? ema(200) : []);
     renderBoxes(visible(), TZ, "UTC");
+    renderPanel();
+    if (window.gsmcLive) window.gsmcLive(data.signals, bars[bars.length - 1].close);
     var sigs = (data.signals || []).slice().sort(function (a, b) { return a.t - b.t; });
     series.setMarkers(sigs.filter(function (s) { return visible().indexOf(s) > -1; }).filter(function (s) { return seen[s.t + TZ]; }).map(function (s) {
       var buy = s.side === "BUY";
@@ -199,20 +245,30 @@
     ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, r[1] + 8.5);
   }
 
-  /* STRONG BUY / SELL box, as on the MT5 chart. Kept inside the pane so it can always be read. */
-  function strongBox(s, x, y, w, h) {
+  /* small STRONG BUY / SELL box with a line to its signal candle (x, y) */
+  function strongBox(s, x, y, w, h, old) {
     var buy = s.side === "BUY", q = +s.score || 0, hit = { tp1: 1, tp2: 2, tp3: 3 }[s.status] || 0;
     var f = function (v) { return (+v).toFixed(2); };
-    var rows = ["Q" + q + " " + (q >= 8 ? "A+" : q >= 6 ? "A" : q >= 4 ? "B" : "C") + " ★", (buy ? "▲ STRONG BUY" : "▼ STRONG SELL") + (s.tag ? " [" + String(s.tag).split(" ")[0] + "]" : ""),
-      "E " + f(s.entry), (s.status === "sl" ? "X SL HIT " : "X SL ") + f(s.sl),
-      "TP1 " + f(s.tp1) + (hit >= 1 ? "  hit" : ""), "TP2 " + f(s.tp2) + (hit >= 2 ? "  hit" : ""), "TP3 " + f(s.tp3) + (hit >= 3 ? "  hit" : "")];
-    ctx.font = "700 10px Inter, system-ui, sans-serif";
-    var bw = Math.max.apply(null, rows.map(function (t) { return ctx.measureText(t).width; })) + 14, bh = rows.length * 13 + 6;
-    var bx = Math.max(2, Math.min(x - 8, w - bw - 2)), by = Math.max(2, Math.min(buy ? y + 16 : y - bh - 16, h - bh - 2));
-    ctx.fillStyle = q >= 7 ? (buy ? "rgba(0,140,70,.94)" : "rgba(205,35,50,.94)") : (buy ? "rgba(96,160,120,.94)" : "rgba(215,110,118,.94)");
-    ctx.fillRect(bx, by, bw, bh);
+    var rows = [(old ? "◀ " : "") + (buy ? "▲ BUY" : "▼ SELL") + " Q" + q, "E " + f(s.entry), "SL " + f(s.sl) + (s.status === "sl" ? " ✗" : ""),
+      "TP1 " + f(s.tp1) + (hit >= 1 ? " ✓" : ""), "TP2 " + f(s.tp2) + (hit >= 2 ? " ✓" : ""), "TP3 " + f(s.tp3) + (hit >= 3 ? " ✓" : "")];
+    ctx.font = "700 8.5px Inter, system-ui, sans-serif";
+    var bw = Math.max.apply(null, rows.map(function (t) { return ctx.measureText(t).width; })) + 10, bh = rows.length * 10 + 4;
+    var top = function (bx) { return on.panel && bx < 200 ? 175 : 2; };       /* stay clear of the info panel */
+    var bx = old ? x : x - bw / 2, by = buy ? y + 46 : y - bh - 46;
+    bx = Math.max(2, Math.min(bx, w - bw - 2)); by = Math.max(top(bx), Math.min(by, h - bh - 2));
+    if (!old && x >= bx && x <= bx + bw && y >= by - 8 && y <= by + bh + 8) bx = Math.max(2, x - bw - 28);   /* never on top of its candle */
+    for (var n = 0; n < 6 && used.some(function (u) { return bx < u[2] && bx + bw > u[0] && by < u[3] && by + bh > u[1]; }); n++)
+      bx = old || bx - bw - 6 < 2 ? Math.min(w - bw - 2, bx + bw + 6) : bx - bw - 6;
+    var col = q >= 7 ? (buy ? "#008c46" : "#cd2332") : (buy ? "#60a078" : "#d76e76");
+    if (!old) {
+      var ex = Math.max(bx, Math.min(x, bx + bw)), ey = Math.max(by, Math.min(y, by + bh));
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+      var an = Math.atan2(y - ey, x - ex);          /* arrow head on the signal candle */
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 9 * Math.cos(an - .45), y - 9 * Math.sin(an - .45)); ctx.lineTo(x - 9 * Math.cos(an + .45), y - 9 * Math.sin(an + .45)); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = col; ctx.fillRect(bx, by, bw, bh);
     ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    rows.forEach(function (t, i) { ctx.fillText(t, bx + 7, by + 10 + i * 13); });
+    rows.forEach(function (t, i) { ctx.fillText(t, bx + 5, by + 7 + i * 10); });
     used.push([bx, by, bx + bw, by + bh]);
   }
 
@@ -287,10 +343,9 @@
     tvPlan(bars, ns, function (t) { return ts.timeToCoordinate(t); }, function (p) { return series.priceToCoordinate(p); }, sp, right, /M1$/.test(data.tf || ""));
     if (on.strong) visible().slice(0, 5).forEach(function (s, i) {
       var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0], old = t < bars[0].time;
-      if (!old && (x == null || !c)) return;
-      if (old) { if (i > 1) return; x = 12 + i * 150; }   /* older than the first candle: pin it to the left */
+      if (old || !c || x == null || x < 0 || x > right) return;   /* a box is drawn only when its candle is on screen */
       var y = series.priceToCoordinate(old ? +s.entry : (s.side === "BUY" ? c.low : c.high)); if (y == null) return;
-      strongBox(s, x, y, right, h - ts.height());
+      strongBox(s, x, y, right, h - ts.height(), old);
     });
     if (on.marks) (data.marks || []).forEach(function (m) {
       var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
