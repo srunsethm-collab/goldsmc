@@ -115,8 +115,10 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="tvw" data-widget="cross" data-h="440" style="margin-top:16px"></div></section>
 
 <section id="p-ta" class="panel" hidden="" style="border-top:0;padding-top:4px">
-<div class="head" style="margin-top: 8px; width: 100%; max-width: none;"><div class="eyebrow">Live price</div><h2>XAUUSD live chart</h2><p style="max-width: none;">TradingView's chart of OANDA spot gold, in Cambodia time (UTC+7). Prices may differ from your broker.</p></div>
-<div class="tvw" data-widget="chart" data-h="560"></div>
+<div class="head" style="margin-top: 8px; width: 100%; max-width: none;"><div class="eyebrow">Live price</div><h2>XAUUSD live chart</h2><p style="max-width: none;">Candles and GoldSMC markings sent from MT5 about once a minute, shown in Cambodia time (UTC+7). The page can be a minute or two behind the market.</p></div>
+<p class="status"><span class="dot" id="mt5-dot"></span><span id="mt5-stat">Waiting for data from MT5…</span></p>
+<p class="hmeta" id="mt5-info"></p>
+<div id="mt5-chart" style="position:relative;height:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)"></div>
 <div class="head" style="margin-top: 32px; margin-left: auto; margin-right: auto; width: 100%; max-width: none;"><div class="eyebrow">Technicals</div><h2>XAUUSD technical summary</h2><p style="max-width: none;">TradingView's summary of moving averages and oscillators. It is not a GoldSMC signal.</p></div>
 <div class="tvw" data-widget="ta" data-h="460" style="max-width: 560px; margin-left: auto; margin-right: auto;"></div></section>
 
@@ -304,6 +306,7 @@ load();heat();brokers();
 <script src="assets/perf.js"></script>
 <script src="assets/strength.js"></script>
 <script src="assets/daily.js"></script>
+<script src="assets/mt5chart.js"></script>
 <script src="assets/lang-km.js"></script>
 <script>
 (function(){var K=window.GSMC_KM;if(!K)return;
@@ -312,7 +315,8 @@ K["Retail positions at a group of brokers, copied by hand from FXSSI. It is a sn
 K["Live ratios on FXSSI →"]="មើលសមាមាត្រផ្ទាល់នៅ FXSSI →";
 K["Average"]="មធ្យម";
 K["XAUUSD live chart"]="ក្រាហ្វតម្លៃមាស XAUUSD ផ្ទាល់";
-K["TradingView's chart of OANDA spot gold, in Cambodia time (UTC+7). Prices may differ from your broker."]="ក្រាហ្វ TradingView សម្រាប់តម្លៃមាស Spot របស់ OANDA តាមម៉ោងកម្ពុជា (UTC+7)។ តម្លៃអាចខុសពី Broker របស់អ្នក។";
+K["Candles and GoldSMC markings sent from MT5 about once a minute, shown in Cambodia time (UTC+7). The page can be a minute or two behind the market."]="ក្រាហ្វ និងសញ្ញា GoldSMC ផ្ញើពី MT5 ប្រហែលរៀងរាល់មួយនាទីម្តង បង្ហាញតាមម៉ោងកម្ពុជា (UTC+7)។ ទំព័រនេះអាចយឺតជាងទីផ្សារមួយ ឬពីរនាទី។";
+K["Waiting for data from MT5…"]="កំពុងរង់ចាំទិន្នន័យពី MT5…";
 K["Data may be out of date."]="ទិន្នន័យអាចហួសសម័យ។";
 K["Data may be out of date. CME updates open interest every trading day; check QuikStrike for the latest."]="ទិន្នន័យអាចហួសសម័យ។ CME ធ្វើបច្ចុប្បន្នភាព Open Interest រាល់ថ្ងៃជួញដូរ សូមពិនិត្យ QuikStrike សម្រាប់ទិន្នន័យថ្មីបំផុត។";
 })();
