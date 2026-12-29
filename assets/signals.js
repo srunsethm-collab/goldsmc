@@ -88,7 +88,7 @@
       layout: { background: { type: "solid", color: C.bg }, textColor: C.muted, fontFamily: "Inter, system-ui, sans-serif" },
       grid: { vertLines: { visible: false }, horzLines: { color: C.grid } },
       rightPriceScale: { borderColor: C.grid, scaleMargins: { top: 0.12, bottom: 0.1 } },
-      timeScale: { borderColor: C.grid, timeVisible: true, secondsVisible: false, rightOffset: 14, barSpacing: 7 },
+      timeScale: { borderColor: C.grid, timeVisible: true, secondsVisible: false, rightOffset: 32, barSpacing: 7 },
       crosshair: { mode: 0 }
     });
     candles = chart.addCandlestickSeries({ upColor: C.up, downColor: C.dn, borderVisible: false, wickUpColor: C.up, wickDownColor: C.dn, priceLineVisible: true });
@@ -139,10 +139,6 @@
     priceLines.forEach(function (l) { candles.removePriceLine(l); }); priceLines = [];
     srLines.forEach(function (l) { candles.removePriceLine(l); }); srLines = [];
     if (show.levels) {
-      var cur = null; all.forEach(function (s) { if (!cur && s.status === "open") cur = s; });
-      if (cur) [["Entry", cur.entry, "#2962FF", 0], ["SL", cur.sl, "#D93A4F", 2], ["TP1", cur.tp1, "#0E9F6E", 2], ["TP2", cur.tp2, "#0E9F6E", 2], ["TP3", cur.tp3, "#0E9F6E", 2]].forEach(function (p) {
-        priceLines.push(candles.createPriceLine({ price: Number(p[1]), color: p[2], lineWidth: 1, lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
-      });
       var px = cs.length ? cs[cs.length - 1].close : 0;
       (d.sr || []).forEach(function (p) { var res = +p > px; srLines.push(candles.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" })); });
       swingLines(d.sw, function (o) { srLines.push(candles.createPriceLine(o)); });
@@ -203,11 +199,57 @@
     rows.forEach(function (t, i) { ctx.fillText(t, bx + 7, by + 10 + i * 13); });
     used.push([bx, by, bx + bw, by + bh]);
   }
+  /* Entry / SL / TP zones, lines, price tags and forecast, as in the TradingView script (v5.36) */
+  function tvPlan(c, s, xOf, yOf, sp, right, m1) {
+    var n = c.length, last = c[n - 1], xl = xOf(last.time); if (xl == null) return;
+    var f = function (v) { return (+v).toFixed(2); };
+    ctx.font = "600 10px Inter, system-ui, sans-serif";
+    if (s) {
+      var buy = s.side === "BUY", x0 = xOf(s.ct), hit = { tp1: 1, tp2: 2, tp3: 3 }[s.status] || 0;
+      var lv = [["ENTRY", s.entry, buy ? "#2196F3" : "#FF9800", []], ["SL", s.sl, "#FF3B5C", [6, 4]], ["TP1", s.tp1, "#00A85A", []], ["TP2", s.tp2, "#00923F", []], ["TP3", s.tp3, "#00796B", [2, 3]]];
+      var tags = lv.map(function (l, i) { return (i > 1 && hit >= i - 1 ? "✓ " : "") + l[0] + " " + f(l[1]); });
+      var tw = Math.max.apply(null, tags.map(function (t) { return ctx.measureText(t).width; })) + 12;
+      var x1 = xl + sp * Math.max(4, Math.min(25, (right - xl - tw - 4) / sp)), y = lv.map(function (l) { return yOf(+l[1]); });
+      if (x0 != null && y.every(function (v) { return v != null; })) {
+        [[0, 1, "255,59,92", .13], [0, 2, "0,230,118", .14], [2, 3, "0,200,83", .11], [3, 4, "0,150,36", .09]].forEach(function (z) {
+          ctx.fillStyle = "rgba(" + z[2] + "," + z[3] + ")"; ctx.fillRect(x0, Math.min(y[z[0]], y[z[1]]), x1 - x0, Math.abs(y[z[1]] - y[z[0]]));
+        });
+        lv.forEach(function (l, i) {
+          ctx.strokeStyle = l[2]; ctx.lineWidth = i < 2 ? 2 : 1.5; ctx.setLineDash(l[3]);
+          ctx.beginPath(); ctx.moveTo(x0, y[i]); ctx.lineTo(x1, y[i]); ctx.stroke(); ctx.setLineDash([]);
+        });
+        var prev = -1e9;            /* keep the five tags from covering each other */
+        [0, 1, 2, 3, 4].sort(function (a, b) { return y[a] - y[b]; }).forEach(function (i) {
+          var ty = Math.max(y[i], prev + 16); prev = ty;
+          ctx.fillStyle = lv[i][2]; ctx.fillRect(x1, ty - 7.5, tw, 15);
+          ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(tags[i], x1 + 6, ty + .5);
+          used.push([x1, ty - 7.5, x1 + tw, ty + 7.5]);
+        });
+      }
+    }
+    if (n < 30) return;
+    /* forecast: 24-bar slope, damping 0.5, small EMA bias, 10 bars ahead */
+    var emaLast = function (len) { var k = 2 / (len + 1), e = c[0].close; c.forEach(function (b) { e = b.close * k + e * (1 - k); }); return e; };
+    var atr = 0;
+    for (var i = 1; i < n; i++) {
+      var tr = Math.max(c[i].high - c[i].low, Math.abs(c[i].high - c[i - 1].close), Math.abs(c[i].low - c[i - 1].close));
+      atr = i <= 14 ? (atr * (i - 1) + tr) / i : (atr * 13 + tr) / 14;
+    }
+    var ef = emaLast(m1 ? 34 : 50), es = emaLast(m1 ? 144 : 200);
+    var drift = (last.close - c[n - 25].close) / 24 * 0.5 + (ef > es ? .02 : ef < es ? -.02 : 0) * atr;
+    var end = last.close + drift * 10, ya = yOf(last.close), yb = yOf(end); if (ya == null || yb == null) return;
+    var col = drift >= 0 ? "#00C853" : "#FF3B5C", xe = xl + 10 * sp;
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(xl, ya); ctx.lineTo(xe, yb); ctx.stroke();
+    var txt = "Forecast " + (drift >= 0 ? "▲ " : "▼ ") + f(end), w = ctx.measureText(txt).width + 10;
+    var r = place(Math.min(xe + w / 2, right - w / 2 - 2), yb, w, 15, drift >= 0); if (!r) return;
+    ctx.fillStyle = col; ctx.fillRect(r[0], r[1], w, 15);
+    ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(txt, r[0] + 5, r[1] + 8);
+  }
   function frame() {
     if (!hasChart || !cs.length) return;
     var host = $("chart"), w = host.clientWidth, h = host.clientHeight, dpr = window.devicePixelRatio || 1;
     var last = cs[cs.length - 1], xl = xOf(last.time), xp = cs.length > 1 ? xOf(cs[cs.length - 2].time) : null;
-    var sg = [w, h, dpr, xl, xp, yOf(last.close), yOf(last.close + 10), show.zones, show.marks].join("|");
+    var sg = [w, h, dpr, xl, xp, yOf(last.close), yOf(last.close + 10), show.zones, show.marks, show.levels].join("|");
     if (sg === lastSig) return; lastSig = sg;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -228,7 +270,7 @@
       ctx.fillStyle = bd; ctx.font = "600 11px Inter, system-ui, sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "top"; ctx.fillText(lbl, x0 + 5, Math.min(ya, yb) + 3);
     });
     // signal boxes
-    if (show.levels) all.slice(0, 8).forEach(function (s) {
+    if (show.levels) all.slice(1, 8).forEach(function (s) {
       var x0 = xOf(T(s.t)); if (x0 == null) return; var x1 = Math.min(paneR, x0 + 14 * sp), buy = s.side === "BUY";
       var ye = yOf(s.entry), ys = yOf(s.sl), yt = yOf(s.tp3); if (ye == null || ys == null || yt == null) return;
       ctx.fillStyle = C.win; ctx.fillRect(x0, Math.min(ye, yt), x1 - x0, Math.abs(yt - ye));
@@ -237,6 +279,9 @@
     });
     // marks: sweeps, BOS, CHoCH
     used = [];
+    var ns = show.levels ? all.slice().sort(function (p, q) { return q.t - p.t; })[0] : null;
+    if (ns) ns = Object.assign({ ct: T(ns.t) }, ns);
+    tvPlan(cs, ns, xOf, yOf, sp, paneR, /M1$/.test(data.tf || ""));
     if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).slice(0, 2).forEach(function (s) {
       var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0];
       if (x == null || !c) return;
@@ -429,6 +474,6 @@
   document.querySelectorAll(".layers button").forEach(function (b) {
     b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); });
   });
-  $("fit").addEventListener("click", function () { if (hasChart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(14, false); } });
+  $("fit").addEventListener("click", function () { if (hasChart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
   load(); if (!DEMO) setInterval(load, REFRESH);
 })();
