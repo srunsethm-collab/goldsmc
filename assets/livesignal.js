@@ -1,0 +1,100 @@
+/* Latest strong signal: status, age, Entry / SL / TP diagram and an optional sound alert.
+   Used by the Live signals page and Market Tools. */
+(function () {
+  "use strict";
+  var FRESH = 3 * 60;                       /* seconds after the signal candle closes */
+  var box, state = null, lastKey = null, alerts = false, audio = null;
+
+  function mk(tag, text, css) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (css) e.style.cssText = css; return e; }
+  function f(v) { return (+v).toFixed(2); }
+
+  function beep(buy) {
+    if (!audio) return;
+    [0, .25, .5].forEach(function (d) {
+      var o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + d;
+      o.frequency.value = buy ? 880 : 440; g.gain.setValueAtTime(.2, t); g.gain.exponentialRampToValueAtTime(.001, t + .2);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + .2);
+    });
+  }
+
+  /* what a trader needs to know before acting */
+  function judge(s, price, age) {
+    var buy = s.side === "BUY", moved = (price - s.entry) * (buy ? 1 : -1), risk = Math.abs(s.entry - s.sl);
+    if (s.status === "sl") return ["CLOSED: stop loss hit. Do not enter.", false];
+    if (s.status !== "open") return ["CLOSED TO NEW ENTRIES: " + s.status.toUpperCase() + " already hit.", false];
+    if (age > FRESH) return ["OLD SIGNAL. Wait for the next one.", false];
+    if (moved > risk * .5) return ["TOO LATE: price already moved " + f(moved) + ". Do not chase.", false];
+    if (-moved >= risk) return ["INVALID: price is past the stop loss.", false];
+    return ["NEW " + s.side + " signal. Price is still near Entry.", true];
+  }
+
+  function ladder(s, price) {
+    var H = 200, all = [+s.sl, +s.entry, +s.tp1, +s.tp2, +s.tp3, price], hi = Math.max.apply(null, all), lo = Math.min.apply(null, all);
+    var y = function (p) { return 10 + (hi - p) / (hi - lo || 1) * (H - 20); };
+    var wrap = mk("div", null, "position:relative;height:" + H + "px;flex:1 1 260px;min-width:230px");
+    var zone = function (a, b, color) { wrap.appendChild(mk("div", null, "position:absolute;left:0;right:92px;top:" + Math.min(y(a), y(b)) + "px;height:" + Math.abs(y(a) - y(b)) + "px;background:" + color)); };
+    zone(s.entry, s.sl, "rgba(255,59,92,.25)"); zone(s.entry, s.tp1, "rgba(0,200,110,.32)"); zone(s.tp1, s.tp2, "rgba(0,200,110,.22)"); zone(s.tp2, s.tp3, "rgba(0,200,110,.14)");
+    var prev = -99;
+    [["TP1", s.tp1, "#00894f"], ["TP2", s.tp2, "#00894f"], ["TP3", s.tp3, "#00894f"], ["ENTRY", s.entry, "#1976d2"], ["SL", s.sl, "#d32f45"]]
+      .sort(function (a, b) { return b[1] - a[1]; }).forEach(function (l) {
+        var yy = y(+l[1]), ty = Math.max(yy, prev + 17); prev = ty;
+        wrap.appendChild(mk("div", null, "position:absolute;left:0;right:92px;top:" + yy + "px;border-top:2px solid " + l[2]));
+        wrap.appendChild(mk("div", l[0] + " " + f(l[1]), "position:absolute;right:0;width:90px;top:" + (ty - 8) + "px;height:16px;line-height:16px;border-radius:4px;text-align:center;color:#fff;font:600 10px var(--mono,monospace);background:" + l[2]));
+      });
+    wrap.appendChild(mk("div", "● now " + f(price), "position:absolute;left:4px;top:" + (y(price) - 8) + "px;padding:0 6px;border-radius:4px;font:600 10px var(--mono,monospace);line-height:16px;background:var(--fg,#111);color:var(--surface,#fff)"));
+    return wrap;
+  }
+
+  function render() {
+    if (!box || !state) return;
+    box.textContent = "";
+    var s = state.s, price = state.price;
+    var bell = mk("button", alerts ? "🔔 Alerts on" : "🔕 Alerts off", "font:inherit;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer");
+    bell.type = "button";
+    bell.addEventListener("click", function () {
+      alerts = !alerts;
+      if (alerts) {
+        var A = window.AudioContext || window.webkitAudioContext;
+        if (A) { audio = audio || new A(); audio.resume(); beep(true); }
+        if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+      }
+      render();
+    });
+    if (!s) { box.style.borderColor = "var(--line)"; box.appendChild(mk("div", "No strong signal yet.")); box.appendChild(bell); return; }
+    var buy = s.side === "BUY", age = Math.max(0, Date.now() / 1000 - (s.t + 60)), color = buy ? "#0A7F4A" : "#C42B40";
+    var j = judge(s, price, age);
+    var ago = age < 90 ? Math.round(age) + " s ago" : age < 5400 ? Math.round(age / 60) + " min ago" : Math.round(age / 3600) + " h ago";
+    box.style.borderColor = color;
+    var info = mk("div", null, "flex:1 1 220px;display:grid;gap:8px;align-content:start;justify-items:start");
+    info.appendChild(mk("div", "LATEST STRONG SIGNAL · " + ago, "font-size:.72rem;color:var(--muted);font-weight:600"));
+    info.appendChild(mk("div", (buy ? "▲ BUY " : "▼ SELL ") + f(s.entry) + "  Q" + (+s.score || 0), "font-size:1.35rem;font-weight:700;color:#fff;background:" + color + ";padding:6px 14px;border-radius:8px"));
+    info.appendChild(mk("div", j[0], "font-size:.82rem;font-weight:600;padding:6px 10px;border-radius:6px;" + (j[1] ? "background:" + color + ";color:#fff" : "background:var(--gold-soft);color:var(--fg)")));
+    var copy = mk("button", "Copy Entry / SL / TP", bell.style.cssText);
+    copy.type = "button";
+    copy.addEventListener("click", function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(s.side + " XAUUSD\nEntry " + f(s.entry) + "\nSL " + f(s.sl) + "\nTP1 " + f(s.tp1) + "\nTP2 " + f(s.tp2) + "\nTP3 " + f(s.tp3)).then(function () { copy.textContent = "Copied"; });
+    });
+    var row = mk("div", null, "display:flex;gap:6px;flex-wrap:wrap"); row.appendChild(bell); row.appendChild(copy); info.appendChild(row);
+    box.appendChild(info); box.appendChild(ladder(s, price));
+  }
+
+  /* signals: any order, times in UTC seconds; price: last close */
+  window.gsmcLive = function (signals, price) {
+    if (!box) {
+      var at = document.getElementById("boxes"); if (!at) return;
+      box = mk("div", null, "display:flex;flex-wrap:wrap;gap:16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin-bottom:10px");
+      at.parentNode.insertBefore(box, at);
+      setInterval(render, 10000);
+    }
+    var s = (signals || []).slice().sort(function (a, b) { return b.t - a.t; })[0] || null;
+    state = { s: s, price: +price };
+    var key = s ? s.side + s.t : "";
+    if (lastKey !== null && s && key !== lastKey && alerts && Date.now() / 1000 - s.t < 600) {
+      beep(s.side === "BUY");
+      if (window.Notification && Notification.permission === "granted")
+        new Notification("GoldSMC " + s.side + " " + f(s.entry), { body: "SL " + f(s.sl) + "  TP1 " + f(s.tp1) });
+    }
+    lastKey = key;
+    render();
+  };
+})();
