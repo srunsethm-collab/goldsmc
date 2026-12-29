@@ -61,8 +61,8 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <button type="button" role="tab" data-tab="src" aria-selected="false">Data sources</button></div>
 
 <section id="p-cot" class="panel" style="border-top:0;padding-top:4px">
-<div class="head"><div class="eyebrow">Futures positioning</div><h2>COMEX gold Commitment of Traders</h2>
-<p>Weekly CFTC data, legacy futures-only report, contract code 088691. Positions are as of Tuesday and published on Friday afternoon (US Eastern time). One contract is 100 troy ounces.</p></div>
+<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Futures positioning</div><h2>COMEX gold Commitment of Traders</h2>
+<p style="max-width: none;">Weekly CFTC data, legacy futures-only report, contract code 088691. Positions are as of Tuesday and published on Friday afternoon (US Eastern time). One contract is 100 troy ounces.</p></div>
 <div class="status"><span class="dot" id="dot"></span><span id="stat">Loading from the CFTC…</span></div>
 <dl class="facts" id="facts"></dl>
 <div id="cotmsg"></div>
@@ -80,15 +80,15 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <p class="hmeta" id="brk-old" style="margin-top:10px" hidden="">Data may be out of date.</p>
 <p class="hmeta" style="margin-top:10px">Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker.</p>
 <p style="margin-top:6px"><a id="brk-link" href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live ratios on FXSSI →</a></p></div>
-<div class="head"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
-<p>Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
+<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
+<p style="max-width: none;">Share of long (buy) and short (sell) positions in COMEX gold futures, from the weekly CFTC report. It is not live broker sentiment for spot XAUUSD.</p></div>
 <div class="sent"><div class="shead"><span>BUY</span><span>XAUUSD</span><span>SELL</span></div><div id="bars"><p class="hmeta">Waiting for the CFTC data…</p></div></div>
 <p class="hmeta" id="sdate" style="margin-top:10px"></p>
 <p style="margin-top:10px"><a href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live broker ratios on FXSSI →</a></p></section>
 
 <section id="p-oi" class="panel" hidden="" style="border-top:0;padding-top:4px">
-<div class="head"><div class="eyebrow">Open interest</div><h2>Futures open interest and the CME strike heatmap</h2>
-<p>Open interest is the number of contracts still open. The chart below is the weekly total for COMEX gold futures from the CFTC report.</p></div>
+<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Open interest</div><h2>Futures open interest and the CME strike heatmap</h2>
+<p style="max-width: none;">Open interest is the number of contracts still open. The chart below is the weekly total for COMEX gold futures from the CFTC report.</p></div>
 <div class="chartc" id="c-oi" hidden=""><h3>COMEX gold futures open interest</h3><p>Total contracts, last two years. Weekly, from the CFTC report.</p><div id="g-oi"></div></div>
 <div id="oimsg"></div>
 <div class="head" style="margin-top:32px"><h2 style="font-size:1.2rem">Open interest by strike (options heatmap)</h2>
@@ -101,14 +101,14 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <section id="p-fx" class="panel" hidden="" style="border-top:0;padding-top:4px">
 
 
-<div class="head" style="margin-top:8px"><h2 style="font-size:1.2rem">Market board</h2><p>Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.</p></div>
+<div class="head" style="margin-top: 8px; width: 100%; max-width: none;"><h2 style="font-size:1.2rem">Market board</h2><p style="max-width: none;">Live tiles for the main pairs, gold, oil and Bitcoin. Red means the price fell today, blue means it rose. The line is today's price path.</p></div>
 <div id="fxtiles" class="fxt"></div><p class="hmeta" id="fxnote" style="margin-top:8px"></p>
 <div id="fxgrid" class="fxgrid" hidden=""></div>
 <div id="strength" hidden=""><div class="head" style="margin-top:24px"><h2 style="font-size:1.2rem">Relative performance: strong and weak</h2><p>Today's change, from the same prices as the tiles above. A description of today so far, not a trade signal.</p></div>
 <p class="stsum"><span>Strongest:</span> <b class="up" id="st-top"></b> <span>Weakest:</span> <b class="dn" id="st-low"></b></p>
 <div class="stgrid"><div class="perf"><h3>Currency strength</h3><p class="hmeta">Each currency compared with the average of all of them.</p><div id="st-cur"></div></div>
 <div class="perf"><h3>All markets, strongest to weakest</h3><p class="hmeta">Every tile above, ranked by today's change. Green rose, red fell.</p><div id="st-pair"></div></div></div></div>
-<div class="head"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p>Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div><div class="perf"><h3>Currency performance against the US dollar</h3><p class="hmeta">Green means the currency gained on the dollar. Red means it fell.</p>
+<div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Forex board</div><h2>Gold, dollar and major currencies</h2><p style="max-width: none;">Gold often moves against the US dollar, so check the dollar before a gold trade. Quotes come from TradingView and may differ from your broker.</p></div><div class="perf"><h3>Currency performance against the US dollar</h3><p class="hmeta">Green means the currency gained on the dollar. Red means it fell.</p>
 <div id="perfp" role="group" aria-label="Period"><button type="button" data-d="1" aria-pressed="true">1 day</button><button type="button" data-d="7" aria-pressed="false">1 week</button><button type="button" data-d="30" aria-pressed="false">1 month</button></div>
 <div id="perf">Loading…</div><p class="hmeta" id="perfdate" style="margin:10px 0 0"></p>
 <p style="margin-top:8px"><a href="https://finviz.com/forex" target="_blank" rel="noopener">Compare on Finviz Forex →</a></p></div><div class="tvw-grid" style="margin-top:20px"><div class="tvw" data-widget="quotes" data-h="440"></div><div class="tvw" data-widget="heat" data-h="440"></div></div>
