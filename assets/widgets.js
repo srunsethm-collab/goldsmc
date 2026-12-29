@@ -11,7 +11,8 @@
     quotes: ["market-quotes", "Market quotes", "markets/", { showSymbolLogo: true, symbolsGroups: [
       { name: "Gold and metals", symbols: [{ name: "OANDA:XAUUSD", displayName: "Gold" }, { name: "OANDA:XAGUSD", displayName: "Silver" }] },
       { name: "Gold drivers", symbols: [{ name: "CAPITALCOM:DXY", displayName: "US Dollar Index" }, { name: "FX:EURUSD" }, { name: "FX:USDJPY" }, { name: "FX:GBPUSD" }] }] }],
-    ta: ["technical-analysis", "Gold technical analysis", "symbols/XAUUSD/technicals/", { symbol: SYM, interval: "15m", showIntervalTabs: true }]
+    chart: ["advanced-chart", "XAUUSD chart", "symbols/XAUUSD/", { symbol: SYM, interval: "1", timezone: "Asia/Bangkok", style: "1", allow_symbol_change: false }],
+    ta: ["technical-analysis", "Gold technical analysis", "symbols/XAUUSD/technicals/", { symbol: SYM, interval: "1m", showIntervalTabs: true }]
   };
   var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   var theme = document.documentElement.getAttribute("data-theme") || (dark ? "dark" : "light");
@@ -27,6 +28,7 @@
     credit.appendChild(a);
     var cfg = { colorTheme: theme, isTransparent: false, locale: "en", width: "100%", height: h };
     Object.keys(c[3]).forEach(function (k) { cfg[k] = c[3][k]; });
+    if (c[0] === "advanced-chart") { cfg.theme = theme; wrap.style.height = h + "px"; inner.style.height = (h - 32) + "px"; cfg.height = h - 32; }
     var s = document.createElement("script"); s.async = true;
     s.src = "https://s3.tradingview.com/external-embedding/embed-widget-" + c[0] + ".js";
     s.text = JSON.stringify(cfg);
