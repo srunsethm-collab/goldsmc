@@ -53,12 +53,12 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <p>Real COMEX gold (GC) futures data from the official CFTC Commitment of Traders report, plus direct links to the CME tools for open interest by strike. Nothing on this page is made up: if the data cannot load, the page says so.</p></div>
 
 <div class="ttabs" role="tablist" aria-label="Market tools">
-<button type="button" role="tab" data-tab="cot" aria-selected="true">Commitment of Traders</button>
-<button type="button" role="tab" data-tab="sent" aria-selected="false">XAUUSD buy / sell</button>
-<button type="button" role="tab" data-tab="oi" aria-selected="false">Open interest</button>
-<button type="button" role="tab" data-tab="fx" aria-selected="false">Forex board</button>
-<button type="button" role="tab" data-tab="ta" aria-selected="false">Gold technicals</button>
-<button type="button" role="tab" data-tab="src" aria-selected="false">Data sources</button></div>
+<button type="button" role="tab" data-tab="sent" aria-selected="false">XAUUSD buy / sell</button><button type="button" role="tab" data-tab="oi" aria-selected="false">Open interest</button><button type="button" role="tab" data-tab="fx" aria-selected="false">Forex board</button><button type="button" role="tab" data-tab="ta" aria-selected="false">Gold technicals</button><button type="button" role="tab" data-tab="cot" aria-selected="true">Commitment of Traders</button><button type="button" role="tab" data-tab="src" aria-selected="false">Data sources</button>
+
+
+
+
+</div>
 
 <section id="p-cot" class="panel" style="border-top:0;padding-top:4px">
 <div class="head"><div class="eyebrow">Futures positioning</div><h2>COMEX gold Commitment of Traders</h2>
@@ -73,11 +73,11 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="note" style="margin-top:20px"><strong>How to read it.</strong> Non-commercials are large speculators. Commercials are hedgers, and they are often on the other side of the funds. Rising speculator net longs while price rises usually means trend buying. Very high or very low readings can mean a crowded trade. The report is weekly and two to three days old when it comes out, so it shows the background, not a trade signal.</div></section>
 
 <section id="p-sent" class="panel" hidden="" style="border-top:0;padding-top:4px">
-<div id="daily" class="perf" hidden><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
+<div id="daily" class="perf" hidden=""><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden=""><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
 <div id="live" class="perf"><h3>Retail trader sentiment</h3><p class="hmeta">From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.</p><div id="forexsentiment-widget" data-domain="srunsethm-collab.github.io" data-symbol="XAUUSD" data-theme="light" data-width="300px" data-height="200px"><a href="https://forexsentiment.live/detail/XAUUSD" target="_blank" rel="noopener">XAU/USD Forex Sentiment — ForexSentiment.live</a></div></div>
-<div id="brk" class="perf" hidden><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta"></p>
+<div id="brk" class="perf" hidden=""><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta"></p>
 <div class="shead"><span>BUY</span><span id="brk-sym">XAUUSD</span><span>SELL</span></div><div id="brk-bars"></div>
-<p class="hmeta" id="brk-old" style="margin-top:10px" hidden>Data may be out of date.</p>
+<p class="hmeta" id="brk-old" style="margin-top:10px" hidden="">Data may be out of date.</p>
 <p class="hmeta" style="margin-top:10px">Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker.</p>
 <p style="margin-top:6px"><a id="brk-link" href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live ratios on FXSSI →</a></p></div>
 <div class="head"><div class="eyebrow">Positioning</div><h2>XAUUSD buy and sell ratio</h2>
@@ -326,6 +326,7 @@ K["Data may be out of date. CME updates open interest every trading day; check Q
 </script>
 
 <script src="assets/lang.js"></script>
+
 
 
 
