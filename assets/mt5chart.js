@@ -53,6 +53,8 @@
     if (sel) sel.addEventListener("change", function () { minScore = +sel.value || 0; if (data) show(); });
     var fit = document.getElementById("mt5-fit");
     if (fit) fit.addEventListener("click", function () { if (chart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
+    var rel = document.getElementById("mt5-reload");
+    if (rel) rel.addEventListener("click", function () { if (window.LightweightCharts) load(); else start(); });
   }
   wireControls();
 })();
@@ -89,7 +91,7 @@
       (cur ? " · Last signal: " + cur.side + " " + (+cur.entry).toFixed(2) + " (" + (done[cur.status] || cur.status) + ")" : "");
     var age = Date.now() / 1000 - (data.updated || 0), when = new Date((data.updated || 0) * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
     status(age < 600, (age < 600 ? "Live · updated " : "MT5 feed paused or market closed · last update ") + when);
-    if (first) { first = false; chart.timeScale().scrollToPosition(32, false); }
+    if (first) { first = false; chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); }
     sig = "";
   }
 
@@ -235,8 +237,15 @@
     if (panel.hidden || document.hidden || !window.LightweightCharts) return;
     get().then(function (d) {
       if (!d || !d.candles || !d.candles.length) throw new Error("empty");
-      data = d; if (!chart) build(); show();
-    }).catch(function () { status(false, data ? "Could not refresh. Showing the last data received." : "No data from MT5 yet."); });
+      data = d;
+      if (!chart) build();
+      show();
+      status(true, "Live · updated " + new Date((data.updated || 0) * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }));
+    }).catch(function (err) {
+      console.warn("MT5 chart load failed", err);
+      status(false, data ? "Could not refresh. Showing the last data received." : "No data from MT5 yet. Check the live-data branch.");
+      if (data && !chart) { try { build(); show(); } catch (e) { console.error(e); } }
+    });
   }
 
   function start() {
@@ -247,6 +256,14 @@
     s.onerror = function () { libAsked = false; status(false, "The chart could not load. Check the connection or ad blocker."); };
     document.head.appendChild(s);
   }
-  new MutationObserver(function () { start(); }).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
-  start();
+  function onVisible() {
+    if (!panel.hidden) {
+      start();
+      if (chart) {
+        try { chart.timeScale().fitContent(); chart.resize(host.clientWidth, host.clientHeight); } catch (e) {}
+      }
+    }
+  }
+  new MutationObserver(onVisible).observe(panel, { attributes: true, attributeFilter: ["hidden"] });
+  onVisible();
 })();
