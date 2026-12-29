@@ -9,7 +9,7 @@
   var host = document.getElementById("mt5-chart"), panel = document.getElementById("p-ta");
   if (!host || !panel) return;
   var chart, series, ema50, ema200, canvas, ctx, data, bars = [], lines = [], sig = "", timer, libAsked = false, first = true;
-  var show = { strong: true, zones: true, marks: true, ema: true, levels: true };
+  var on = { strong: true, zones: true, marks: true, ema: true, levels: true, forecast: true, swings: true, names: true, poc: true, sr: true }, filter = "all";
   var minScore = 7;
   var follow = true;
 
@@ -18,6 +18,23 @@
   function css(n, d) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d; }
 
   var FEED = window.GSMC_FEED_URL || "https://goldsmc-feed.srunseth-m.workers.dev/data";
+  
+  function normalize(d) {
+    if (!d) return d;
+    var o = Math.round((Number(d.offset) || 0) / 1800) * 1800;
+    function shift(x) { var y = {}; for (var k in x) y[k] = x[k]; y.t = Number(x.t) - o; return y; }
+    var out = {};
+    for (var k in d) out[k] = d[k];
+    out.offset = 0;
+    out.candles = (d.candles || []).map(function (r) { return [r[0] - o, r[1], r[2], r[3], r[4]]; });
+    out.signals = (d.signals || []).map(shift);
+    out.marks = (d.marks || []).map(shift);
+    out.zones = (d.zones || []).map(shift);
+    out.sw = (d.sw || []).map(shift);
+    out.pat = (d.pat || []).map(shift);
+    return out;
+  }
+
   function get() {
     function fromFeed() {
       return fetch(FEED + (FEED.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
@@ -31,7 +48,15 @@
         .then(function (r) { return r.ok ? r : raw(); }, raw)
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
     }
-    return fromFeed().catch(fromGit);
+    var none = function () { return null; };
+    return Promise.all([fromGit().catch(none), fromFeed().catch(none)]).then(function (r) {
+      var list = r.filter(function (d) { return d && d.candles && d.candles.length; }).map(normalize);
+      if (!list.length) throw new Error("no data from either feed");
+      list.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+      var best = list[0];
+      list.slice(1).forEach(function (d) { ["sw", "pat", "poc", "vah", "val", "sr", "signals"].forEach(function (k) { if (best[k] == null || best[k].length === 0) best[k] = d[k]; }); });
+      return best;
+    });
   }
 
   function build() {
@@ -49,17 +74,50 @@
     canvas.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5";
     host.appendChild(canvas); ctx = canvas.getContext("2d");
     (function loop() { if (!panel.hidden) draw(); requestAnimationFrame(loop); 
+})();
+  }
+
+  function visible() {             /* newest first: BUY / SELL / Open filter plus the minimum score */
+    return ((data && data.signals) || []).slice().sort(function (a, b) { return b.t - a.t; }).filter(function (s) {
+      if ((+s.score || 0) < minScore) return false;
+      if (filter === "buy") return s.side === "BUY"; if (filter === "sell") return s.side === "SELL"; if (filter === "open") return s.status === "open"; return true;
+    });
+  }
+  /* green BUY / red SELL boxes above the chart, newest first */
+  function renderBoxes(list, offsetSec, zone) {
+    var host = document.getElementById("boxes"); if (!host) return; host.textContent = ""; host.style.display = on.strong ? "grid" : "none";
+    var mk = function (text, css) { var d = document.createElement("div"); if (text != null) d.textContent = text; if (css) d.style.cssText = css; return d; };
+    if (!list.length) { host.appendChild(mk("No signals match this filter.")); return; }
+    list.slice(0, 6).forEach(function (s) {
+      var buy = s.side === "BUY", hit = { tp1: 1, tp2: 2, tp3: 3 }[s.status] || 0, f = function (v) { return (+v).toFixed(2); };
+      var card = mk(null, "background:" + (buy ? "#0A7F4A" : "#C42B40") + ";color:#fff;border-radius:10px;padding:10px 12px;font-size:.82rem;line-height:1.55;font-family:var(--mono)");
+      var o = { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }; if (zone) o.timeZone = zone;
+      [(buy ? "▲ STRONG BUY" : "▼ STRONG SELL") + "  Q" + (+s.score || 0), new Date((s.t + offsetSec) * 1000).toLocaleString([], o),
+       "Entry " + f(s.entry), "SL " + f(s.sl) + (s.status === "sl" ? "  HIT" : ""),
+       "TP1 " + f(s.tp1) + (hit >= 1 ? "  ✓" : ""), "TP2 " + f(s.tp2) + (hit >= 2 ? "  ✓" : ""), "TP3 " + f(s.tp3) + (hit >= 3 ? "  ✓" : "")
+      ].forEach(function (t, i) { card.appendChild(mk(t, i ? "" : "font-weight:700")); });
+      host.appendChild(card);
+    });
+  }
   function wireControls() {
-    document.querySelectorAll(".layers button[data-l]").forEach(function (b) {
+    document.querySelectorAll("#p-ta .layers button[data-l]").forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-l");
-        show[k] = !show[k];
-        b.setAttribute("aria-pressed", show[k] ? "true" : "false");
-        if (data) show();
+        on[k] = !on[k];
+        b.setAttribute("aria-pressed", on[k] ? "true" : "false");
+        if (chart && data) show();
       });
     });
     var sel = document.getElementById("mt5-score");
-    if (sel) sel.addEventListener("change", function () { minScore = +sel.value || 0; if (data) show(); });
+    if (sel) sel.addEventListener("change", function () { minScore = +sel.value || 0; if (chart && data) show(); });
+    var fbs = document.querySelectorAll(".mt5-filters button[data-f]");
+    fbs.forEach(function (b) {
+      b.addEventListener("click", function () {
+        filter = b.getAttribute("data-f");
+        fbs.forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        if (chart && data) show();
+      });
+    });
     var fit = document.getElementById("mt5-fit");
     if (fit) fit.addEventListener("click", function () { if (chart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
     var rel = document.getElementById("mt5-reload");
@@ -73,8 +131,6 @@
     });
   }
   wireControls();
-})();
-  }
 
   function ema(len) {
     var k = 2 / (len + 1), e = null, out = [];
@@ -87,18 +143,19 @@
     bars = data.candles.map(function (r) { return { time: r[0] + TZ, open: r[1], high: r[2], low: r[3], close: r[4] }; })
       .filter(function (b) { if (seen[b.time]) return false; seen[b.time] = 1; return true; })
       .sort(function (a, b) { return a.time - b.time; });
-    series.setData(bars); ema50.setData(ema(50)); ema200.setData(ema(200));
+    series.setData(bars); ema50.setData(on.ema ? ema(50) : []); ema200.setData(on.ema ? ema(200) : []);
+    renderBoxes(visible(), TZ, "UTC");
     var sigs = (data.signals || []).slice().sort(function (a, b) { return a.t - b.t; });
-    series.setMarkers(sigs.filter(function (s) { return seen[s.t + TZ]; }).map(function (s) {
+    series.setMarkers(sigs.filter(function (s) { return visible().indexOf(s) > -1; }).filter(function (s) { return seen[s.t + TZ]; }).map(function (s) {
       var buy = s.side === "BUY";
       return { time: s.t + TZ, position: buy ? "belowBar" : "aboveBar", color: buy ? "#0E9F6E" : "#D93A4F", shape: buy ? "arrowUp" : "arrowDown", text: s.side + " " + (s.score == null ? "" : s.score) };
     }));
     lines.forEach(function (l) { series.removePriceLine(l); });
     var px = bars[bars.length - 1].close;
-    lines = (data.sr || []).slice(0, 12).map(function (p) { var res = +p > px; return series.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" }); });
-    swingLines(data.sw, function (o) { lines.push(series.createPriceLine(o)); });
+    lines = (on.sr ? data.sr || [] : []).slice(0, 12).map(function (p) { var res = +p > px; return series.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" }); });
+    swingLines(on.swings ? data.sw : [], function (o) { lines.push(series.createPriceLine(o)); });
     /* POC and value area sent by MT5 (0 or missing = not drawn) */
-    [["POC", data.poc, css("--fg", "#111827"), 0, 2], ["VAH", data.vah, "#B8860B", 2, 1], ["VAL", data.val, "#B8860B", 2, 1]].forEach(function (p) {
+    if (on.poc) [["POC", data.poc, css("--fg", "#111827"), 0, 2], ["VAH", data.vah, "#B8860B", 2, 1], ["VAL", data.val, "#B8860B", 2, 1]].forEach(function (p) {
       if (+p[1] > 0) lines.push(series.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
     });
     var cur = sigs[sigs.length - 1], done = { sl: "stopped out", tp1: "TP1 hit", tp2: "TP2 hit", tp3: "TP3 hit", open: "open" };
@@ -187,7 +244,7 @@
         });
       }
     }
-    if (n < 30) return;
+    if (n < 30 || !on.forecast) return;
     /* forecast: 24-bar slope, damping 0.5, small EMA bias, 10 bars ahead */
     var emaLast = function (len) { var k = 2 / (len + 1), e = c[0].close; c.forEach(function (b) { e = b.close * k + e * (1 - k); }); return e; };
     var atr = 0;
@@ -214,7 +271,7 @@
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var right = w - chart.priceScale("right").width();
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, right, h - ts.height()); ctx.clip();
-    if (show.zones) (data.zones || []).forEach(function (z) {
+    if (on.zones) (data.zones || []).forEach(function (z) {
       var t = z.t + TZ, x = ts.timeToCoordinate(t); if (x == null) { if (t < bars[0].time) x = 0; else return; }
       var a = series.priceToCoordinate(z.hi), b = series.priceToCoordinate(z.lo); if (a == null || b == null) return;
       var c = z.k === "FVG" ? "60,140,230" : z.k === "OB" || z.k === "STAR" ? (z.up ? "0,150,70" : "210,40,50") : "150,80,200";
@@ -224,26 +281,27 @@
       ctx.fillText(z.k === "OB" ? (z.up ? "Bull OB" : "Bear OB") : z.k === "FVG" ? "FVG " + (z.up ? "▲" : "▼") : (z.lbl || "Zone"), x + 4, a + 3);
     });
     used = [];
-    var ns = (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; })[0];
+    var ns = on.levels ? visible()[0] : null;
     if (ns) ns = Object.assign({ ct: ns.t + TZ }, ns);
     var sp = chart.timeScale().options().barSpacing;
     tvPlan(bars, ns, function (t) { return ts.timeToCoordinate(t); }, function (p) { return series.priceToCoordinate(p); }, sp, right, /M1$/.test(data.tf || ""));
-    (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return show.strong && (+s.score || 0) >= minScore; }).slice(0, 5).forEach(function (s) {
-      var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0];
-      if (x == null || !c) return;
-      var y = series.priceToCoordinate(s.side === "BUY" ? c.low : c.high); if (y == null) return;
+    if (on.strong) visible().slice(0, 5).forEach(function (s, i) {
+      var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0], old = t < bars[0].time;
+      if (!old && (x == null || !c)) return;
+      if (old) { if (i > 1) return; x = 12 + i * 150; }   /* older than the first candle: pin it to the left */
+      var y = series.priceToCoordinate(old ? +s.entry : (s.side === "BUY" ? c.low : c.high)); if (y == null) return;
       strongBox(s, x, y, right, h - ts.height());
     });
-    if (show.marks) (data.marks || []).forEach(function (m) {
+    if (on.marks) (data.marks || []).forEach(function (m) {
       var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
       if (m.k === "Sweep") badge(x, y, "Sweep " + (m.up ? "▲" : "▼"), m.up ? "#16b88f" : "#e53950", !m.up);
       else badge(x, y, m.k + (m.up ? " ▲" : " ▼"), m.k === "BOS" ? "#0f8f86" : "#e08a00", m.up);
     });
-    (data.sw || []).slice().sort(function (p, q) { return q.t - p.t; }).forEach(function (m) {
+    (on.swings ? data.sw || [] : []).slice().sort(function (p, q) { return q.t - p.t; }).forEach(function (m) {
       var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
       tag(x, y, m.k, SWC[m.k], !m.up);
     });
-    (data.pat || []).slice().reverse().forEach(function (m) {
+    (on.names ? data.pat || [] : []).slice().reverse().forEach(function (m) {
       var x = ts.timeToCoordinate(m.t + TZ), y = series.priceToCoordinate(m.p); if (x == null || y == null) return;
       tag(x, y, m.k, m.up ? "rgba(0,150,120,.85)" : "rgba(200,70,50,.85)", !m.up);
     });
@@ -253,25 +311,31 @@
   function load() {
     if (panel.hidden || document.hidden || !window.LightweightCharts) return;
     get().then(function (d) {
-      if (!d || !d.candles || !d.candles.length) throw new Error("empty");
-      data = d;
+      if (!d || !d.candles || !d.candles.length) throw new Error("empty or no candles");
+      data = normalize(d);
       if (!chart) build();
       show();
-      status(true, "Live · updated " + new Date((data.updated || 0) * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }));
+      setTimeout(function () {
+        if (chart && host.clientWidth > 0) {
+          try { chart.resize(host.clientWidth, host.clientHeight); } catch (e) {}
+        }
+      }, 50);
+      status(true, "Live · " + (data.symbol || "XAUUSD") + " " + (data.tf || "") + " · " + data.candles.length + " bars");
     }).catch(function (err) {
       console.warn("MT5 chart load failed", err);
-      status(false, data ? "Could not refresh. Showing the last data received." : "No data from MT5 yet. Check the live-data branch.");
+      status(false, data ? "Could not refresh. Showing the last data received." : "No data: " + (err && err.message ? err.message : "feed error"));
       if (data && !chart) { try { build(); show(); } catch (e) { console.error(e); } }
     });
   }
 
   function start() {
-    if (panel.hidden || timer || libAsked) return;
-    libAsked = true;
-    var s = document.createElement("script"); s.src = LIB;
-    s.onload = function () { load(); timer = setInterval(load, EVERY); };
-    s.onerror = function () { libAsked = false; status(false, "The chart could not load. Check the connection or ad blocker."); };
-    document.head.appendChild(s);
+    if (panel.hidden || timer) return;
+    if (!window.LightweightCharts) {
+      status(false, "Chart library not loaded");
+      return;
+    }
+    load();
+    timer = setInterval(load, EVERY);
   }
   function onVisible() {
     if (!panel.hidden) {
