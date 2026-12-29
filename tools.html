@@ -118,7 +118,26 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="head" style="margin-top: 8px; width: 100%; max-width: none;"><div class="eyebrow">Live price</div><h2>XAUUSD live chart</h2><p style="max-width: none;">Candles and GoldSMC markings sent from MT5 about once a minute, shown in Cambodia time (UTC+7). The page can be a minute or two behind the market.</p></div>
 <p class="status"><span class="dot" id="mt5-dot"></span><span id="mt5-stat">Waiting for data from MT5…</span></p>
 <p class="hmeta" id="mt5-info"></p>
+<div class="tools" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+  <div class="layers" role="group" aria-label="Chart layers">
+    <button type="button" data-l="strong" aria-pressed="true">Strong boxes</button>
+    <button type="button" data-l="zones" aria-pressed="true">Zones</button>
+    <button type="button" data-l="marks" aria-pressed="true">Sweeps / BOS</button>
+    <button type="button" data-l="ema" aria-pressed="true">EMA 50 / 200</button>
+    <button type="button" data-l="levels" aria-pressed="true">Signal levels</button>
+  </div>
+  <label style="font-size:.86rem;color:var(--muted);margin-left:8px">Min score
+    <select id="mt5-score" style="margin-left:6px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)">
+      <option value="0">All</option>
+      <option value="6">6+</option>
+      <option value="7" selected>7+</option>
+      <option value="8">8+</option>
+    </select>
+  </label>
+  <button type="button" id="mt5-fit" class="btn" style="margin-left:auto">Fit chart</button>
+</div>
 <div id="mt5-chart" style="position:relative;height:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)"></div>
+<p class="hmeta" style="margin-top:8px">Strong BUY boxes are green, STRONG SELL boxes are red. Only the newest qualifying signals are drawn. Zoom or use Fit chart if a box is off-screen.</p>
 <div class="head" style="margin-top: 32px; margin-left: auto; margin-right: auto; width: 100%; max-width: none;"><div class="eyebrow">Technicals</div><h2>XAUUSD technical summary</h2><p style="max-width: none;">TradingView's summary of moving averages and oscillators. It is not a GoldSMC signal.</p></div>
 <div class="tvw" data-widget="ta" data-h="460" style="max-width: 560px; margin-left: auto; margin-right: auto;"></div></section>
 
