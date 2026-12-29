@@ -78,13 +78,34 @@
     box.appendChild(info); box.appendChild(ladder(s, price));
   }
 
+  /* small live card inside the chart, in the empty space right of the last candle */
+  var card;
+  function chartCard() {
+    var host = document.getElementById("mt5-chart") || document.getElementById("chart"); if (!host || !state) return;
+    if (!card) card = mk("div");
+    if (card.parentNode !== host) host.appendChild(card);
+    var s = state.s, narrow = host.clientWidth < 700;
+    card.textContent = "";
+    card.style.cssText = "position:absolute;z-index:7;top:8px;right:" + (narrow ? 70 : 150) + "px;width:" + (narrow ? 128 : 160) + "px;border-radius:10px;overflow:hidden;background:var(--surface);box-shadow:0 2px 10px rgba(0,0,0,.18);font:600 11px var(--mono,monospace);line-height:1.6;text-align:center;border:2px solid var(--line)";
+    if (!s) { card.appendChild(mk("div", "Waiting for a strong signal", "padding:8px")); return; }
+    var buy = s.side === "BUY", color = buy ? "#0A7F4A" : "#C42B40", age = Math.max(0, Date.now() / 1000 - (s.t + 60)), j = judge(s, state.price, age);
+    var ago = age < 5400 ? Math.round(age / 60) + " min ago" : Math.round(age / 3600) + " h ago";
+    card.style.borderColor = color;
+    card.appendChild(mk("div", (buy ? "▲ BUY " : "▼ SELL ") + "Q" + (+s.score || 0), "background:" + color + ";color:#fff;font-size:14px;font-weight:700;padding:3px"));
+    card.appendChild(mk("div", j[1] ? "NEW · " + ago : (s.status === "open" ? "OLD · " : "CLOSED · ") + ago, "padding:2px;background:" + (j[1] ? "#FFD54F;color:#111" : "var(--gold-soft);color:var(--fg)")));
+    [["Entry", s.entry, "#1976d2"], ["SL", s.sl, "#d32f45"], ["TP1", s.tp1, "#00894f"], ["TP2", s.tp2, "#00894f"], ["TP3", s.tp3, "#00894f"]].forEach(function (r) {
+      var d = mk("div", null, "display:flex;justify-content:space-between;padding:0 8px;color:" + r[2]);
+      d.appendChild(mk("span", r[0])); d.appendChild(mk("span", f(r[1]))); card.appendChild(d);
+    });
+  }
+
   /* signals: any order, times in UTC seconds; price: last close */
   window.gsmcLive = function (signals, price) {
     if (!box) {
       var at = document.getElementById("boxes"); if (!at) return;
       box = mk("div", null, "display:flex;flex-wrap:wrap;gap:16px;border:2px solid var(--line);border-radius:12px;background:var(--surface);padding:12px 14px;margin-bottom:10px");
       at.parentNode.insertBefore(box, at);
-      setInterval(render, 10000);
+      setInterval(function () { render(); chartCard(); }, 10000);
     }
     var s = (signals || []).slice().sort(function (a, b) { return b.t - a.t; })[0] || null;
     state = { s: s, price: +price };
@@ -96,5 +117,6 @@
     }
     lastKey = key;
     render();
+    chartCard();
   };
 })();
