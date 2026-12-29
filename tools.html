@@ -134,6 +134,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
       <option value="8">8+</option>
     </select>
   </label>
+  <button type="button" id="mt5-follow" aria-pressed="true" class="btn">Following</button>
   <button type="button" id="mt5-fit" class="btn" style="margin-left:auto">Fit chart</button>
   <button type="button" id="mt5-reload" class="btn">Reload data</button>
 </div>
@@ -157,6 +158,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 (function(){"use strict";
 var $=function(i){return document.getElementById(i)};
 var TABS=["cot","sent","oi","fx","ta","src"];
+window.GSMC_FEED_URL=window.GSMC_FEED_URL||"https://goldsmc-feed.srunseth-m.workers.dev/data";
 window.GSMC_FX_URL=window.GSMC_FX_URL||"https://goldsmc-feed.srunseth-m.workers.dev/fx";
 var tilesTimer=null,tilesOk=false;
 function mixc(a,t,k){return"rgb("+a.map(function(v,i){return Math.round(v+(t[i]-v)*k)}).join(",")+")"}
