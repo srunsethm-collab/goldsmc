@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GoldSMC live signals</title><meta name="description" content="Live GoldSMC XAUUSD signals with entry, stop loss and three targets, plus a live gold chart.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@500&amp;family=Space+Grotesk:wght@500;700&amp;display=swap">
 <link rel="stylesheet" href="assets/style.css">
 <style>
 .bar2{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:16px}
@@ -37,28 +37,28 @@
 .lotrow{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;margin-bottom:14px;font-size:.92rem}.lotrow input{font:inherit;width:96px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}.lotrow .hint{color:var(--muted);font-size:.85rem}tfoot td{font-weight:600;border-top:2px solid var(--line);border-bottom:0}.bar{display:block}
 #mnone.empty{border:1px dashed var(--line);border-radius:12px;background:var(--surface)}#mnone.empty[hidden]{display:none}
 </style></head><body><div class="wrap">
-<header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="gallery">Gallery</a><a href="news">Gold news</a><a href="tools">Market Tools</a><a href="signals" aria-current="page">Live signals</a><a href="about">About & Contact</a></nav></header>
-<div class="pagehead"><div class="eyebrow">Live signals</div><h1 style="margin-top:10px">XAUUSD live signals and chart</h1>
-<p>Signals from the GoldSMC indicator with Entry, stop loss and three targets, drawn on a live gold chart with order blocks, fair value gaps, sweeps and structure marks. Every signal stays on the list, including the ones that were stopped out.</p></div>
+<header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="gallery">Gallery</a><a href="news">Gold news</a><a href="tools">Market Tools</a><a href="signals" aria-current="page">Live signals</a><a href="about">About &amp; Contact</a></nav></header>
+<div class="pagehead" style="width: 100%; max-width: none;"><div class="eyebrow">Live signals</div><h1 style="margin-top:10px">XAUUSD live signals and chart</h1>
+<p style="max-width: none;">Signals from the GoldSMC indicator with Entry, stop loss and three targets, drawn on a live gold chart with order blocks, fair value gaps, sweeps and structure marks. Every signal stays on the list, including the ones that were stopped out.</p></div>
 <section style="border-top:0;padding-top:4px">
-<div id="demo" class="demo" hidden><strong>Demo data.</strong> Made-up candles and signals to show the layout. They are not real.</div>
-<div id="setup" class="setup" hidden><strong>Live data is not available right now.</strong> Please check back soon.</div>
+<div id="demo" class="demo" hidden=""><strong>Demo data.</strong> Made-up candles and signals to show the layout. They are not real.</div>
+<div id="setup" class="setup" hidden=""><strong>Live data is not available right now.</strong> Please check back soon.</div>
 <!-- owner note: this box shows when GSMC_FEED_URL is not set or the feed is not reachable. Preview with demo data: signals?demo -->
 <div class="bar2"><div class="status"><span class="dot" id="dot"></span><span id="stat">Connecting…</span></div>
 <div class="filters" role="group" aria-label="Filter signals"><button type="button" data-f="all" aria-pressed="true">All</button><button type="button" data-f="buy" aria-pressed="false">BUY</button><button type="button" data-f="sell" aria-pressed="false">SELL</button><button type="button" data-f="open" aria-pressed="false">Open</button></div></div>
 <div id="latest"></div>
 <dl class="facts" id="facts" style="margin-top:20px"></dl></section>
-<section><div class="head"><div class="eyebrow">Chart</div><h2>Gold with GoldSMC markings</h2><p>Candles come from the MT5 chart that runs the indicator. Scroll and zoom with the mouse or your fingers. Times are UTC.</p></div>
+<section><div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Chart</div><h2>Gold with GoldSMC markings</h2><p style="max-width: none;">Candles come from the MT5 chart that runs the indicator. Scroll and zoom with the mouse or your fingers. Times are UTC.</p></div>
 <div class="tools"><div class="layers" role="group" aria-label="Chart layers"><button type="button" data-l="zones" aria-pressed="true">Zones</button><button type="button" data-l="marks" aria-pressed="true">Sweeps and structure</button><button type="button" data-l="ema" aria-pressed="true">EMA 50 / 200</button><button type="button" data-l="levels" aria-pressed="true">Signal levels</button></div><button type="button" id="fit">Fit chart</button></div>
-<div class="chartbox"><div id="chart"></div><div id="panel" hidden></div></div></section>
+<div class="chartbox"><div id="chart"></div><div id="panel" hidden=""></div></div></section>
 <section><div class="head"><div class="eyebrow">History</div><h2>All signals</h2><p>Newest first. Times are shown in your local time.</p></div>
 <div class="scroll"><table><thead><tr><th>Time</th><th>Side</th><th class="n">Entry</th><th class="n">Stop</th><th class="n">TP1</th><th class="n">TP2</th><th class="n">TP3</th><th class="n">Score</th><th>Status</th></tr></thead><tbody id="rows"></tbody></table></div>
-<div id="none" class="empty" hidden>No signals yet. New signals appear here as soon as the indicator fires.</div></section>
-<section id="monthly"><div class="head"><div class="eyebrow">Monthly report</div><h2>Profit after SL and TP, by month</h2><p>Only signals that are finished count: a signal that hit a target is a win, and one that was stopped is a loss. Open signals are left out until they close.</p></div>
+<div id="none" class="empty" hidden="">No signals yet. New signals appear here as soon as the indicator fires.</div></section>
+<section id="monthly"><div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Monthly report</div><h2>Profit after SL and TP, by month</h2><p style="max-width: none;">Only signals that are finished count: a signal that hit a target is a win, and one that was stopped is a loss. Open signals are left out until they close.</p></div>
 <div class="lotrow"><label for="lot">Lot size</label><input id="lot" type="number" min="0.01" step="0.01" value="0.01" inputmode="decimal"><span class="hint">1 lot = 100 oz of gold. Dollar figures are an estimate for this lot size.</span></div>
 <div class="scroll" id="mwrap"><table><thead><tr><th>Month</th><th class="n">Closed</th><th class="n">Wins</th><th class="n">Losses</th><th class="n">Win rate</th><th class="n">Result (R)</th><th class="n">Price move</th><th class="n">Est. profit (USD)</th></tr></thead><tbody id="mrows"></tbody><tfoot id="mfoot"></tfoot></table></div>
-<div id="mnone" class="empty" hidden>No finished signals yet. The report fills in as signals hit a target or the stop.</div>
-<div class="note" style="margin-top:20px"><strong>How this is worked out.</strong> R is the stop distance: a stop is &minus;1 R, and a target hit pays the distance to that target divided by the stop distance. The report assumes the whole position closes at the highest target reached, or at the stop. It does not include spread, commission or partial closes, so real results will differ. A signal that reached TP1 and was then stopped at breakeven counts as a TP1 win.</div></section>
+<div id="mnone" class="empty" hidden="">No finished signals yet. The report fills in as signals hit a target or the stop.</div>
+<div class="note" style="margin-top:20px"><strong>How this is worked out.</strong> R is the stop distance: a stop is −1 R, and a target hit pays the distance to that target divided by the stop distance. The report assumes the whole position closes at the highest target reached, or at the stop. It does not include spread, commission or partial closes, so real results will differ. A signal that reached TP1 and was then stopped at breakeven counts as a TP1 win.</div></section>
 <footer><p>© 2026 GoldSMC. Trading gold with leverage can lose more than you can afford. Signals are not financial advice and past results do not predict future results.</p></footer>
 </div>
 <script>window.GSMC_FEED_URL="https://goldsmc-feed.srunseth-m.workers.dev/data";</script>
@@ -66,4 +66,5 @@
 <script src="assets/signals.js"></script>
 <script src="assets/lang-km.js"></script>
 <script src="assets/lang.js"></script>
+
 </body></html>
