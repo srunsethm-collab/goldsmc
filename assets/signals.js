@@ -303,13 +303,63 @@
     var age = Math.round(Date.now() / 1000 - (d.updated || 0));
     setStatus(age < 600 || DEMO, label + (DEMO ? "" : (age < 600 ? " · updated " + new Date((d.updated || 0) * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : " · feed paused or market closed (last update " + ago((d.updated || 0) * 1000) + ")")));
   }
+  /* Two sources: the Cloudflare feed, and the file MT5 writes to GitHub (the same one Market Tools uses).
+     The newer one supplies the chart, and the signal lists of both are combined. */
+  var GH_API = "https://api.github.com/repos/srunsethm-collab/goldsmc/contents/data/mt5-live.json?ref=live-data";
+  var GH_RAW = "https://raw.githubusercontent.com/srunsethm-collab/goldsmc/live-data/data/mt5-live.json";
+  var GH_EVERY = 90000;            /* GitHub allows 60 anonymous requests an hour per visitor */
+  var ghData = null, ghAt = 0;
+
+  function json(r) { if (!r.ok) throw new Error(r.status); return r.json(); }
+  function getCloud() {
+    if (!FEED) return Promise.resolve(null);
+    return fetch(FEED + (FEED.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then(json).catch(function () { return null; });
+  }
+  function getGit() {
+    if (Date.now() - ghAt < GH_EVERY) return Promise.resolve(ghData);
+    ghAt = Date.now();
+    var raw = function () { return fetch(GH_RAW + "?t=" + Date.now(), { cache: "no-store" }).then(json); };
+    return fetch(GH_API, { headers: { Accept: "application/vnd.github.raw+json" } }).then(json).catch(raw)
+      .then(function (d) { ghData = d; return d; }, function () { return ghData; });
+  }
+  /* move every time in a feed to UTC, so the two feeds can be compared */
+  function toUtc(d) {
+    if (!d) return null;
+    var o = Math.round((Number(d.offset) || 0) / 1800) * 1800, out = {};
+    Object.keys(d).forEach(function (k) { out[k] = d[k]; });
+    function shift(x) { var y = {}; Object.keys(x).forEach(function (k) { y[k] = x[k]; }); y.t = Number(x.t) - o; return y; }
+    out.offset = 0;
+    out.candles = (d.candles || []).map(function (r) { return [r[0] - o, r[1], r[2], r[3], r[4]]; });
+    out.signals = (d.signals || []).map(shift);
+    out.marks = (d.marks || []).map(shift);
+    out.zones = (d.zones || []).map(function (z) { var y = shift(z); if (y.k === "STAR") y.k = y.lbl || "STAR"; return y; });
+    return out;
+  }
+  function merge(a, b) {
+    var list = [a, b].filter(Boolean);
+    if (!list.length) return null;
+    list.sort(function (x, y) {      /* feed with candles first, then the newer one */
+      return ((y.candles.length > 0) - (x.candles.length > 0)) || ((y.updated || 0) - (x.updated || 0));
+    });
+    var best = list[0], seen = {}, all = [];
+    list.forEach(function (d) {
+      d.signals.forEach(function (s) {
+        var key = String(s.side).toUpperCase() + Math.round(s.t / 60), old = seen[key];
+        if (!old) { seen[key] = s; all.push(s); }
+        else if (String(old.status || "open").toLowerCase() === "open" && s.status) old.status = s.status;
+      });
+    });
+    best.signals = all;
+    return best;
+  }
   function load() {
     if (DEMO) { $("demo").hidden = false; apply(demoData(), "Demo mode"); return; }
-    if (!FEED) { setStatus(false, "Feed not set up yet."); $("setup").hidden = false; renderList(); return; }
-    fetch(FEED + (FEED.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function (d) { apply(d, "Live"); })
-      .catch(function () { setStatus(false, "Feed not reachable. Retrying every 30 seconds."); renderList(); });
+    Promise.all([getCloud(), getGit()]).then(function (r) {
+      var d = merge(toUtc(r[0]), toUtc(r[1]));
+      $("setup").hidden = !!d;
+      if (!d) { setStatus(false, "Feed not reachable. Retrying every 30 seconds."); renderList(); return; }
+      apply(d, "Live");
+    }).catch(function () { setStatus(false, "Feed not reachable. Retrying every 30 seconds."); renderList(); });
   }
   document.querySelectorAll(".filters button[data-f]").forEach(function (b) {
     b.addEventListener("click", function () { filter = b.getAttribute("data-f"); document.querySelectorAll(".filters button[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); renderList(); });
