@@ -11,18 +11,27 @@
   var chart, series, ema50, ema200, canvas, ctx, data, bars = [], lines = [], sig = "", timer, libAsked = false, first = true;
   var show = { strong: true, zones: true, marks: true, ema: true, levels: true };
   var minScore = 7;
+  var follow = true;
 
   function $(i) { return document.getElementById(i); }
   function status(ok, text) { $("mt5-dot").className = "dot " + (ok ? "ok" : "bad"); $("mt5-stat").textContent = text; }
   function css(n, d) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || d; }
 
+  var FEED = window.GSMC_FEED_URL || "https://goldsmc-feed.srunseth-m.workers.dev/data";
   function get() {
-    var raw = function () {
-      return fetch("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + FILE + "?t=" + Date.now(), { cache: "no-store" });
-    };
-    return fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE + "?ref=" + BRANCH, { headers: { Accept: "application/vnd.github.raw+json" } })
-      .then(function (r) { return r.ok ? r : raw(); }, raw)
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    function fromFeed() {
+      return fetch(FEED + (FEED.indexOf("?") > -1 ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+    function fromGit() {
+      var raw = function () {
+        return fetch("https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/" + FILE + "?t=" + Date.now(), { cache: "no-store" });
+      };
+      return fetch("https://api.github.com/repos/" + REPO + "/contents/" + FILE + "?ref=" + BRANCH, { headers: { Accept: "application/vnd.github.raw+json" } })
+        .then(function (r) { return r.ok ? r : raw(); }, raw)
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    }
+    return fromFeed().catch(fromGit);
   }
 
   function build() {
@@ -55,6 +64,13 @@
     if (fit) fit.addEventListener("click", function () { if (chart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
     var rel = document.getElementById("mt5-reload");
     if (rel) rel.addEventListener("click", function () { if (window.LightweightCharts) load(); else start(); });
+    var fol = document.getElementById("mt5-follow");
+    if (fol) fol.addEventListener("click", function () {
+      follow = !follow;
+      fol.setAttribute("aria-pressed", follow ? "true" : "false");
+      fol.textContent = follow ? "Following" : "Follow";
+      if (follow && chart) chart.timeScale().scrollToPosition(32, false);
+    });
   }
   wireControls();
 })();
@@ -91,7 +107,8 @@
       (cur ? " · Last signal: " + cur.side + " " + (+cur.entry).toFixed(2) + " (" + (done[cur.status] || cur.status) + ")" : "");
     var age = Date.now() / 1000 - (data.updated || 0), when = new Date((data.updated || 0) * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
     status(age < 600, (age < 600 ? "Live · updated " : "MT5 feed paused or market closed · last update ") + when);
-    if (first) { first = false; chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); }
+    if (first) { first = false; chart.timeScale().fitContent(); }
+    if (follow) chart.timeScale().scrollToPosition(32, false);
     sig = "";
   }
 
