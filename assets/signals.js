@@ -145,6 +145,7 @@
       (show.sr ? d.sr || [] : []).forEach(function (p) { var res = +p > px; srLines.push(candles.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" })); });
     }
     if (show.swings) swingLines(d.sw, function (o) { srLines.push(candles.createPriceLine(o)); });
+    if (window.gsmcOi && cs.length) window.gsmcOi(candles, cs[cs.length - 1].close);
     /* POC and value area sent by MT5 (0 or missing = not drawn) */
     if (show.poc) [["POC", d.poc, C.dark ? "#E7EDF4" : "#111827", 0, 2], ["VAH", d.vah, "#B8860B", 2, 1], ["VAL", d.val, "#B8860B", 2, 1]].forEach(function (p) {
       if (+p[1] > 0) priceLines.push(candles.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
