@@ -1,8 +1,56 @@
 {
   "title": "Gold options open interest",
-  "asof": "2026-12-30",
   "source": "CME QuikStrike",
+  "parents": [],
+  "groups": [
+    {
+      "label": "OG2F7",
+      "sub": "10 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGG7",
+      "sub": "28 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGH7",
+      "sub": "56 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGJ7",
+      "sub": "85 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGK7",
+      "sub": "119 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGM7",
+      "sub": "147 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGN7",
+      "sub": "177 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGU7",
+      "sub": "240 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGZ7",
+      "sub": "329 DTE",
+      "span": 2
+    }
+  ],
   "columns": [
+    "C",
     "P",
     "C",
     "P",
@@ -21,6 +69,7 @@
     "C",
     "P"
   ],
+  "asof": "2026-12-30",
   "rows": [
     {
       "strike": 3530,
@@ -37,6 +86,7 @@
         null,
         null,
         23,
+        null,
         null,
         null,
         null,
@@ -63,6 +113,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -81,6 +132,7 @@
         null,
         null,
         26,
+        null,
         null,
         null,
         null,
@@ -107,6 +159,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -129,6 +182,7 @@
         50,
         null,
         null,
+        null,
         null
       ]
     },
@@ -147,6 +201,7 @@
         null,
         null,
         5,
+        null,
         null,
         null,
         null,
@@ -173,6 +228,7 @@
         4,
         null,
         null,
+        null,
         null
       ]
     },
@@ -191,6 +247,7 @@
         3,
         null,
         3,
+        null,
         null,
         null,
         null,
@@ -217,6 +274,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -235,6 +293,7 @@
         885,
         16,
         5,
+        null,
         null,
         null,
         null,
@@ -261,6 +320,7 @@
         1,
         null,
         null,
+        null,
         null
       ]
     },
@@ -283,6 +343,7 @@
         4,
         null,
         null,
+        null,
         null
       ]
     },
@@ -301,6 +362,7 @@
         1,
         9,
         13,
+        null,
         null,
         null,
         null,
@@ -327,6 +389,7 @@
         1,
         null,
         null,
+        null,
         null
       ]
     },
@@ -349,7 +412,8 @@
         33,
         null,
         26,
-        3824
+        3824,
+        252
       ]
     },
     {
@@ -367,6 +431,7 @@
         3,
         null,
         77,
+        null,
         null,
         null,
         null,
@@ -393,6 +458,7 @@
         5,
         null,
         null,
+        null,
         null
       ]
     },
@@ -411,6 +477,7 @@
         10,
         6,
         19,
+        null,
         null,
         null,
         null,
@@ -437,6 +504,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -459,6 +527,7 @@
         1,
         null,
         null,
+        null,
         null
       ]
     },
@@ -477,6 +546,7 @@
         2,
         4,
         14,
+        null,
         null,
         null,
         null,
@@ -503,6 +573,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -519,6 +590,7 @@
         32,
         2,
         121,
+        null,
         null,
         null,
         null,
@@ -547,6 +619,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -569,7 +642,8 @@
         16,
         null,
         51,
-        3
+        3,
+        null
       ]
     },
     {
@@ -587,6 +661,7 @@
         20,
         8,
         1,
+        null,
         null,
         null,
         null,
@@ -613,6 +688,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -635,6 +711,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -651,6 +728,7 @@
         51,
         50,
         22,
+        null,
         null,
         null,
         null,
@@ -679,6 +757,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -701,10 +780,10 @@
         10,
         null,
         null,
+        null,
         null
       ]
     }
   ],
-  "added": "2026-12-30T01:03:18.580Z",
-  "atm": 3605
+  "added": "2026-12-30T01:55:10.293Z"
 }
