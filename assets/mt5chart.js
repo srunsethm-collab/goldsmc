@@ -190,6 +190,7 @@
     series.setData(bars); ema50.setData(on.ema ? ema(50) : []); ema200.setData(on.ema ? ema(200) : []);
     renderBoxes(visible(), TZ, "UTC");
     renderPanel();
+    if (window.gsmcOi) window.gsmcOi(series, bars[bars.length - 1].close);
     if (window.gsmcLive) window.gsmcLive(data.signals, bars[bars.length - 1].close);
     var sigs = (data.signals || []).slice().sort(function (a, b) { return a.t - b.t; });
     series.setMarkers(sigs.filter(function (s) { return visible().indexOf(s) > -1; }).filter(function (s) { return seen[s.t + TZ]; }).map(function (s) {
