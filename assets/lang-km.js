@@ -617,3 +617,8 @@ Object.assign(window.GSMC_KM, {
  "Retail trader sentiment": "ទស្សនៈរបស់អ្នកជួញដូររាយ",
  "From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.": "ពី ForexSentiment.live។ ធ្វើបច្ចុប្បន្នភាពច្រើនដងក្នុងមួយថ្ងៃ ដូច្នេះអាចខុសពី broker របស់អ្នក និងគេហទំព័រផ្សេង។"
 });
+
+Object.assign(window.GSMC_KM, {
+ "Signal": "សញ្ញា",
+ "Signal reads against the crowd: ↗ up when buyers are 40% or less, ↘ down when buyers are 60% or more, → neutral in between. It is not an entry signal.": "សញ្ញានេះអានផ្ទុយពីហ្វូងមនុស្ស៖ ↗ ឡើង ពេលអ្នកទិញមាន 40% ឬតិចជាង ↘ ចុះ ពេលអ្នកទិញមាន 60% ឬច្រើនជាង → អព្យាក្រឹត ពេលនៅចន្លោះ។ នេះមិនមែនជាសញ្ញាចូលទិញលក់ទេ។"
+});
