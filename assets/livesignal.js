@@ -101,7 +101,7 @@
     [["score", "follow", "fit", ".ctl .layers"], ["mt5-score", "mt5-follow", "mt5-fit", "#p-ta .layers"]].forEach(function (ids) {
       var score = document.getElementById(ids[0]); if (!score || score.getAttribute("data-arranged")) return;
       var from = document.querySelector(ids[3]) || document.querySelector(".ctl .layers"); if (!from) return;
-      var list = [from.querySelector('button[data-l="strong"]'), from.querySelector("#card-btn"), from.querySelector('button[data-l="info"]')].filter(Boolean);
+      var list = [from.querySelector('button[data-l="strong"]'), from.querySelector("#card-btn"), from.querySelector('button[data-l="panel"]')].filter(Boolean);
       if (!list.length) return;
       if (!document.getElementById("gs-moved-css")) {
         var st = document.createElement("style"); st.id = "gs-moved-css";
