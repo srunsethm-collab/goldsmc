@@ -1,7 +1,53 @@
 {
   "title": "Gold options open interest",
   "source": "CME QuikStrike",
-  "parents": [],
+  "parents": [
+    {
+      "label": "GCG7",
+      "sub": "3556.2",
+      "span": 2
+    },
+    {
+      "label": "GCG7",
+      "sub": "3556.2",
+      "span": 2
+    },
+    {
+      "label": "GCJ7",
+      "sub": "3586",
+      "span": 2
+    },
+    {
+      "label": "GCJ7",
+      "sub": "3586",
+      "span": 2
+    },
+    {
+      "label": "GCM7",
+      "sub": "3615.3",
+      "span": 2
+    },
+    {
+      "label": "GCM7",
+      "sub": "3615.3",
+      "span": 2
+    },
+    {
+      "label": "GCQ7",
+      "sub": "3678",
+      "span": 2
+    },
+    {
+      "label": "GCV7",
+      "sub": "3727.1",
+      "span": 2
+    },
+    {
+      "label": "GCZ7",
+      "sub": "3721.6",
+      "span": 2
+    }
+  ],
   "groups": [
     {
       "label": "OG2F7",
