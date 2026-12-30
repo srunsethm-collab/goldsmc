@@ -45,7 +45,9 @@
 table.heat{border-collapse:collapse;width:100%;min-width:520px;font-size:.84rem}
 table.heat th,table.heat td{border:1px solid var(--line);padding:6px 10px;text-align:center;font-family:var(--mono)}
 table.heat th{background:var(--surface);font-family:inherit;font-weight:600;position:sticky;top:0}
-table.heat td.k{position:sticky;left:0;background:var(--surface);font-weight:600;text-align:right}
+table.heat td.k{position:sticky;left:0;background:var(--surface);font-weight:400;text-align:right}
+table.heat tr.atm td.k{font-weight:700}
+table.heat tbody tr{cursor:pointer}table.heat tbody tr.sel td{box-shadow:inset 0 0 0 100px rgba(255,193,7,.32)}
 table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}table.heat tr.atm td{border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)}.tops{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.tops span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.84rem;background:var(--surface)}
 #p-ta .layers{display:flex;flex-wrap:wrap;gap:8px}#p-ta .layers button,.mt5-filters button{font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}#p-ta .layers button[aria-pressed="true"]{color:var(--fg);border-color:var(--gold)}.mt5-filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
 </style><style>.ctl{display:block!important;margin-bottom:8px!important}.ctl .layers,.ctl .row2,.ctl .filters,.ctl .mt5-filters{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;align-items:center}.ctl .layers,.ctl .row2{overflow-x:auto;padding-bottom:2px}.ctl .layers{margin-bottom:4px}.ctl button,.ctl select{font:inherit!important;font-size:.72rem!important;line-height:1.3!important;padding:3px 8px!important;border-radius:999px!important;white-space:nowrap;flex:none;margin:0!important}.ctl label{font-size:.72rem!important;white-space:nowrap;margin:0 6px!important}.ctl #follow,.ctl #mt5-follow{margin-left:auto!important}</style><style>.ctl .layers button{flex:1 0 auto!important}.ctl .row2{width:100%}.ctl .row2 .filters,.ctl .row2 .mt5-filters{flex:4 0 auto!important}.ctl .row2 .filters button,.ctl .row2 .mt5-filters button{flex:1 0 auto!important}.ctl .row2>button{flex:1 0 auto!important;margin-left:0!important}.ctl #follow,.ctl #mt5-follow{margin-left:0!important}</style><style>#brk .sr{grid-template-columns:130px minmax(0,1fr) 56px}#brk .shead{margin-right:68px}.sighead{float:right;width:56px;text-align:center;font-weight:600;font-size:.85rem;margin-top:-1.35em}.sig{display:block;width:24px;height:24px;margin:auto;border:2px solid currentColor;border-radius:50%;text-align:center;font:700 14px/20px var(--mono,monospace)}.sig.up{color:#2f7ed8}.sig.dn{color:#e5455c}.sig.mid{color:#9aa7b8}@media (max-width:520px){#brk .sr{grid-template-columns:minmax(0,1fr) 40px}#brk .sr>span:first-child{grid-column:1/-1}#brk .shead{margin-right:52px}.sighead{width:40px}}</style></head><body><div class="wrap">
@@ -288,7 +290,7 @@ function load(){
 }
 function heat(){
   var box=$("hm");
-  fetch("assets/oi-heatmap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
+  Promise.all(["data/oi-heatmap.json","assets/oi-heatmap.json"].map(function(u){return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})).then(function(a){return a.filter(Boolean).sort(function(x,y){return String(y.added||"").localeCompare(String(x.added||""))})[0]||null}).then(function(d){
     box.textContent="";
     if(!d||!Array.isArray(d.rows)||!d.rows.length||!Array.isArray(d.columns)){box.appendChild(el("div","empty","No strike data has been published yet. Open the CME QuikStrike heatmap with the links below."));return}
     var cols=d.columns,gr=Array.isArray(d.groups)&&d.groups.length?d.groups:null,pa=Array.isArray(d.parents)&&d.parents.length?d.parents:null,lab=[];
@@ -304,7 +306,9 @@ function heat(){
     if(pa){pa.forEach(function(g){hc(tr1,g)});h.appendChild(tr1);tr1=el("tr")}
     if(gr){gr.forEach(function(g){hc(tr1,g)});h.appendChild(tr1);tr1=el("tr")}
     cols.forEach(function(c){tr1.appendChild(el("th","",c))});h.appendChild(tr1);t.appendChild(h);
-    var b=el("tbody");d.rows.forEach(function(r){var tr=el("tr");if(d.atm!=null&&r.strike===d.atm)tr.className="atm";tr.appendChild(el("td","k",String(r.strike)));
+    var b=el("tbody");d.rows.forEach(function(r){var tr=el("tr");if(d.atm!=null&&r.strike===d.atm)tr.className="atm";
+      tr.tabIndex=0;var pick=function(){var on=!tr.classList.contains("sel");b.querySelectorAll("tr.sel").forEach(function(x){x.classList.remove("sel")});if(on)tr.classList.add("sel")};
+      tr.addEventListener("click",pick);tr.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});tr.appendChild(el("td","k",String(r.strike)));
       cols.forEach(function(_,i){var v=r.values[i],c=el("td","",v==null?"":f(v));if(v!=null&&mx>0)c.style.background="rgba(34,197,94,"+(0.07+0.75*v/mx).toFixed(2)+")";tr.appendChild(c)});b.appendChild(tr)});
     t.appendChild(b);w.appendChild(t);box.appendChild(w);
     all.sort(function(a,b){return b.v-a.v});var tp=el("div","tops");tp.appendChild(el("b","","Highest: "));
