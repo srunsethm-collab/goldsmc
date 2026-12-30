@@ -9,7 +9,7 @@
   var host = document.getElementById("mt5-chart"), panel = document.getElementById("p-ta");
   if (!host || !panel) return;
   var chart, series, ema50, ema200, canvas, ctx, data, bars = [], lines = [], sig = "", timer, libAsked = false, first = true;
-  var panelBox, on = { panel: true, strong: true, zones: true, marks: true, ema: true, levels: true, forecast: true, swings: true, names: true, poc: true, sr: true }, filter = "all";
+  var panelBox, on = { panel: false, strong: true, zones: true, marks: true, ema: true, levels: true, forecast: true, swings: true, names: true, poc: true, sr: true }, filter = "all";
   var minScore = 6;
   var follow = true;
 
@@ -145,6 +145,7 @@
   }
   function wireControls() {
     document.querySelectorAll("#p-ta .layers button[data-l]").forEach(function (b) {
+      b.setAttribute("aria-pressed", on[b.getAttribute("data-l")] ? "true" : "false");
       b.addEventListener("click", function () {
         var k = b.getAttribute("data-l");
         on[k] = !on[k];
