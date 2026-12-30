@@ -164,7 +164,7 @@
       });
     });
     var fit = document.getElementById("mt5-fit");
-    if (fit) fit.addEventListener("click", function () { if (chart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
+    if (fit) fit.addEventListener("click", function () { fitAll(); });
     var rel = document.getElementById("mt5-reload");
     if (rel) rel.addEventListener("click", function () { if (window.LightweightCharts) load(); else start(); });
     var fol = document.getElementById("mt5-follow");
@@ -172,7 +172,7 @@
       follow = !follow;
       fol.setAttribute("aria-pressed", follow ? "true" : "false");
       fol.textContent = follow ? "Following" : "Follow";
-      if (follow && chart) chart.timeScale().scrollToPosition(32, false);
+      if (follow && chart) toLatest();
     });
   }
   wireControls();
@@ -181,6 +181,20 @@
     var k = 2 / (len + 1), e = null, out = [];
     bars.forEach(function (b, i) { e = e == null ? b.close : b.close * k + e * (1 - k); if (i >= len - 1) out.push({ time: b.time, value: e }); });
     return out;
+  }
+
+  /* free space kept right of the last candle for the tags, in pixels, so it stays the same at any zoom */
+  function paneWidth() { return host.clientWidth - chart.priceScale("right").width(); }
+  function room() { return Math.min(200, paneWidth() * .3); }
+  function fitAll() {                     /* every candle inside the box, with room for the tags */
+    if (!chart || !bars.length) return;
+    var pw = paneWidth(); if (pw < 100) { setTimeout(fitAll, 200); return; }
+    var r = room(), n = bars.length;
+    chart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + (n + 1) * r / (pw - r) });
+  }
+  function toLatest() {
+    var v = chart.timeScale().getVisibleLogicalRange(), pw = paneWidth();
+    if (v && pw > 100) chart.timeScale().scrollToPosition(room() * (v.to - v.from) / pw, false);
   }
 
   function show() {
@@ -212,8 +226,8 @@
       (cur ? " · Last signal: " + cur.side + " " + (+cur.entry).toFixed(2) + " (" + (done[cur.status] || cur.status) + ")" : "");
     var age = Date.now() / 1000 - (data.updated || 0), when = new Date((data.updated || 0) * 1000).toLocaleString([], { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
     status(age < 600, (age < 600 ? "Live · updated " : "MT5 feed paused or market closed · last update ") + when);
-    if (first) { first = false; chart.timeScale().fitContent(); }
-    if (follow) chart.timeScale().scrollToPosition(32, false);
+    if (first) { first = false; fitAll(); }
+    else if (follow) toLatest();
     sig = "";
   }
 
@@ -284,7 +298,7 @@
       var lv = [["ENTRY", s.entry, buy ? "#2196F3" : "#FF9800", []], ["SL", s.sl, "#FF3B5C", [6, 4]], ["TP1", s.tp1, "#00A85A", []], ["TP2", s.tp2, "#00923F", []], ["TP3", s.tp3, "#00796B", [2, 3]]];
       var tags = lv.map(function (l, i) { return (i > 1 && hit >= i - 1 ? "✓ " : "") + l[0] + " " + f(l[1]); });
       var tw = Math.max.apply(null, tags.map(function (t) { return ctx.measureText(t).width; })) + 12;
-      var x1 = xl + sp * Math.max(4, Math.min(25, (right - xl - tw - 4) / sp)), y = lv.map(function (l) { return yOf(+l[1]); });
+      var x1 = Math.min(right - tw - 2, xl + sp * Math.max(4, Math.min(25, (right - xl - tw - 4) / sp))), y = lv.map(function (l) { return yOf(+l[1]); });
       if (x0 != null && y.every(function (v) { return v != null; })) {
         [[0, 1, "255,59,92", .13], [0, 2, "0,230,118", .14], [2, 3, "0,200,83", .11], [3, 4, "0,150,36", .09]].forEach(function (z) {
           ctx.fillStyle = "rgba(" + z[2] + "," + z[3] + ")"; ctx.fillRect(x0, Math.min(y[z[0]], y[z[1]]), x1 - x0, Math.abs(y[z[1]] - y[z[0]]));
@@ -398,7 +412,7 @@
     if (!panel.hidden) {
       start();
       if (chart) {
-        try { chart.timeScale().fitContent(); chart.resize(host.clientWidth, host.clientHeight); } catch (e) {}
+        try { chart.resize(host.clientWidth, host.clientHeight); fitAll(); } catch (e) {}
       }
     }
   }
