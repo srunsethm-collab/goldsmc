@@ -83,7 +83,7 @@
   try { showCard = localStorage.getItem("gsmc-signal-card") !== "off"; } catch (e) {}
   /* "Signal card" button next to the other chart buttons: shows or hides only this card */
   function cardButton() {
-    var row = document.querySelector(".ctl .layers"); if (!row || row.querySelector("#card-btn")) return;
+    var row = document.querySelector(".ctl .layers"); if (!row || document.getElementById("card-btn")) return;
     if (window.GSMC_KM) window.GSMC_KM["Signal card"] = "កាតសញ្ញា";
     var b = mk("button", "Signal card"); b.type = "button"; b.id = "card-btn";
     b.setAttribute("aria-pressed", showCard ? "true" : "false");
@@ -94,9 +94,34 @@
     });
     row.insertBefore(b, row.children[1] || null);
   }
+  /* Second button row: Buy / Sell boxes, Signal card and Info panel sit after "Min score"; "Following" is hidden.
+     The buttons are moved, not copied, so they keep working. Runs after the page scripts have set up their clicks. */
+  function arrange() {
+    cardButton();
+    [["score", "follow", "fit", ".ctl .layers"], ["mt5-score", "mt5-follow", "mt5-fit", "#p-ta .layers"]].forEach(function (ids) {
+      var score = document.getElementById(ids[0]); if (!score || score.getAttribute("data-arranged")) return;
+      var from = document.querySelector(ids[3]) || document.querySelector(".ctl .layers"); if (!from) return;
+      var list = [from.querySelector('button[data-l="strong"]'), from.querySelector("#card-btn"), from.querySelector('button[data-l="info"]')].filter(Boolean);
+      if (!list.length) return;
+      if (!document.getElementById("gs-moved-css")) {
+        var st = document.createElement("style"); st.id = "gs-moved-css";
+        st.textContent = "button.gs-moved.gs-moved{font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap;flex:1 1 auto}button.gs-moved.gs-moved[aria-pressed=true]{border-color:var(--gold);color:var(--fg)}";
+        document.head.appendChild(st);
+      }
+      var anchor = score.closest("label") || score, ref = anchor.nextSibling;
+      list.forEach(function (b) { b.classList.add("gs-moved"); anchor.parentNode.insertBefore(b, ref); });
+      score.setAttribute("data-arranged", "1");
+      var fol = document.getElementById(ids[1]), fit = document.getElementById(ids[2]);
+      if (fol) fol.style.display = "none";
+      /* without the Following button, Fit chart also starts following new candles again */
+      if (fol && fit) fit.addEventListener("click", function () { if (fol.getAttribute("aria-pressed") === "false") fol.click(); });
+    });
+  }
+  if (document.readyState === "complete") setTimeout(arrange, 0); else window.addEventListener("load", arrange);
+
   function chartCard() {
     var host = document.getElementById("mt5-chart") || document.getElementById("chart"); if (!host || !state) return;
-    cardButton();
+    if (document.readyState === "complete") arrange();
     if (!showCard) { if (card && card.parentNode) card.parentNode.removeChild(card); return; }
     if (!card) card = mk("div");
     if (card.parentNode !== host) host.appendChild(card);
