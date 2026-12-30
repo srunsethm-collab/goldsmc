@@ -324,7 +324,12 @@ function brokers(){
       if(avg){r.style.marginTop="16px";r.style.paddingTop="14px";r.style.borderTop="1px dashed var(--line)"}
       bars.appendChild(r)}
     d.rows.slice().sort(function(a,b){return b.buy-a.buy}).forEach(function(x){if(isFinite(x.buy)&&isFinite(x.sell))row(String(x.name),+x.buy,+x.sell,false)});
-    if(d.average&&isFinite(d.average.buy)&&isFinite(d.average.sell))row("Average",+d.average.buy,+d.average.sell,true);
+    var av=d.average;
+    if(!(av&&isFinite(av.buy)&&isFinite(av.sell))){
+      var ok=d.rows.filter(function(x){return isFinite(x.buy)&&isFinite(x.sell)});
+      if(ok.length){var m=ok.reduce(function(t,x){return t+(+x.buy)},0)/ok.length;av={buy:m,sell:100-m}}
+    }
+    if(av)row("Average",+av.buy,+av.sell,true);
     var ts=Date.parse(d.asof),when=isFinite(ts)?new Date(ts).toLocaleString([],{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
     $("brk-sym").textContent=d.symbol||"XAUUSD";
     $("brk-meta").textContent=(d.symbol||"XAUUSD")+(when?" \u00b7 "+when:"")+" \u00b7 "+(d.source||"FXSSI");
