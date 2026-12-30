@@ -288,7 +288,7 @@ function load(){
 }
 function heat(){
   var box=$("hm");
-  fetch("data/oi-heatmap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
+  fetch("assets/oi-heatmap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
     box.textContent="";
     if(!d||!Array.isArray(d.rows)||!d.rows.length||!Array.isArray(d.columns)){box.appendChild(el("div","empty","No strike data has been published yet. Open the CME QuikStrike heatmap with the links below."));return}
     var cols=d.columns,gr=Array.isArray(d.groups)&&d.groups.length?d.groups:null,pa=Array.isArray(d.parents)&&d.parents.length?d.parents:null,lab=[];
