@@ -7,6 +7,9 @@
   var $ = function (id) { return document.getElementById(id); };
   var data = null, all = [], filter = "all";
   var show = { zones: true, marks: true, ema: true, levels: true, strong: true, forecast: true, swings: true, names: true, poc: true, sr: true };
+  /* Info panel starts hidden when the page has a button to switch it on */
+  var panelBtn = document.querySelector('button[data-l="panel"]');
+  show.panel = !panelBtn; if (panelBtn) panelBtn.setAttribute("aria-pressed", "false");
   var minScore = 6;
   var follow = true;
 
@@ -195,7 +198,7 @@
       "TP1 " + f(s.tp1) + (hit >= 1 ? " ✓" : ""), "TP2 " + f(s.tp2) + (hit >= 2 ? " ✓" : ""), "TP3 " + f(s.tp3) + (hit >= 3 ? " ✓" : "")];
     ctx.font = "700 8.5px Inter, system-ui, sans-serif";
     var bw = Math.max.apply(null, rows.map(function (t) { return ctx.measureText(t).width; })) + 10, bh = rows.length * 10 + 4;
-    var top = function (bx) { return bx < 175 ? 105 : 2; };       /* stay clear of the info panel */
+    var top = function (bx) { return show.panel && bx < 175 ? 105 : 2; };       /* stay clear of the info panel */
     var bx = old ? x : x - bw / 2, by = buy ? y + 46 : y - bh - 46;
     bx = Math.max(2, Math.min(bx, w - bw - 2)); by = Math.max(top(bx), Math.min(by, h - bh - 2));
     if (!old && x >= bx && x <= bx + bw && y >= by - 8 && y <= by + bh + 8) bx = Math.max(2, x - bw - 28);   /* never on top of its candle */
@@ -441,7 +444,7 @@
     });
   }
   function renderPanel() {
-    var p = $("panel"); if (!data) { p.hidden = true; return; } p.hidden = false; p.textContent = "";
+    var p = $("panel"); if (!data || !show.panel) { p.hidden = true; return; } p.hidden = false; p.textContent = "";
     var last = cs.length ? cs[cs.length - 1] : null;
     [["Symbol", (data.symbol || "XAUUSD") + " " + (data.tf || "")], ["Price", last ? num(last.close) : "–"], ["Bias", (data.biasTxt || "–") + (data.bias != null ? " (" + data.bias + ")" : "")], ["RSI 14", data.rsi != null ? num(data.rsi, 1) : "–"]].forEach(function (r) {
       var d = el("div"); d.appendChild(el("span", null, r[0])); d.appendChild(el("b", null, r[1])); p.appendChild(d);
@@ -525,7 +528,7 @@
     b.addEventListener("click", function () { filter = b.getAttribute("data-f"); document.querySelectorAll(".filters button[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", x.getAttribute("data-f") === filter ? "true" : "false"); }); if (data) setData(data); renderList(); });
   });
   document.querySelectorAll(".layers button").forEach(function (b) {
-    b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); renderList(); });
+    b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); renderList(); renderPanel(); });
   });
   $("fit").addEventListener("click", function () { if (hasChart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
   var sc = $("score");
