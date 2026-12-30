@@ -120,3 +120,47 @@
     chartCard();
   };
 })();
+
+/* Call / Put open interest lines on the price chart, from the Market Tools heatmap.
+   Green: Call bigger than Put. Red: Put bigger than Call. Thicker line: more open interest. */
+(function () {
+  "use strict";
+  var NEAR = 45, MAX = 6, on = true, data = null, series = null, price = 0, lines = [];
+
+  function read(u) { return fetch(u + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+  function load() {
+    Promise.all(["data/oi-heatmap.json", "assets/oi-heatmap.json"].map(read)).then(function (a) {
+      var d = a.filter(Boolean).sort(function (x, y) { return String(y.added || "").localeCompare(String(x.added || "")); })[0];
+      if (d && Array.isArray(d.rows) && Array.isArray(d.columns)) { data = d; draw(); }
+    });
+  }
+  function levels() {                 /* the biggest strikes near the current price, all expiries added up */
+    return data.rows.map(function (r) {
+      var c = 0, p = 0;
+      r.values.forEach(function (v, i) { if (v == null) return; var k = String(data.columns[i]).charAt(0).toUpperCase(); if (k === "C") c += v; else if (k === "P") p += v; });
+      return { k: r.strike, c: c, p: p };
+    }).filter(function (x) { return Math.abs(x.k - price) <= NEAR && x.c !== x.p; })
+      .sort(function (a, b) { return (b.c + b.p) - (a.c + a.p); }).slice(0, MAX);
+  }
+  function short(v) { return v >= 1000 ? (v / 1000).toFixed(1) + "k" : String(v); }
+  function draw() {
+    if (!series) return;
+    lines.forEach(function (l) { try { series.removePriceLine(l); } catch (e) {} }); lines = [];
+    if (!on || !data) return;
+    var list = levels(), top = list.length ? list[0].c + list[0].p : 1;
+    list.forEach(function (x) {
+      var buy = x.c > x.p, share = (x.c + x.p) / top;
+      lines.push(series.createPriceLine({ price: x.k, color: buy ? "#00A651" : "#E0243F", lineWidth: share > .66 ? 4 : share > .33 ? 3 : 2, lineStyle: 0,
+        axisLabelVisible: true, title: (buy ? "BUY " : "SELL ") + "C" + short(x.c) + " P" + short(x.p) }));
+    });
+  }
+  function button() {
+    var row = document.querySelector(".ctl .layers"); if (!row || row.querySelector("#oi-btn")) return;
+    var b = document.createElement("button"); b.type = "button"; b.id = "oi-btn"; b.textContent = "Call / Put lines"; b.setAttribute("aria-pressed", "true");
+    b.addEventListener("click", function () { on = !on; b.setAttribute("aria-pressed", on ? "true" : "false"); draw(); });
+    row.appendChild(b);
+  }
+  /* the chart scripts call this after each data update */
+  window.gsmcOi = function (s, p) { if (s !== series) lines = []; series = s; price = +p; button(); draw(); };
+  load(); setInterval(load, 10 * 60 * 1000);
+})();
