@@ -79,8 +79,8 @@
   }
 
   /* small live card inside the chart, in the empty space right of the last candle */
-  var card, showCard = true;
-  try { showCard = localStorage.getItem("gsmc-signal-card") !== "off"; } catch (e) {}
+  var card, showCard = false;           /* hidden until the visitor switches it on */
+  try { showCard = localStorage.getItem("gsmc-signal-card") === "on"; } catch (e) {}
   /* "Signal card" button next to the other chart buttons: shows or hides only this card */
   function cardButton() {
     var row = document.querySelector(".ctl .layers"); if (!row || document.getElementById("card-btn")) return;
