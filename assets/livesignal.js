@@ -79,9 +79,25 @@
   }
 
   /* small live card inside the chart, in the empty space right of the last candle */
-  var card;
+  var card, showCard = true;
+  try { showCard = localStorage.getItem("gsmc-signal-card") !== "off"; } catch (e) {}
+  /* "Signal card" button next to the other chart buttons: shows or hides only this card */
+  function cardButton() {
+    var row = document.querySelector(".ctl .layers"); if (!row || row.querySelector("#card-btn")) return;
+    if (window.GSMC_KM) window.GSMC_KM["Signal card"] = "កាតសញ្ញា";
+    var b = mk("button", "Signal card"); b.type = "button"; b.id = "card-btn";
+    b.setAttribute("aria-pressed", showCard ? "true" : "false");
+    b.addEventListener("click", function () {
+      showCard = !showCard; b.setAttribute("aria-pressed", showCard ? "true" : "false");
+      try { localStorage.setItem("gsmc-signal-card", showCard ? "on" : "off"); } catch (e) {}
+      chartCard();
+    });
+    row.insertBefore(b, row.children[1] || null);
+  }
   function chartCard() {
     var host = document.getElementById("mt5-chart") || document.getElementById("chart"); if (!host || !state) return;
+    cardButton();
+    if (!showCard) { if (card && card.parentNode) card.parentNode.removeChild(card); return; }
     if (!card) card = mk("div");
     if (card.parentNode !== host) host.appendChild(card);
     var s = state.s, narrow = host.clientWidth < 700;
