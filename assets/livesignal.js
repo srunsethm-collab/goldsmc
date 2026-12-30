@@ -205,3 +205,38 @@
   window.gsmcOi = function (s, p) { if (s !== series) lines = []; series = s; price = +p; button(); draw(); };
   load(); setInterval(load, 10 * 60 * 1000);
 })();
+
+/* "Full screen" button next to "Fit chart": the chart fills the whole window. Close with the button or Esc. */
+(function () {
+  "use strict";
+  function setup() {
+    var fit = document.getElementById("mt5-fit") || document.getElementById("fit");
+    var host = document.getElementById("mt5-chart") || document.getElementById("chart");
+    if (!fit || !host || document.getElementById("gs-full")) return;
+    if (window.GSMC_KM) { window.GSMC_KM["Full screen"] = "ពេញអេក្រង់"; window.GSMC_KM["Close"] = "បិទ"; }
+    var saved = null, overflow = "";
+    var open = document.createElement("button"); open.type = "button"; open.id = "gs-full"; open.textContent = "Full screen";
+    open.className = fit.className; open.style.cssText = fit.style.cssText; open.style.marginLeft = "0";
+    if (!fit.className) open.style.cssText += ";font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer";
+    var close = document.createElement("button"); close.type = "button"; close.textContent = "✕ Close";
+    close.style.cssText = "position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:20;font:600 13px Inter,system-ui,sans-serif;padding:7px 18px;border:0;border-radius:999px;background:#111827;color:#fff;cursor:pointer";
+    function refit() { setTimeout(function () { fit.click(); }, 250); }
+    function set(full) {
+      if (full === (saved !== null)) return;
+      if (full) {
+        saved = host.style.cssText; overflow = document.documentElement.style.overflow;
+        host.style.cssText = saved + ";position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;margin:0;border:0;border-radius:0;z-index:9999";
+        document.documentElement.style.overflow = "hidden"; host.appendChild(close);
+      } else {
+        host.style.cssText = saved; saved = null;
+        document.documentElement.style.overflow = overflow; if (close.parentNode) close.parentNode.removeChild(close);
+      }
+      refit();
+    }
+    open.addEventListener("click", function () { set(true); });
+    close.addEventListener("click", function () { set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+    fit.parentNode.insertBefore(open, fit.nextSibling);
+  }
+  if (document.readyState === "complete") setTimeout(setup, 0); else window.addEventListener("load", setup);
+})();
