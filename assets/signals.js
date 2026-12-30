@@ -121,6 +121,20 @@
   }
   var cs = [], off = 0;
   function T(t) { return t - off; }
+  /* free space kept right of the last candle for the tags, in pixels, so it stays the same at any zoom */
+  function paneWidth() { return $("chart").clientWidth - chart.priceScale("right").width(); }
+  function room() { return Math.min(200, paneWidth() * .3); }
+  function fitAll() {                     /* every candle inside the box, with room for the tags */
+    if (!chart || !cs.length) return;
+    var pw = paneWidth(); if (pw < 100) { setTimeout(fitAll, 200); return; }
+    var r = room(), n = cs.length;
+    chart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + (n + 1) * r / (pw - r) });
+  }
+  function toLatest() {
+    var v = chart.timeScale().getVisibleLogicalRange(), pw = paneWidth();
+    if (v && pw > 100) chart.timeScale().scrollToPosition(room() * (v.to - v.from) / pw, false);
+  }
+  var first = true;
   function setData(d) {
     data = d; off = Number(d.offset) || 0;
     cs = []; var seen = {}, i;
@@ -154,7 +168,8 @@
       if (+p[1] > 0) priceLines.push(candles.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
     });
     lastSig = "";
-    if (follow && chart) chart.timeScale().scrollToPosition(32, false);
+    if (first && cs.length) { first = false; fitAll(); }
+    else if (follow && chart) toLatest();
   }
 
   /* ---------- overlay drawing ---------- */
@@ -226,7 +241,7 @@
       var lv = [["ENTRY", s.entry, buy ? "#2196F3" : "#FF9800", []], ["SL", s.sl, "#FF3B5C", [6, 4]], ["TP1", s.tp1, "#00A85A", []], ["TP2", s.tp2, "#00923F", []], ["TP3", s.tp3, "#00796B", [2, 3]]];
       var tags = lv.map(function (l, i) { return (i > 1 && hit >= i - 1 ? "✓ " : "") + l[0] + " " + f(l[1]); });
       var tw = Math.max.apply(null, tags.map(function (t) { return ctx.measureText(t).width; })) + 12;
-      var x1 = xl + sp * Math.max(4, Math.min(25, (right - xl - tw - 4) / sp)), y = lv.map(function (l) { return yOf(+l[1]); });
+      var x1 = Math.min(right - tw - 2, xl + sp * Math.max(4, Math.min(25, (right - xl - tw - 4) / sp))), y = lv.map(function (l) { return yOf(+l[1]); });
       if (x0 != null && y.every(function (v) { return v != null; })) {
         [[0, 1, "255,59,92", .13], [0, 2, "0,230,118", .14], [2, 3, "0,200,83", .11], [3, 4, "0,150,36", .09]].forEach(function (z) {
           ctx.fillStyle = "rgba(" + z[2] + "," + z[3] + ")"; ctx.fillRect(x0, Math.min(y[z[0]], y[z[1]]), x1 - x0, Math.abs(y[z[1]] - y[z[0]]));
@@ -530,7 +545,7 @@
   document.querySelectorAll(".layers button").forEach(function (b) {
     b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); renderList(); renderPanel(); });
   });
-  $("fit").addEventListener("click", function () { if (hasChart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
+  $("fit").addEventListener("click", function () { if (hasChart) fitAll(); });
   var sc = $("score");
   if (sc) sc.addEventListener("change", function () { minScore = +sc.value || 0; if (data) setData(data); renderList(); });
   var fol = document.getElementById("follow");
@@ -538,7 +553,7 @@
     follow = !follow;
     fol.setAttribute("aria-pressed", follow ? "true" : "false");
     fol.textContent = follow ? "Following" : "Follow";
-    if (follow && hasChart) chart.timeScale().scrollToPosition(32, false);
+    if (follow && hasChart) toLatest();
   });
   load(); if (!DEMO) setInterval(load, REFRESH);
 })();
