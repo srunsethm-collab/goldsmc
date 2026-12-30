@@ -65,9 +65,17 @@
       layout: { background: { type: "solid", color: css("--surface", "#fff") }, textColor: css("--muted", "#52606F") },
       grid: { vertLines: { visible: false }, horzLines: { color: "rgba(128,128,128,.15)" } },
       timeScale: { timeVisible: true, secondsVisible: false, rightOffset: 32, barSpacing: 7 },
+      rightPriceScale: { scaleMargins: { top: 0.05, bottom: 0.09 } },
       crosshair: { mode: 0 }
     });
-    series = chart.addCandlestickSeries({ upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350" });
+    series = chart.addCandlestickSeries({ upColor: "#26a69a", downColor: "#ef5350", borderVisible: false, wickUpColor: "#26a69a", wickDownColor: "#ef5350", autoscaleInfoProvider: function (base) {   /* keep the newest signal's SL and TP3 inside the box */
+      var r = base(), s = data && on.levels ? visible()[0] : null;
+      if (r && r.priceRange && s && +s.sl > 0 && +s.tp3 > 0) {
+        r.priceRange.minValue = Math.min(r.priceRange.minValue, +s.sl, +s.tp3);
+        r.priceRange.maxValue = Math.max(r.priceRange.maxValue, +s.sl, +s.tp3);
+      }
+      return r;
+    } });
     var line = function (color, title) { return chart.addLineSeries({ color: color, lineWidth: 1, priceLineVisible: false, title: title, crosshairMarkerVisible: false }); };
     ema50 = line("#2962FF", "EMA 50"); ema200 = line("#FF9800", "EMA 200");
     canvas = document.createElement("canvas");
@@ -189,6 +197,7 @@
   function fitAll() {                     /* every candle inside the box, with room for the tags */
     if (!chart || !bars.length) return;
     var pw = paneWidth(); if (pw < 100) { setTimeout(fitAll, 200); return; }
+    chart.priceScale("right").applyOptions({ autoScale: true });
     var r = room(), n = bars.length;
     chart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + (n + 1) * r / (pw - r) });
   }
