@@ -92,11 +92,18 @@
       autoSize: true,
       layout: { background: { type: "solid", color: C.bg }, textColor: C.muted, fontFamily: "Inter, system-ui, sans-serif" },
       grid: { vertLines: { visible: false }, horzLines: { color: C.grid } },
-      rightPriceScale: { borderColor: C.grid, scaleMargins: { top: 0.12, bottom: 0.1 } },
+      rightPriceScale: { borderColor: C.grid, scaleMargins: { top: 0.05, bottom: 0.09 } },
       timeScale: { borderColor: C.grid, timeVisible: true, secondsVisible: false, rightOffset: 32, barSpacing: 7 },
       crosshair: { mode: 0 }
     });
-    candles = chart.addCandlestickSeries({ upColor: C.up, downColor: C.dn, borderVisible: false, wickUpColor: C.up, wickDownColor: C.dn, priceLineVisible: true });
+    candles = chart.addCandlestickSeries({ upColor: C.up, downColor: C.dn, borderVisible: false, wickUpColor: C.up, wickDownColor: C.dn, priceLineVisible: true, autoscaleInfoProvider: function (base) {   /* keep the newest signal's SL and TP3 inside the box */
+      var r = base(), s = data && show.levels ? chartList()[0] : null;
+      if (r && r.priceRange && s && +s.sl > 0 && +s.tp3 > 0) {
+        r.priceRange.minValue = Math.min(r.priceRange.minValue, +s.sl, +s.tp3);
+        r.priceRange.maxValue = Math.max(r.priceRange.maxValue, +s.sl, +s.tp3);
+      }
+      return r;
+    } });
     emaF = chart.addLineSeries({ color: "#2962FF", lineWidth: 1, priceLineVisible: false, lastValueVisible: true, title: "EMA 50", crosshairMarkerVisible: false });
     emaS = chart.addLineSeries({ color: "#FF9800", lineWidth: 1, priceLineVisible: false, lastValueVisible: true, title: "EMA 200", crosshairMarkerVisible: false });
     canvas = document.createElement("canvas");
@@ -127,6 +134,7 @@
   function fitAll() {                     /* every candle inside the box, with room for the tags */
     if (!chart || !cs.length) return;
     var pw = paneWidth(); if (pw < 100) { setTimeout(fitAll, 200); return; }
+    chart.priceScale("right").applyOptions({ autoScale: true });
     var r = room(), n = cs.length;
     chart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + (n + 1) * r / (pw - r) });
   }
