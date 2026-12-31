@@ -1,6 +1,6 @@
 {
   "title": "Gold options open interest",
-  "asof": "2026-12-30",
+  "asof": "2026-12-31",
   "source": "CME QuikStrike",
   "columns": [
     "C",
@@ -31,8 +31,6 @@
         null,
         4,
         null,
-        4,
-        null,
         null,
         113,
         539,
@@ -47,14 +45,14 @@
         null,
         1,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3495,
       "values": [
-        null,
-        13,
         null,
         2,
         null,
@@ -72,14 +70,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3500,
       "values": [
-        1,
-        755,
         3,
         492,
         null,
@@ -97,14 +95,14 @@
         null,
         5,
         3827,
-        217
+        217,
+        null,
+        null
       ]
     },
     {
       "strike": 3505,
       "values": [
-        null,
-        3,
         null,
         2,
         null,
@@ -122,14 +120,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3510,
       "values": [
-        1,
-        38,
         null,
         12,
         null,
@@ -147,14 +145,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3515,
       "values": [
-        null,
-        632,
         null,
         2,
         null,
@@ -172,14 +170,14 @@
         null,
         2,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3520,
       "values": [
-        1,
-        7,
         null,
         4,
         null,
@@ -197,14 +195,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3525,
       "values": [
-        2,
-        927,
         3,
         309,
         null,
@@ -222,14 +220,14 @@
         null,
         9,
         null,
-        15
+        15,
+        null,
+        null
       ]
     },
     {
       "strike": 3530,
       "values": [
-        null,
-        32,
         null,
         7,
         null,
@@ -247,14 +245,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3535,
       "values": [
-        null,
-        32,
         null,
         12,
         null,
@@ -272,14 +270,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3540,
       "values": [
-        1,
-        22,
         1,
         11,
         null,
@@ -297,14 +295,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3545,
       "values": [
-        null,
-        28,
         1,
         4,
         null,
@@ -322,14 +320,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3550,
       "values": [
-        24,
-        150,
         3,
         174,
         2,
@@ -347,14 +345,14 @@
         1,
         50,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3555,
       "values": [
-        16,
-        21,
         1,
         19,
         null,
@@ -372,14 +370,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3560,
       "values": [
-        30,
-        25,
         5,
         24,
         null,
@@ -397,14 +395,14 @@
         null,
         4,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3565,
       "values": [
-        8,
-        15,
         2,
         16,
         null,
@@ -422,14 +420,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3570,
       "values": [
-        49,
-        35,
         45,
         6,
         null,
@@ -447,14 +445,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3575,
       "values": [
-        96,
-        60,
         35,
         383,
         51,
@@ -472,14 +470,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3580,
       "values": [
-        42,
-        114,
         40,
         5,
         null,
@@ -497,14 +495,14 @@
         null,
         1,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3585,
       "values": [
-        5,
-        11,
         1,
         6,
         null,
@@ -522,14 +520,14 @@
         null,
         4,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3590,
       "values": [
-        14,
-        9,
         28,
         8,
         null,
@@ -547,14 +545,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3595,
       "values": [
-        29,
-        4,
         11,
         null,
         null,
@@ -572,14 +570,14 @@
         null,
         1,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3600,
       "values": [
-        236,
-        242,
         301,
         110,
         176,
@@ -597,14 +595,14 @@
         null,
         37,
         3824,
-        252
+        252,
+        null,
+        null
       ]
     },
     {
       "strike": 3605,
       "values": [
-        25,
-        3,
         22,
         1,
         null,
@@ -622,14 +620,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3610,
       "values": [
-        16,
-        68,
         32,
         4,
         null,
@@ -647,14 +645,14 @@
         null,
         5,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3615,
       "values": [
-        13,
-        4,
         26,
         null,
         null,
@@ -672,14 +670,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3620,
       "values": [
-        50,
-        2,
         10,
         1,
         null,
@@ -697,14 +695,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3625,
       "values": [
-        96,
-        34,
         55,
         54,
         12,
@@ -722,14 +720,14 @@
         null,
         1,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3630,
       "values": [
-        33,
-        null,
         54,
         5,
         null,
@@ -747,14 +745,14 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3635,
       "values": [
-        20,
-        2,
         60,
         null,
         null,
@@ -772,14 +770,14 @@
         1,
         null,
         null,
+        null,
+        null,
         null
       ]
     },
     {
       "strike": 3640,
       "values": [
-        50,
-        null,
         6,
         null,
         null,
@@ -797,89 +795,12 @@
         null,
         null,
         null,
+        null,
+        null,
         null
       ]
     }
   ],
-  "added": "2026-12-30T13:20:50.238Z",
-  "atm": 3490,
-  "groups": [
-    {
-      "label": "G5WZ6",
-      "sub": "0 DTE",
-      "span": 2
-    },
-    {
-      "label": "G5RZ6",
-      "sub": "1 DTE",
-      "span": 2
-    },
-    {
-      "label": "OG2F7",
-      "sub": "9 DTE",
-      "span": 2
-    },
-    {
-      "label": "OGG7",
-      "sub": "27 DTE",
-      "span": 2
-    },
-    {
-      "label": "OGH7",
-      "sub": "55 DTE",
-      "span": 2
-    },
-    {
-      "label": "OGJ7",
-      "sub": "84 DTE",
-      "span": 2
-    },
-    {
-      "label": "OGK7",
-      "sub": "118 DTE",
-      "span": 2
-    },
-    {
-      "label": "OGM7",
-      "sub": "146 DTE",
-      "span": 2
-    },
-    {
-      "label": "OGN7",
-      "sub": "176 DTE",
-      "span": 2
-    },
-    {
-      "label": "OGZ7",
-      "sub": "328 DTE",
-      "span": 2
-    }
-  ],
-  "parents": [
-    {
-      "label": "GCG7",
-      "sub": "3540.1",
-      "span": 8
-    },
-    {
-      "label": "GCJ7",
-      "sub": "3569.4",
-      "span": 4
-    },
-    {
-      "label": "GCM7",
-      "sub": "3604.6",
-      "span": 4
-    },
-    {
-      "label": "GCQ7",
-      "sub": "3678",
-      "span": 2
-    },
-    {
-      "label": "GCZ7",
-      "sub": "3696.3",
-      "span": 2
-    }
-  ]
+  "added": "2026-12-31T01:52:08.225Z",
+  "atm": 3565
 }
