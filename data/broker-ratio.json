@@ -1,23 +1,18 @@
 {
   "symbol": "XAUUSD",
-  "asof": "2026-12-30T00:53:00.000Z",
+  "asof": "2026-12-31T01:43:00.000Z",
   "source": "FXSSI",
   "url": "https://fxssi.com/tools/current-ratio?filter=XAUUSD",
   "rows": [
     {
       "name": "Oan",
-      "buy": 79.08,
-      "sell": 20.92
+      "buy": 80.49,
+      "sell": 19.51
     },
     {
       "name": "FXSSI",
-      "buy": 74.75,
-      "sell": 25.25
-    },
-    {
-      "name": "XMGroup",
-      "buy": 74.14,
-      "sell": 25.86
+      "buy": 79.09,
+      "sell": 20.91
     },
     {
       "name": "Insta",
@@ -25,26 +20,34 @@
       "sell": 30.23
     },
     {
-      "name": "Amarkets",
-      "buy": 68.84,
-      "sell": 31.16
+      "name": "Dukas",
+      "buy": 69.76,
+      "sell": 30.24
     },
     {
-      "name": "Dukas",
-      "buy": 65.35,
-      "sell": 34.65
+      "name": "XMGroup",
+      "buy": 66.29,
+      "sell": 33.71
     },
     {
       "name": "MyFxBook",
-      "buy": 56.97,
-      "sell": 43.03
+      "buy": 62.12,
+      "sell": 37.88
+    },
+    {
+      "name": "Amarkets",
+      "buy": 60.87,
+      "sell": 39.13
     },
     {
       "name": "FXBlue",
-      "buy": 55.6,
-      "sell": 44.4
+      "buy": 54.5,
+      "sell": 45.5
     }
   ],
-  "average": null,
-  "added": "2026-12-30T01:09:44.234Z"
+  "average": {
+    "buy": 67.67,
+    "sell": 32.33
+  },
+  "added": "2026-12-31T01:44:04.692Z"
 }
