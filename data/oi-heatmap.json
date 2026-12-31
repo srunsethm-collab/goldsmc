@@ -3,6 +3,7 @@
   "asof": "2026-12-31",
   "source": "CME QuikStrike",
   "columns": [
+    "C",
     "P",
     "C",
     "P",
@@ -45,6 +46,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -65,6 +67,7 @@
         10,
         null,
         13,
+        null,
         null,
         null,
         null,
@@ -93,6 +96,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -113,6 +117,7 @@
         3,
         null,
         22,
+        null,
         null,
         null,
         null,
@@ -141,6 +146,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -159,6 +165,7 @@
         90,
         null,
         20,
+        null,
         null,
         null,
         null,
@@ -189,6 +196,7 @@
         1,
         null,
         null,
+        null,
         null
       ]
     },
@@ -209,6 +217,7 @@
         4,
         null,
         14,
+        null,
         null,
         null,
         null,
@@ -237,7 +246,8 @@
         13,
         null,
         27,
-        3827
+        3827,
+        217
       ]
     },
     {
@@ -257,6 +267,7 @@
         1,
         null,
         4,
+        null,
         null,
         null,
         null,
@@ -285,6 +296,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -309,6 +321,7 @@
         2,
         null,
         null,
+        null,
         null
       ]
     },
@@ -329,6 +342,7 @@
         2,
         null,
         210,
+        null,
         null,
         null,
         null,
@@ -357,7 +371,8 @@
         9,
         null,
         null,
-        null
+        null,
+        15
       ]
     },
     {
@@ -377,6 +392,7 @@
         null,
         null,
         19,
+        null,
         null,
         null,
         null,
@@ -405,6 +421,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -425,6 +442,7 @@
         null,
         null,
         26,
+        null,
         null,
         null,
         null,
@@ -453,6 +471,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -477,7 +496,8 @@
         50,
         null,
         null,
-        1
+        1,
+        null
       ]
     },
     {
@@ -497,6 +517,7 @@
         null,
         null,
         5,
+        null,
         null,
         null,
         null,
@@ -525,6 +546,7 @@
         4,
         null,
         null,
+        null,
         null
       ]
     },
@@ -545,6 +567,7 @@
         3,
         null,
         3,
+        null,
         null,
         null,
         null,
@@ -573,6 +596,7 @@
         null,
         null,
         null,
+        null,
         null
       ]
     },
@@ -593,6 +617,7 @@
         885,
         17,
         5,
+        null,
         null,
         null,
         null,
@@ -621,6 +646,7 @@
         1,
         null,
         null,
+        null,
         null
       ]
     },
@@ -645,6 +671,7 @@
         4,
         null,
         null,
+        null,
         null
       ]
     },
@@ -665,6 +692,7 @@
         1,
         9,
         13,
+        null,
         null,
         null,
         null,
@@ -693,6 +721,7 @@
         1,
         null,
         null,
+        null,
         null
       ]
     },
@@ -717,7 +746,8 @@
         37,
         null,
         26,
-        3824
+        3824,
+        252
       ]
     },
     {
@@ -737,6 +767,7 @@
         3,
         null,
         77,
+        null,
         null,
         null,
         null,
@@ -765,9 +796,95 @@
         5,
         null,
         null,
+        null,
         null
       ]
     }
   ],
-  "added": "2026-12-31T13:12:14.305Z"
+  "added": "2026-12-31T13:14:25.562Z",
+  "atm": 3535,
+  "groups": [
+    {
+      "label": "G5RZ6",
+      "sub": "0 DTE",
+      "span": 2
+    },
+    {
+      "label": "OG2F7",
+      "sub": "8 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGG7",
+      "sub": "26 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGH7",
+      "sub": "54 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGJ7",
+      "sub": "83 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGK7",
+      "sub": "117 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGM7",
+      "sub": "145 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGN7",
+      "sub": "175 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGU7",
+      "sub": "238 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGZ7",
+      "sub": "327 DTE",
+      "span": 2
+    }
+  ],
+  "parents": [
+    {
+      "label": "GCG7",
+      "sub": "3564",
+      "span": 6
+    },
+    {
+      "label": "GCJ7",
+      "sub": "3593",
+      "span": 4
+    },
+    {
+      "label": "GCM7",
+      "sub": "3627.6",
+      "span": 4
+    },
+    {
+      "label": "GCQ7",
+      "sub": "3679.2",
+      "span": 2
+    },
+    {
+      "label": "GCV7",
+      "sub": "3691",
+      "span": 2
+    },
+    {
+      "label": "GCZ7",
+      "sub": "3735.9",
+      "span": 2
+    }
+  ]
 }
