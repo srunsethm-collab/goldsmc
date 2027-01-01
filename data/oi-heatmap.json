@@ -102,6 +102,7 @@
     "Put"
   ],
   "asof": "2027-01-01",
+  "added": "2027-01-01T01:59:22.482Z",
   "rows": [
     {
       "strike": 3460,
@@ -815,30 +816,6 @@
         null,
         null
       ]
-    },
-    {
-      "strike": 37523,
-      "values": [
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null,
-        null
-      ]
     }
-  ],
-  "added": "2027-01-01T01:49:43.908Z"
+  ]
 }
