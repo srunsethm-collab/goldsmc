@@ -291,7 +291,7 @@ function heat(){
       if(bd>=2)box.appendChild(el("p","hmeta dn","Data may be out of date. CME updates open interest every trading day; check QuikStrike for the latest."))}
     var w=el("div","scroll"),t=el("table","heat"),h=el("thead"),nr=1+(pa?1:0)+(gr?1:0);
     function hc(tr,g){var th=el("th","",g.label);th.colSpan=g.span;if(g.sub){var sm=el("small","",g.sub);th.appendChild(sm)}tr.appendChild(th)}
-    var tr1=el("tr"),sk=el("th","","Strike");sk.rowSpan=nr;tr1.appendChild(sk);
+    var tr1=el("tr"),sk=el("th","","Strike");sk.rowSpan=nr;sk.style.verticalAlign="bottom";sk.style.paddingBottom="8px";tr1.appendChild(sk);
     if(pa){pa.forEach(function(g){hc(tr1,g)});h.appendChild(tr1);tr1=el("tr")}
     if(gr){gr.forEach(function(g){hc(tr1,g)});h.appendChild(tr1);tr1=el("tr")}
     cols.forEach(function(c){tr1.appendChild(el("th","",c))});h.appendChild(tr1);t.appendChild(h);
