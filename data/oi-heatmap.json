@@ -1,7 +1,7 @@
 {
   "title": "Gold options open interest",
   "source": "CME QuikStrike",
-  "atm": 3590,
+  "atm": 3535,
   "parents": [
     {
       "label": "GCG7",
@@ -101,8 +101,8 @@
     "Call",
     "Put"
   ],
-  "asof": "2027-01-01",
-  "added": "2027-01-01T01:59:22.482Z",
+  "asof": "2026-12-31",
+  "added": "2027-01-01T02:13:36.528Z",
   "rows": [
     {
       "strike": 3460,
