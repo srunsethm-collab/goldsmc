@@ -1,7 +1,86 @@
 {
   "title": "Gold options open interest",
-  "asof": "2027-01-01",
   "source": "CME QuikStrike",
+  "atm": 3590,
+  "parents": [
+    {
+      "label": "GCG7",
+      "sub": "3588.9",
+      "span": 4
+    },
+    {
+      "label": "GCJ7",
+      "sub": "3618.1",
+      "span": 4
+    },
+    {
+      "label": "GCM7",
+      "sub": "3654",
+      "span": 4
+    },
+    {
+      "label": "GCQ7",
+      "sub": "3690",
+      "span": 2
+    },
+    {
+      "label": "GCV7",
+      "sub": "3691",
+      "span": 2
+    },
+    {
+      "label": "GCZ7",
+      "sub": "3752.3",
+      "span": 2
+    }
+  ],
+  "groups": [
+    {
+      "label": "OG2F7",
+      "sub": "8 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGG7",
+      "sub": "26 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGH7",
+      "sub": "54 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGJ7",
+      "sub": "83 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGK7",
+      "sub": "117 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGM7",
+      "sub": "145 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGN7",
+      "sub": "175 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGU7",
+      "sub": "238 DTE",
+      "span": 2
+    },
+    {
+      "label": "OGZ7",
+      "sub": "327 DTE",
+      "span": 2
+    }
+  ],
   "columns": [
     "Call",
     "Put",
@@ -22,6 +101,7 @@
     "Call",
     "Put"
   ],
+  "asof": "2027-01-01",
   "rows": [
     {
       "strike": 3460,
@@ -735,8 +815,30 @@
         null,
         null
       ]
+    },
+    {
+      "strike": 37523,
+      "values": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
     }
   ],
-  "added": "2027-01-01T01:19:58.464Z",
-  "atm": 3535
+  "added": "2027-01-01T01:49:43.908Z"
 }
