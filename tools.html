@@ -45,12 +45,9 @@
 table.heat{border-collapse:collapse;width:100%;min-width:520px;font-size:.84rem}
 table.heat th,table.heat td{border:1px solid var(--line);padding:6px 10px;text-align:center;font-family:var(--mono)}
 table.heat th{background:var(--surface);font-family:inherit;font-weight:600;position:sticky;top:0}
-table.heat td.k{position:sticky;left:0;background:var(--surface);font-weight:400;text-align:right}
-table.heat tr.atm td.k{font-weight:700}
-table.heat tbody tr{cursor:pointer}table.heat tbody tr.sel td{box-shadow:inset 0 0 0 100px rgba(255,193,7,.32)}
+table.heat td.k{position:sticky;left:0;background:var(--surface);font-weight:600;text-align:right}
 table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.74rem}table.heat tr.atm td{border-top:2px solid var(--gold);border-bottom:2px solid var(--gold)}.tops{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.tops span{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:.84rem;background:var(--surface)}
-#p-ta .layers{display:flex;flex-wrap:wrap;gap:8px}#p-ta .layers button,.mt5-filters button{font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);cursor:pointer}#p-ta .layers button[aria-pressed="true"]{color:var(--fg);border-color:var(--gold)}.mt5-filters button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:var(--on);font-weight:600}
-</style><style>.ctl{display:block!important;margin-bottom:8px!important}.ctl .layers,.ctl .row2,.ctl .filters,.ctl .mt5-filters{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;align-items:center}.ctl .layers,.ctl .row2{overflow-x:auto;padding-bottom:2px}.ctl .layers{margin-bottom:4px}.ctl button,.ctl select{font:inherit!important;font-size:.72rem!important;line-height:1.3!important;padding:3px 8px!important;border-radius:999px!important;white-space:nowrap;flex:none;margin:0!important}.ctl label{font-size:.72rem!important;white-space:nowrap;margin:0 6px!important}.ctl #follow,.ctl #mt5-follow{margin-left:auto!important}</style><style>.ctl .layers button{flex:1 0 auto!important}.ctl .row2{width:100%}.ctl .row2 .filters,.ctl .row2 .mt5-filters{flex:4 0 auto!important}.ctl .row2 .filters button,.ctl .row2 .mt5-filters button{flex:1 0 auto!important}.ctl .row2>button{flex:1 0 auto!important;margin-left:0!important}.ctl #follow,.ctl #mt5-follow{margin-left:0!important}</style><style>#brk .sr{grid-template-columns:130px minmax(0,1fr) 56px}#brk .shead{margin-right:68px}.sighead{float:right;width:56px;text-align:center;font-weight:600;font-size:.85rem;margin-top:-1.35em}.sig{display:block;width:24px;height:24px;margin:auto;border:2px solid currentColor;border-radius:50%;text-align:center;font:700 14px/20px var(--mono,monospace)}.sig.up{color:#2f7ed8}.sig.dn{color:#e5455c}.sig.mid{color:#9aa7b8}@media (max-width:520px){#brk .sr{grid-template-columns:minmax(0,1fr) 40px}#brk .sr>span:first-child{grid-column:1/-1}#brk .shead{margin-right:52px}.sighead{width:40px}}</style></head><body><div class="wrap">
+</style></head><body><div class="wrap">
 <header class="top"><a class="logo" href="./">Gold<b>SMC</b></a><nav aria-label="Main"><a href="./">Home</a><a href="releases">Releases</a><a href="backtests">Backtest reports</a><a href="guide">Guide</a><a href="gallery">Gallery</a><a href="news">Gold news</a><a href="tools" aria-current="page">Market Tools</a><a href="signals">Live signals</a><a href="about">About &amp; Contact</a></nav></header>
 <div class="pagehead" style="width: 100%; max-width: none;"><div class="eyebrow">Market Tools</div><h1 style="margin-top:10px">Gold positioning and open interest</h1>
 <p style="max-width: none;">Real COMEX gold (GC) futures data from the official CFTC Commitment of Traders report, plus direct links to the CME tools for open interest by strike. Nothing on this page is made up: if the data cannot load, the page says so.</p></div>
@@ -79,8 +76,7 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div id="daily" class="perf" hidden=""><h3>GoldSMC daily update</h3><p class="hmeta" id="dy-date"></p><div id="dy-bar" class="sbar" hidden=""><i></i><b></b><b></b></div><p style="margin-top:10px;white-space:pre-line"><span class="dy-en" id="dy-en"></span><span class="dy-km" id="dy-km"></span></p></div>
 <div id="live" class="perf" style="width: 100%; max-width: none;"><h3>Retail trader sentiment</h3><p class="hmeta" style="max-width: none;">From ForexSentiment.live. Updated several times a day, so it may differ from your broker and from other sites.</p><div id="forexsentiment-widget" data-domain="srunsethm-collab.github.io" data-symbol="XAUUSD" data-theme="light" data-width="300px" data-height="200px"><a href="https://forexsentiment.live/detail/XAUUSD" target="_blank" rel="noopener">XAU/USD Forex Sentiment — ForexSentiment.live</a></div></div>
 <div id="brk" class="perf" hidden="" style="width: 100%; max-width: none;"><h3>Broker buy and sell ratio</h3><p class="hmeta" id="brk-meta" style="max-width: none;"></p>
-<div class="shead"><span>BUY</span><span id="brk-sym">XAUUSD</span><span>SELL</span></div><div class="sighead">Signal</div><div id="brk-bars"></div>
-<p class="hmeta" style="margin-top:10px;max-width:none">Signal reads against the crowd: ↗ up when buyers are 40% or less, ↘ down when buyers are 60% or more, → neutral in between. It is not an entry signal.</p>
+<div class="shead"><span>BUY</span><span id="brk-sym">XAUUSD</span><span>SELL</span></div><div id="brk-bars"></div>
 <p class="hmeta" id="brk-old" style="margin-top: 10px; max-width: none;" hidden="">Data may be out of date.</p>
 <p class="hmeta" style="margin-top: 10px; max-width: none;">Retail positions at a group of brokers, copied by hand from FXSSI. It is a snapshot, not a live feed, and it differs from your own broker.</p>
 <p style="margin-top: 6px; max-width: none;"><a id="brk-link" href="https://fxssi.com/tools/current-ratio?filter=XAUUSD" target="_blank" rel="noopener">Live ratios on FXSSI →</a></p></div>
@@ -122,32 +118,25 @@ table.heat th small{display:block;font-weight:400;color:var(--muted);font-size:.
 <div class="head" style="margin-top: 8px; width: 100%; max-width: none;"><div class="eyebrow">Live price</div><h2>XAUUSD live chart</h2><p style="max-width: none;">Candles and GoldSMC markings sent from MT5 about once a minute, shown in Cambodia time (UTC+7). The page can be a minute or two behind the market.</p></div>
 <p class="status"><span class="dot" id="mt5-dot"></span><span id="mt5-stat">Waiting for data from MT5…</span></p>
 <p class="hmeta" id="mt5-info"></p>
-<div id="boxes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));width:100%;justify-content:center;gap:4px;margin-bottom:12px"></div>
-<div class="tools ctl">
-<div class="layers" role="group" aria-label="Chart layers">
-    <button type="button" data-l="strong" aria-pressed="true">Buy / Sell boxes</button><button type="button" data-l="panel" aria-pressed="true">Info panel</button>
+<div class="tools" style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center">
+  <div class="layers" role="group" aria-label="Chart layers">
+    <button type="button" data-l="strong" aria-pressed="true">Strong boxes</button>
     <button type="button" data-l="zones" aria-pressed="true">Zones</button>
     <button type="button" data-l="marks" aria-pressed="true">Sweeps / BOS</button>
     <button type="button" data-l="ema" aria-pressed="true">EMA 50 / 200</button>
     <button type="button" data-l="levels" aria-pressed="true">Signal levels</button>
-    <button type="button" data-l="forecast" aria-pressed="true">Forecast</button>
-    <button type="button" data-l="swings" aria-pressed="true">HH / LL</button>
-    <button type="button" data-l="names" aria-pressed="true">Candle names</button>
-    <button type="button" data-l="poc" aria-pressed="true">POC</button>
-    <button type="button" data-l="sr" aria-pressed="true">Support / resistance</button>
   </div>
-<div class="row2"><div class="mt5-filters" role="group" aria-label="Chart signal filter"><button type="button" data-f="all" aria-pressed="true">All signals</button><button type="button" data-f="buy" aria-pressed="false">BUY only</button><button type="button" data-f="sell" aria-pressed="false">SELL only</button><button type="button" data-f="open" aria-pressed="false">Open only</button></div>
-<label style="font-size:.86rem;color:var(--muted);margin-left:8px">Min score
+  <label style="font-size:.86rem;color:var(--muted);margin-left:8px">Min score
     <select id="mt5-score" style="margin-left:6px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)">
       <option value="0">All</option>
-      <option value="6" selected>6+</option>
-      <option value="7">7+</option>
+      <option value="6">6+</option>
+      <option value="7" selected>7+</option>
       <option value="8">8+</option>
     </select>
   </label>
   <button type="button" id="mt5-follow" aria-pressed="true" class="btn">Following</button>
   <button type="button" id="mt5-fit" class="btn" style="margin-left:auto">Fit chart</button>
-  <button type="button" id="mt5-reload" class="btn">Reload data</button></div>
+  <button type="button" id="mt5-reload" class="btn">Reload data</button>
 </div>
 <div id="mt5-chart" style="position:relative;height:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)"></div>
 <p class="hmeta" style="margin-top:8px">Strong BUY boxes are green, STRONG SELL boxes are red. Only the newest qualifying signals are drawn. Zoom or use Fit chart if a box is off-screen.</p>
@@ -290,7 +279,7 @@ function load(){
 }
 function heat(){
   var box=$("hm");
-  Promise.all(["data/oi-heatmap.json","assets/oi-heatmap.json"].map(function(u){return fetch(u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})).then(function(a){return a.filter(Boolean).sort(function(x,y){return String(y.added||"").localeCompare(String(x.added||""))})[0]||null}).then(function(d){
+  fetch("data/oi-heatmap.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}).then(function(d){
     box.textContent="";
     if(!d||!Array.isArray(d.rows)||!d.rows.length||!Array.isArray(d.columns)){box.appendChild(el("div","empty","No strike data has been published yet. Open the CME QuikStrike heatmap with the links below."));return}
     var cols=d.columns,gr=Array.isArray(d.groups)&&d.groups.length?d.groups:null,pa=Array.isArray(d.parents)&&d.parents.length?d.parents:null,lab=[];
@@ -306,9 +295,7 @@ function heat(){
     if(pa){pa.forEach(function(g){hc(tr1,g)});h.appendChild(tr1);tr1=el("tr")}
     if(gr){gr.forEach(function(g){hc(tr1,g)});h.appendChild(tr1);tr1=el("tr")}
     cols.forEach(function(c){tr1.appendChild(el("th","",c))});h.appendChild(tr1);t.appendChild(h);
-    var b=el("tbody");d.rows.forEach(function(r){var tr=el("tr");if(d.atm!=null&&r.strike===d.atm)tr.className="atm";
-      tr.tabIndex=0;var pick=function(){var on=!tr.classList.contains("sel");b.querySelectorAll("tr.sel").forEach(function(x){x.classList.remove("sel")});if(on)tr.classList.add("sel")};
-      tr.addEventListener("click",pick);tr.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});tr.appendChild(el("td","k",String(r.strike)));
+    var b=el("tbody");d.rows.filter(function(r){return r.strike>=500&&r.strike<=10000}).forEach(function(r){var tr=el("tr");if(d.atm!=null&&r.strike===d.atm)tr.className="atm";tr.appendChild(el("td","k",String(r.strike)));
       cols.forEach(function(_,i){var v=r.values[i],c=el("td","",v==null?"":f(v));if(v!=null&&mx>0)c.style.background="rgba(34,197,94,"+(0.07+0.75*v/mx).toFixed(2)+")";tr.appendChild(c)});b.appendChild(tr)});
     t.appendChild(b);w.appendChild(t);box.appendChild(w);
     all.sort(function(a,b){return b.v-a.v});var tp=el("div","tops");tp.appendChild(el("b","","Highest: "));
@@ -323,17 +310,10 @@ function brokers(){
       var p=100*b/((b+s)||1),r=el("div","sr"),bar=el("div","sbar"),i=el("i");i.style.width=p.toFixed(2)+"%";
       bar.appendChild(i);bar.appendChild(el("b","",b.toFixed(2)+"%"));bar.appendChild(el("b","",s.toFixed(2)+"%"));
       r.appendChild(el("span","",name));r.appendChild(bar);
-      var k=b<=40?["up","\u2197","Up: most traders are selling"]:b>=60?["dn","\u2198","Down: most traders are buying"]:["mid","\u2192","Neutral"];
-      var sg=el("span","sig "+k[0],k[1]);sg.title=k[2];sg.setAttribute("role","img");sg.setAttribute("aria-label",k[2]);r.appendChild(sg);
       if(avg){r.style.marginTop="16px";r.style.paddingTop="14px";r.style.borderTop="1px dashed var(--line)"}
       bars.appendChild(r)}
     d.rows.slice().sort(function(a,b){return b.buy-a.buy}).forEach(function(x){if(isFinite(x.buy)&&isFinite(x.sell))row(String(x.name),+x.buy,+x.sell,false)});
-    var av=d.average;
-    if(!(av&&isFinite(av.buy)&&isFinite(av.sell))){
-      var ok=d.rows.filter(function(x){return isFinite(x.buy)&&isFinite(x.sell)});
-      if(ok.length){var m=ok.reduce(function(t,x){return t+(+x.buy)},0)/ok.length;av={buy:m,sell:100-m}}
-    }
-    if(av)row("Average",+av.buy,+av.sell,true);
+    if(d.average&&isFinite(d.average.buy)&&isFinite(d.average.sell))row("Average",+d.average.buy,+d.average.sell,true);
     var ts=Date.parse(d.asof),when=isFinite(ts)?new Date(ts).toLocaleString([],{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}):"";
     $("brk-sym").textContent=d.symbol||"XAUUSD";
     $("brk-meta").textContent=(d.symbol||"XAUUSD")+(when?" \u00b7 "+when:"")+" \u00b7 "+(d.source||"FXSSI");
@@ -349,7 +329,6 @@ load();heat();brokers();
 <script src="assets/strength.js"></script>
 <script src="assets/daily.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
-<script src="assets/livesignal.js"></script>
 <script src="assets/mt5chart.js"></script>
 <script src="assets/lang-km.js"></script>
 <script>
