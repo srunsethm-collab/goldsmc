@@ -9,8 +9,10 @@
   var host = document.getElementById("mt5-chart"), panel = document.getElementById("p-ta");
   if (!host || !panel) return;
   var chart, series, ema50, ema200, canvas, ctx, data, bars = [], lines = [], sig = "", timer, libAsked = false, first = true;
-  var show = { strong: true, zones: true, marks: true, ema: true, levels: true };
+  var show = { strong: true, zones: true, marks: true, ema: true, levels: true, panel: false };
   var minScore = 7;
+  var tfFilter = "all";
+  var sideFilter = "all";
   var follow = true;
 
   function $(i) { return document.getElementById(i); }
@@ -77,6 +79,10 @@
     });
     var sel = document.getElementById("mt5-score");
     if (sel) sel.addEventListener("change", function () { minScore = +sel.value || 0; if (data) show(); });
+    var tf = document.getElementById("mt5-tf");
+    if (tf) tf.addEventListener("change", function () { tfFilter = tf.value || "all"; if (data) show(); });
+    var side = document.getElementById("mt5-side");
+    if (side) side.addEventListener("change", function () { sideFilter = side.value || "all"; if (data) show(); });
     var fit = document.getElementById("mt5-fit");
     if (fit) fit.addEventListener("click", function () { if (chart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
     var rel = document.getElementById("mt5-reload");
@@ -104,7 +110,9 @@
     bars = data.candles.map(function (r) { return { time: r[0] + TZ, open: r[1], high: r[2], low: r[3], close: r[4] }; })
       .filter(function (b) { if (seen[b.time]) return false; seen[b.time] = 1; return true; })
       .sort(function (a, b) { return a.time - b.time; });
-    series.setData(bars); ema50.setData(ema(50)); ema200.setData(ema(200));
+    var tfOk = tfFilter === "all" || !data.tf || String(data.tf).toUpperCase().indexOf(tfFilter) >= 0;
+    if (!tfOk) { status(false, "Feed is " + (data.tf || "?") + ". Select All TF or " + data.tf + " to see it."); return; }
+    series.setData(bars); ema50.setData(show.ema ? ema(50) : []); ema200.setData(show.ema ? ema(200) : []);
     var sigs = (data.signals || []).slice().sort(function (a, b) { return a.t - b.t; });
     series.setMarkers(sigs.filter(function (s) { return seen[s.t + TZ]; }).map(function (s) {
       var buy = s.side === "BUY";
@@ -255,13 +263,13 @@
     if (ns) ns = Object.assign({ ct: ns.t + TZ }, ns);
     var sp = chart.timeScale().options().barSpacing;
     tvPlan(bars, ns, function (t) { return ts.timeToCoordinate(t); }, function (p) { return series.priceToCoordinate(p); }, sp, right, /M1$/.test(data.tf || ""));
-    (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return show.strong && (+s.score || 0) >= minScore; }).slice(0, 5).forEach(function (s) {
+    (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return show.strong && (+s.score || 0) >= minScore && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 5).forEach(function (s) {
       var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0];
       if (x == null || !c) return;
       var y = series.priceToCoordinate(s.side === "BUY" ? c.low : c.high); if (y == null) return;
       strongBox(s, x, y, right, h - ts.height());
     });
-    if (show.strong) (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= minScore; }).slice(0, 3).forEach(function (s) {
+    if (show.strong) (data.signals || []).slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= minScore && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 3).forEach(function (s) {
       var t = s.t + TZ, x = ts.timeToCoordinate(t), c = bars.filter(function (b) { return b.time === t; })[0];
       if (x == null || !c) return;
       var buy = s.side === "BUY", y = series.priceToCoordinate(buy ? c.low : c.high); if (y == null) return;
