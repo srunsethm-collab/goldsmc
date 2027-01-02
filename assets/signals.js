@@ -6,7 +6,9 @@
   var DEMO = location.search.indexOf("demo") > -1;
   var $ = function (id) { return document.getElementById(id); };
   var data = null, all = [], filter = "all";
-  var show = { zones: true, marks: true, ema: true, levels: true };
+  var show = { zones: true, marks: true, ema: true, levels: true, strong: true, panel: false };
+  var tfFilter = "all";
+  var sideFilter = "all";
   var follow = true;
 
   /* ---------- helpers ---------- */
@@ -81,7 +83,8 @@
     };
   }
   function buildChart() {
-    if (hasChart || !window.LightweightCharts) return;
+    if (hasChart) return;
+    if (!window.LightweightCharts) { setTimeout(buildChart, 200); return; }
     palette();
     var host = $("chart");
     chart = LightweightCharts.createChart(host, {
@@ -295,14 +298,14 @@
     var ns = show.levels ? all.slice().sort(function (p, q) { return q.t - p.t; })[0] : null;
     if (ns) ns = Object.assign({ ct: T(ns.t) }, ns);
     tvPlan(cs, ns, xOf, yOf, sp, paneR, /M1$/.test(data.tf || ""));
-    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 6; }).slice(0, 6).forEach(function (s) {
+    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 6 && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 6).forEach(function (s) {
       var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0];
       if (x == null || !c) return;
       var y = yOf(s.side === "BUY" ? c.low : c.high); if (y == null) return;
       strongBox(s, x, y, paneR, h - chart.timeScale().height());
     });
     /* FreshBreakDots for recent strong signals (Pine style) */
-    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 7; }).slice(0, 3).forEach(function (s) {
+    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 7 && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 3).forEach(function (s) {
       var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0];
       if (x == null || !c) return;
       var buy = s.side === "BUY", y = yOf(buy ? c.low : c.high); if (y == null) return;
@@ -414,7 +417,7 @@
     });
   }
   function renderPanel() {
-    var p = $("panel"); if (!data) { p.hidden = true; return; } p.hidden = false; p.textContent = "";
+    var p = $("panel"); if (!data || !show.panel) { p.hidden = true; return; } p.hidden = false; p.textContent = "";
     var last = cs.length ? cs[cs.length - 1] : null;
     [["Symbol", (data.symbol || "XAUUSD") + " " + (data.tf || "")], ["Price", last ? num(last.close) : "–"], ["Bias", (data.biasTxt || "–") + (data.bias != null ? " (" + data.bias + ")" : "")], ["RSI 14", data.rsi != null ? num(data.rsi, 1) : "–"]].forEach(function (r) {
       var d = el("div"); d.appendChild(el("span", null, r[0])); d.appendChild(el("b", null, r[1])); p.appendChild(d);
@@ -492,9 +495,12 @@
       apply(d, "Live");
     }).catch(function () { setStatus(false, "Feed not reachable. Retrying every 30 seconds."); renderList(); });
   }
-  document.querySelectorAll(".filters button[data-f]").forEach(function (b) {
-    b.addEventListener("click", function () { filter = b.getAttribute("data-f"); document.querySelectorAll(".filters button[data-f]").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); renderList(); });
-  });
+  var ss = document.getElementById("sig-side");
+  if (ss) ss.addEventListener("change", function () { filter = ss.value || "all"; renderList(); });
+  var tf = document.getElementById("sig-tf");
+  if (tf) tf.addEventListener("change", function () { tfFilter = tf.value || "all"; if (data) setData(data); });
+  var csid = document.getElementById("sig-chart-side");
+  if (csid) csid.addEventListener("change", function () { sideFilter = csid.value || "all"; if (data) setData(data); });
   document.querySelectorAll(".layers button").forEach(function (b) {
     b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); });
   });
