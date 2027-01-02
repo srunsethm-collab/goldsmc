@@ -146,10 +146,10 @@
    Paste the token from your Cloudflare Web Analytics JS snippet between the quotes. */
 (function () {
   'use strict';
-  var TOKEN = '';
+  var TOKEN = 'd7064ce8aa1043098890145801a5e1a4';
   if (!TOKEN || !/^https?:$/.test(location.protocol) || /^(localhost|127\.)/.test(location.hostname)) return;
   var s = document.createElement('script');
   s.defer = true; s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
-  s.setAttribute('data-cf-beacon', JSON.stringify({ token: d7064ce8aa1043098890145801a5e1a4}));
+  s.setAttribute('data-cf-beacon', JSON.stringify({ token: TOKEN }));
   document.head.appendChild(s);
 })();
