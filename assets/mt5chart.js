@@ -135,7 +135,7 @@
   function findPatterns() {
     var n = bars.length, L = PAT.swing, atr = 0, sum = 0;
     var h = [null, null, null], l = [null, null, null];          /* last, previous, the one before: {p, i} */
-    var neck = null, type = 0, dots = [], lastBuy = null, lastSell = null;
+    var neck = null, type = 0, dots = [], lastBuy = null, lastSell = null, swings = [], usedH = -1, usedL = -1;
     function pivot(p, key, sign) {
       for (var j = p - L; j <= p + L; j++) {
         if (j === p) continue;
@@ -167,6 +167,9 @@
       } else if (H && H1 && W && W1 && Math.abs(W.p - W1.p) <= tol && H.p < H1.p - tol * 0.3) {                   /* descending triangle */
         neck = (W.p + W1.p) / 2; type = 6;
       }
+      /* extra to the Pine script: a smaller dot on the first close past the latest swing high or low */
+      if (i && H && H.i !== usedH && b.close > H.p && bars[i - 1].close <= H.p) { swings.push({ i: i, up: true, atr: atr }); usedH = H.i; }
+      if (i && W && W.i !== usedL && b.close < W.p && bars[i - 1].close >= W.p) { swings.push({ i: i, up: false, atr: atr }); usedL = W.i; }
       if (neck == null || !i) return;
       var prev = bars[i - 1].close;
       if ((type === 2 || type === 4 || type === 5) && b.close > neck && prev <= neck) { dots.push({ i: i, up: true, atr: atr }); lastBuy = i; }
@@ -175,7 +178,7 @@
     var fresh = [];
     if (lastBuy != null && n - 1 - lastBuy <= PAT.fresh) fresh.push({ i: n - 1, up: true, atr: atr });
     if (lastSell != null && n - 1 - lastSell <= PAT.fresh) fresh.push({ i: n - 1, up: false, atr: atr });
-    pat = { dots: dots.slice(-12), fresh: fresh, atr: atr };
+    pat = { swings: swings.filter(function (d) { return !dots.some(function (x) { return x.i === d.i && x.up === d.up; }); }).slice(-12), dots: dots.slice(-12), fresh: fresh, atr: atr };
     shape(h, l, atr);
   }
   /* the one pattern shown now, with its neckline, guide lines and labels */
@@ -240,12 +243,13 @@
         ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(t.text, bx + 6, by + 8.5);
       });
     }
-    if (show.dots) [[pat.dots, 12, 0.4], [pat.fresh, 19, 0.7]].forEach(function (set) {
+    if (show.dots) [[pat.swings, 10, 0.4], [pat.dots, 12, 0.4], [pat.fresh, 19, 0.7]].forEach(function (set) {
       set[0].forEach(function (d) {
         var b = bars[d.i], x = X(d.i), y = Y(d.up ? b.low - d.atr * set[2] : b.high + d.atr * set[2]); if (x == null || y == null) return;
         var r = set[1]; y += d.up ? r * .7 : -r * .7;
         ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = d.up ? "#00E676" : "#FF1744"; ctx.fill();
-        ctx.fillStyle = "#fff"; ctx.font = "700 " + (r > 14 ? 11 : 8) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.up ? "BUY" : "SELL", x, y + .5);
+        if (r === 10) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke(); }
+        ctx.fillStyle = "#fff"; ctx.font = "700 " + (r > 14 ? 11 : r < 11 ? 7 : 8) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.up ? "BUY" : "SELL", x, y + .5);
       });
     });
   }
