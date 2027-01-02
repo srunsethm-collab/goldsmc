@@ -645,7 +645,7 @@
   var csid = document.getElementById("sig-chart-side");
   if (csid) csid.addEventListener("change", function () { sideFilter = csid.value || "all"; if (data) setData(data); });
   document.querySelectorAll(".layers button").forEach(function (b) {
-    b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); });
+    b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); renderPanel(); });
   });
   $("fit").addEventListener("click", function () { fitAll(); });
   var fol = document.getElementById("follow");
