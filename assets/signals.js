@@ -6,7 +6,7 @@
   var DEMO = location.search.indexOf("demo") > -1;
   var $ = function (id) { return document.getElementById(id); };
   var data = null, all = [], filter = "all";
-  var show = { zones: true, marks: true, ema: true, levels: true, strong: true, panel: false };
+  var show = { zones: true, marks: true, ema: true, levels: true, strong: true, panel: false, forecast: true, swings: true, names: true, poc: true, sr: true, pattern: true, dots: true };
   var tfFilter = "all";
   var sideFilter = "all";
   var follow = true;
@@ -91,7 +91,7 @@
       autoSize: true,
       layout: { background: { type: "solid", color: C.bg }, textColor: C.muted, fontFamily: "Inter, system-ui, sans-serif" },
       grid: { vertLines: { visible: false }, horzLines: { color: C.grid } },
-      rightPriceScale: { borderColor: C.grid, scaleMargins: { top: 0.12, bottom: 0.1 } },
+      rightPriceScale: { borderColor: C.grid, scaleMargins: { top: 0.05, bottom: 0.09 } },
       timeScale: { borderColor: C.grid, timeVisible: true, secondsVisible: false, rightOffset: 32, barSpacing: 7 },
       crosshair: { mode: 0 }
     });
@@ -144,15 +144,18 @@
     srLines.forEach(function (l) { candles.removePriceLine(l); }); srLines = [];
     if (show.levels) {
       var px = cs.length ? cs[cs.length - 1].close : 0;
-      (d.sr || []).forEach(function (p) { var res = +p > px; srLines.push(candles.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" })); });
-      swingLines(d.sw, function (o) { srLines.push(candles.createPriceLine(o)); });
+      (show.sr ? d.sr || [] : []).forEach(function (p) { var res = +p > px; srLines.push(candles.createPriceLine({ price: +p, color: res ? "#FF3B5C" : "#00AA5A", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: res ? "RES" : "SUP" })); });
+      swingLines(show.swings ? d.sw : [], function (o) { srLines.push(candles.createPriceLine(o)); });
     }
     /* POC and value area sent by MT5 (0 or missing = not drawn) */
-    [["POC", d.poc, C.dark ? "#E7EDF4" : "#111827", 0, 2], ["VAH", d.vah, "#B8860B", 2, 1], ["VAL", d.val, "#B8860B", 2, 1]].forEach(function (p) {
+    if (show.poc) [["POC", d.poc, C.dark ? "#E7EDF4" : "#111827", 0, 2], ["VAH", d.vah, "#B8860B", 2, 1], ["VAL", d.val, "#B8860B", 2, 1]].forEach(function (p) {
       if (+p[1] > 0) priceLines.push(candles.createPriceLine({ price: +p[1], color: p[2], lineWidth: p[4], lineStyle: p[3], axisLabelVisible: true, title: p[0] }));
     });
+    bars = cs; series = candles; findPatterns();
+    if (window.gsmcLive && cs.length) window.gsmcLive(all, cs[cs.length - 1].close);
     lastSig = "";
-    if (follow && chart) chart.timeScale().scrollToPosition(32, false);
+    if (first && cs.length) { first = false; fitAll(); }
+    else if (follow && chart) toLatest();
   }
 
   /* ---------- overlay drawing ---------- */
@@ -243,7 +246,7 @@
         });
       }
     }
-    if (n < 30) return;
+    if (n < 30 || !show.forecast) return;
     /* forecast: 24-bar slope, damping 0.5, small EMA bias, 10 bars ahead */
     var emaLast = function (len) { var k = 2 / (len + 1), e = c[0].close; c.forEach(function (b) { e = b.close * k + e * (1 - k); }); return e; };
     var atr = 0;
@@ -265,7 +268,7 @@
     if (!hasChart || !cs.length) return;
     var host = $("chart"), w = host.clientWidth, h = host.clientHeight, dpr = window.devicePixelRatio || 1;
     var last = cs[cs.length - 1], xl = xOf(last.time), xp = cs.length > 1 ? xOf(cs[cs.length - 2].time) : null;
-    var sg = [w, h, dpr, xl, xp, yOf(last.close), yOf(last.close + 10), show.zones, show.marks, show.levels].join("|");
+    var sg = [w, h, dpr, xl, xp, yOf(last.close), yOf(last.close + 10), JSON.stringify(show)].join("|");
     if (sg === lastSig) return; lastSig = sg;
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
@@ -298,14 +301,14 @@
     var ns = show.levels ? all.slice().sort(function (p, q) { return q.t - p.t; })[0] : null;
     if (ns) ns = Object.assign({ ct: T(ns.t) }, ns);
     tvPlan(cs, ns, xOf, yOf, sp, paneR, /M1$/.test(data.tf || ""));
-    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 6 && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 6).forEach(function (s) {
+    if (show.strong) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 6 && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 6).forEach(function (s) {
       var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0];
       if (x == null || !c) return;
       var y = yOf(s.side === "BUY" ? c.low : c.high); if (y == null) return;
       strongBox(s, x, y, paneR, h - chart.timeScale().height());
     });
     /* FreshBreakDots for recent strong signals (Pine style) */
-    if (show.levels) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 7 && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 3).forEach(function (s) {
+    if (show.strong) all.slice().sort(function (p, q) { return q.t - p.t; }).filter(function (s) { return (+s.score || 0) >= 7 && (sideFilter === "all" || (sideFilter === "open" ? s.status === "open" : String(s.side).toLowerCase() === sideFilter)); }).slice(0, 3).forEach(function (s) {
       var t = T(s.t), x = xOf(t), c = cs.filter(function (k) { return k.time === t; })[0];
       if (x == null || !c) return;
       var buy = s.side === "BUY", y = yOf(buy ? c.low : c.high); if (y == null) return;
@@ -317,16 +320,156 @@
       else badgeDraw(x, y, m.k + (m.up ? " ▲" : " ▼"), m.k === "BOS" ? "#0f8f86" : "#e08a00", m.up);
     });
     // swing points and candle names
-    if (show.marks) {
-      (data.sw || []).slice().sort(function (p, q) { return q.t - p.t; }).forEach(function (m) {
+    {
+      (show.swings ? data.sw || [] : []).slice().sort(function (p, q) { return q.t - p.t; }).forEach(function (m) {
         var x = xOf(T(m.t)), y = yOf(m.p); if (x == null || y == null) return;
         tag(x, y, m.k, SWC[m.k], !m.up);
       });
-      (data.pat || []).slice().reverse().forEach(function (m) {
+      (show.names ? data.pat || [] : []).slice().reverse().forEach(function (m) {
         var x = xOf(T(m.t)), y = yOf(m.p); if (x == null || y == null) return;
         tag(x, y, m.k, m.up ? "rgba(0,150,120,.85)" : "rgba(200,70,50,.85)", !m.up);
       });
     }
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, paneR, h - chart.timeScale().height()); ctx.clip();
+    drawPatterns(chart.timeScale(), paneR);
+    ctx.restore();
+  }
+
+  var bars = [], series;
+  /* Chart patterns, trend lines and fresh break dots: the same rules as GoldSMC_TV_v5.41 FreshBreakDots. */
+  var PAT = { swing: 5, tol: 0.35, extend: 25, fresh: 8 }, pat = null;
+  function findPatterns() {
+    var n = bars.length, L = PAT.swing, atr = 0, sum = 0;
+    var h = [null, null, null], l = [null, null, null];          /* last, previous, the one before: {p, i} */
+    var neck = null, type = 0, dots = [], lastBuy = null, lastSell = null;
+    function pivot(p, key, sign) {
+      for (var j = p - L; j <= p + L; j++) {
+        if (j === p) continue;
+        var d = (bars[p][key] - bars[j][key]) * sign;
+        if (d < 0 || (j > p && d === 0)) return false;
+      }
+      return true;
+    }
+    bars.forEach(function (b, i) {
+      var tr = i ? Math.max(b.high - b.low, Math.abs(b.high - bars[i - 1].close), Math.abs(b.low - bars[i - 1].close)) : b.high - b.low;
+      if (i < 14) { sum += tr; atr = i === 13 ? sum / 14 : 0; } else atr = (atr * 13 + tr) / 14;
+      var p = i - L;                                              /* a swing is known 5 candles later */
+      if (p >= L) {
+        if (pivot(p, "high", 1)) h = [{ p: bars[p].high, i: p }, h[0], h[1]];
+        if (pivot(p, "low", -1)) l = [{ p: bars[p].low, i: p }, l[0], l[1]];
+      }
+      if (i === n - 1 || !(atr > 0)) return;                      /* closed candles only */
+      var tol = PAT.tol * atr, H = h[0], H1 = h[1], H2 = h[2], W = l[0], W1 = l[1], W2 = l[2];
+      if (H && H1 && H.i > H1.i && Math.abs(H.p - H1.p) <= tol) {                 /* double top */
+        neck = W && W.i > H1.i && W.i < H.i ? W.p : Math.min(H.p, H1.p) - atr * 0.5; type = 1;
+      } else if (W && W1 && W.i > W1.i && Math.abs(W.p - W1.p) <= tol) {          /* double bottom */
+        neck = H && H.i > W1.i && H.i < W.i ? H.p : Math.max(W.p, W1.p) + atr * 0.5; type = 2;
+      } else if (H2 && H1 && H && Math.abs(H2.p - H.p) <= tol * 1.4 && H1.p > H2.p + tol && H1.p > H.p + tol) {   /* head and shoulders */
+        var a = W1 ? W1.p : (H2.p + H.p) / 2; neck = (a + (W ? W.p : a)) / 2; type = 3;
+      } else if (W2 && W1 && W && Math.abs(W2.p - W.p) <= tol * 1.4 && W1.p < W2.p - tol && W1.p < W.p - tol) {   /* inverse */
+        var c = H1 ? H1.p : (W2.p + W.p) / 2; neck = (c + (H ? H.p : c)) / 2; type = 4;
+      } else if (H && H1 && W && W1 && Math.abs(H.p - H1.p) <= tol && W.p > W1.p + tol * 0.3) {                   /* ascending triangle */
+        neck = (H.p + H1.p) / 2; type = 5;
+      } else if (H && H1 && W && W1 && Math.abs(W.p - W1.p) <= tol && H.p < H1.p - tol * 0.3) {                   /* descending triangle */
+        neck = (W.p + W1.p) / 2; type = 6;
+      }
+      if (neck == null || !i) return;
+      var prev = bars[i - 1].close;
+      if ((type === 2 || type === 4 || type === 5) && b.close > neck && prev <= neck) { dots.push({ i: i, up: true, atr: atr }); lastBuy = i; }
+      if ((type === 1 || type === 3 || type === 6) && b.close < neck && prev >= neck) { dots.push({ i: i, up: false, atr: atr }); lastSell = i; }
+    });
+    var fresh = [];
+    if (lastBuy != null && n - 1 - lastBuy <= PAT.fresh) fresh.push({ i: n - 1, up: true, atr: atr });
+    if (lastSell != null && n - 1 - lastSell <= PAT.fresh) fresh.push({ i: n - 1, up: false, atr: atr });
+    pat = { dots: dots.slice(-12), fresh: fresh, atr: atr };
+    shape(h, l, atr);
+  }
+  /* the one pattern shown now, with its neckline, guide lines and labels */
+  function shape(h, l, atr) {
+    var lines = [], tags = [], n = bars.length, xr = n - 1 + PAT.extend, last = bars[n - 1];
+    var tol = PAT.tol * atr, H = h[0], H1 = h[1], H2 = h[2], W = l[0], W1 = l[1], W2 = l[2], found = false;
+    function line(i0, p0, i1, p1, color, width, dash, ext) { lines.push({ i0: i0, p0: p0, i1: i1, p1: p1, color: color, width: width, dash: dash || [], ext: ext }); }
+    function neckline(i0, p) { line(i0, p, xr, p, "#FF9800", 2, [7, 5]); }
+    function tag(i, p, text, color, above) { tags.push({ i: i, p: p, text: text, color: color, above: above }); }
+    function broke(up, ok, text) { if (ok) tag(n - 1, up ? last.high : last.low, text, up ? "#1B8F3A" : "#E0243F", up); }
+    if (!(atr > 0)) { pat.lines = lines; pat.tags = tags; return; }
+    if (H && H1) line(H1.i, H1.p, H.i, H.p, "rgba(242,54,69,.75)", 1.2, null, true);      /* trend lines */
+    if (W && W1) line(W1.i, W1.p, W.i, W.p, "rgba(8,153,129,.75)", 1.2, null, true);
+    if (H && H1 && H.i > H1.i && Math.abs(H.p - H1.p) <= tol) {
+      var v = W && W.i > H1.i && W.i < H.i ? W.p : Math.min(last.low, bars[Math.max(0, n - 4)].low); found = true;
+      neckline(H1.i, v); line(H1.i, H1.p, H.i, H.p, "rgba(242,54,69,.65)", 2);
+      tag(H.i, H.p, "Double Top", "#E0243F", true); broke(false, last.close < v, "SELL ↓ close below neckline");
+    }
+    if (!found && W && W1 && W.i > W1.i && Math.abs(W.p - W1.p) <= tol) {
+      var k = H && H.i > W1.i && H.i < W.i ? H.p : Math.max(last.high, bars[Math.max(0, n - 4)].high); found = true;
+      neckline(W1.i, k); line(W1.i, W1.p, W.i, W.p, "rgba(8,153,129,.65)", 2);
+      tag(W.i, W.p, "Double Bottom", "#089981", false); broke(true, last.close > k, "BUY ↑ close above neckline");
+    }
+    if (!found && H2 && H1 && H && Math.abs(H2.p - H.p) <= tol * 1.4 && H1.p > H2.p + tol && H1.p > H.p + tol) {
+      var a = W1 ? W1.p : (H2.p + H.p) / 2, s = (a + (W ? W.p : a)) / 2; found = true;
+      neckline(H2.i, s); line(H2.i, H2.p, H1.i, H1.p, "#9C27B0", 2); line(H1.i, H1.p, H.i, H.p, "#9C27B0", 2);
+      tag(H1.i, H1.p, "Head & Shoulders", "#9C27B0", true); broke(false, last.close < s, "SELL ↓ close below neckline");
+    }
+    if (!found && W2 && W1 && W && Math.abs(W2.p - W.p) <= tol * 1.4 && W1.p < W2.p - tol && W1.p < W.p - tol) {
+      var c = H1 ? H1.p : (W2.p + W.p) / 2, t = (c + (H ? H.p : c)) / 2; found = true;
+      neckline(W2.i, t); line(W2.i, W2.p, W1.i, W1.p, "#2E7D32", 2); line(W1.i, W1.p, W.i, W.p, "#2E7D32", 2);
+      tag(W1.i, W1.p, "Inv Head & Shoulders", "#2E7D32", false); broke(true, last.close > t, "BUY ↑ close above neckline");
+    }
+    if (!found && H && H1 && W && W1 && Math.abs(H.p - H1.p) <= tol && W.p > W1.p + tol * 0.3) {
+      var f = (H.p + H1.p) / 2; found = true;
+      neckline(H1.i, f); line(W1.i, W1.p, W.i, W.p, "#089981", 2, null, true);
+      tag(H.i, f, "Ascending Triangle", "#2962FF", true); broke(true, last.close > f, "BUY ↑ close above flat top");
+    }
+    if (!found && H && H1 && W && W1 && Math.abs(W.p - W1.p) <= tol && H.p < H1.p - tol * 0.3) {
+      var g = (W.p + W1.p) / 2; found = true;
+      neckline(W1.i, g); line(H1.i, H1.p, H.i, H.p, "#E0243F", 2, null, true);
+      tag(W.i, g, "Descending Triangle", "#F57C00", false); broke(false, last.close < g, "SELL ↓ close below flat bottom");
+    }
+    pat.lines = lines; pat.tags = tags;
+  }
+  function drawPatterns(ts, right) {
+    if (!pat) return;
+    var X = function (i) { return ts.logicalToCoordinate(i); }, Y = function (p) { return series.priceToCoordinate(p); };
+    if (show.pattern) {
+      var edge = Math.ceil(ts.coordinateToLogical(right) || bars.length + PAT.extend);
+      pat.lines.forEach(function (l) {
+        var i1 = l.i1, p1 = l.p1;
+        if (l.ext && edge > i1 && l.i1 !== l.i0) { p1 += (l.p1 - l.p0) / (l.i1 - l.i0) * (edge - i1); i1 = edge; }
+        var x0 = X(l.i0), x1 = X(i1), y0 = Y(l.p0), y1 = Y(p1); if (x0 == null || x1 == null || y0 == null || y1 == null) return;
+        ctx.strokeStyle = l.color; ctx.lineWidth = l.width; ctx.setLineDash(l.dash); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.setLineDash([]);
+      });
+      pat.tags.forEach(function (t) {
+        var x = X(t.i), y = Y(t.p); if (x == null || y == null) return;
+        ctx.font = "700 10px Inter, system-ui, sans-serif";
+        var w = ctx.measureText(t.text).width + 12, bx = Math.max(2, Math.min(x - w / 2, right - w - 2)), by = t.above ? y - 40 : y + 24;
+        ctx.fillStyle = t.color; ctx.fillRect(bx, by, w, 16);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "left"; ctx.textBaseline = "middle"; ctx.fillText(t.text, bx + 6, by + 8.5);
+      });
+    }
+    if (show.dots) [[pat.dots, 12, 0.4], [pat.fresh, 19, 0.7]].forEach(function (set) {
+      set[0].forEach(function (d) {
+        var b = bars[d.i], x = X(d.i), y = Y(d.up ? b.low - d.atr * set[2] : b.high + d.atr * set[2]); if (x == null || y == null) return;
+        var r = set[1]; y += d.up ? r * .7 : -r * .7;
+        ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fillStyle = d.up ? "#00E676" : "#FF1744"; ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.font = "700 " + (r > 14 ? 11 : 8) + "px Inter, system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(d.up ? "BUY" : "SELL", x, y + .5);
+      });
+    });
+  }
+
+  /* ---------- fit: every candle inside the box, with room for the tags ---------- */
+  var first = true;
+  function paneWidth() { return $("chart").clientWidth - chart.priceScale("right").width(); }
+  function room() { return Math.min(200, paneWidth() * .3); }
+  function fitAll() {
+    if (!hasChart || !cs.length) return;
+    var pw = paneWidth(); if (pw < 100) { setTimeout(fitAll, 200); return; }
+    chart.priceScale("right").applyOptions({ autoScale: true });
+    var r = room(), n = cs.length;
+    chart.timeScale().setVisibleLogicalRange({ from: -1, to: n - 1 + (n + 1) * r / (pw - r) });
+  }
+  function toLatest() {
+    var v = chart.timeScale().getVisibleLogicalRange(), pw = paneWidth();
+    if (v && pw > 100) chart.timeScale().scrollToPosition(room() * (v.to - v.from) / pw, false);
   }
 
   /* ---------- table, latest, facts ---------- */
@@ -504,13 +647,13 @@
   document.querySelectorAll(".layers button").forEach(function (b) {
     b.addEventListener("click", function () { var k = b.getAttribute("data-l"); show[k] = !show[k]; b.setAttribute("aria-pressed", show[k] ? "true" : "false"); if (data) setData(data); });
   });
-  $("fit").addEventListener("click", function () { if (hasChart) { chart.timeScale().fitContent(); chart.timeScale().scrollToPosition(32, false); } });
+  $("fit").addEventListener("click", function () { fitAll(); });
   var fol = document.getElementById("follow");
   if (fol) fol.addEventListener("click", function () {
     follow = !follow;
     fol.setAttribute("aria-pressed", follow ? "true" : "false");
     fol.textContent = follow ? "Following" : "Follow";
-    if (follow && hasChart) chart.timeScale().scrollToPosition(32, false);
+    if (follow && hasChart) toLatest();
   });
   load(); if (!DEMO) setInterval(load, REFRESH);
 })();
