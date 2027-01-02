@@ -25,6 +25,7 @@
 .chartbox{position:relative}
 #chart{position:relative;height:560px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
 #panel{position:absolute;z-index:3;left:12px;top:12px;background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:.8rem;display:grid;gap:2px;min-width:150px;pointer-events:none}
+#panel[hidden]{display:none}
 #panel div{display:flex;justify-content:space-between;gap:14px}#panel span{color:var(--muted)}#panel b{font-family:var(--mono);font-weight:500}
 .tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:12px}
 @media (max-width:700px){#chart{height:430px}#panel{display:none}}
@@ -51,7 +52,7 @@
 <section><div class="head" style="width: 100%; max-width: none;"><div class="eyebrow">Chart</div><h2>Gold with GoldSMC markings</h2><p style="max-width: none;">Candles come from the MT5 chart that runs the indicator. Scroll and zoom with the mouse or your fingers. Times are UTC.</p></div>
 <div id="boxes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));width:100%;justify-content:center;gap:4px;margin-bottom:12px"></div>
 <div class="tools ctl">
-<div class="layers" role="group" aria-label="Chart layers"><button type="button" data-l="zones" aria-pressed="true">Zones</button><button type="button" data-l="marks" aria-pressed="true">Sweeps / BOS</button><button type="button" data-l="ema" aria-pressed="true">EMA 50 / 200</button><button type="button" data-l="levels" aria-pressed="true">Signal levels</button><button type="button" data-l="strong" aria-pressed="true">Buy / Sell boxes</button><button type="button" data-l="forecast" aria-pressed="true">Forecast</button><button type="button" data-l="swings" aria-pressed="true">HH / LL</button><button type="button" data-l="names" aria-pressed="true">Candle names</button><button type="button" data-l="poc" aria-pressed="true">POC</button><button type="button" data-l="sr" aria-pressed="true">Support / resistance</button></div>
+<div class="layers" role="group" aria-label="Chart layers"><button type="button" data-l="zones" aria-pressed="true">Zones</button><button type="button" data-l="marks" aria-pressed="true">Sweeps / BOS</button><button type="button" data-l="ema" aria-pressed="true">EMA 50 / 200</button><button type="button" data-l="levels" aria-pressed="true">Signal levels</button><button type="button" data-l="strong" aria-pressed="true">Buy / Sell boxes</button><button type="button" data-l="forecast" aria-pressed="true">Forecast</button><button type="button" data-l="swings" aria-pressed="true">HH / LL</button><button type="button" data-l="names" aria-pressed="true">Candle names</button><button type="button" data-l="poc" aria-pressed="true">POC</button><button type="button" data-l="sr" aria-pressed="true">Support / resistance</button><button type="button" data-l="pattern" aria-pressed="true">Pattern lines</button><button type="button" data-l="dots" aria-pressed="true">Break dots</button></div>
 <div class="row2"><label>TF <select id="sig-tf"><option value="all">All</option><option value="M1">M1</option><option value="M3">M3</option><option value="M5">M5</option></select></label><label>Side <select id="sig-chart-side"><option value="all">All</option><option value="buy">BUY only</option><option value="sell">SELL only</option><option value="open">Open only</option></select></label>
 <label style="font-size:.86rem;color:var(--muted)">Min score <select id="score" style="padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg)"><option value="0">All</option><option value="6" selected>6+</option><option value="7">7+</option><option value="8">8+</option></select></label><button type="button" id="follow" aria-pressed="true">Following</button>
 <button type="button" id="fit">Fit chart</button></div>
@@ -70,7 +71,7 @@
 <script>window.GSMC_FEED_URL="https://goldsmc-feed.srunseth-m.workers.dev/data";</script>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="assets/livesignal.js"></script>
-<script src="assets/signals.js"></script>
+<script src="assets/signals.js?v=541"></script>
 <script src="assets/lang-km.js"></script>
 <script src="assets/lang.js"></script>
 
