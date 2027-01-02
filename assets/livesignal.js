@@ -80,7 +80,6 @@
 
   /* small live card inside the chart, in the empty space right of the last candle */
   var card, showCard = false;           /* hidden until the visitor switches it on */
-  try { showCard = localStorage.getItem("gsmc-signal-card") === "on"; } catch (e) {}
   /* "Signal card" button next to the other chart buttons: shows or hides only this card */
   function cardButton() {
     var row = document.querySelector(".ctl .layers"); if (!row || document.getElementById("card-btn")) return;
@@ -89,7 +88,6 @@
     b.setAttribute("aria-pressed", showCard ? "true" : "false");
     b.addEventListener("click", function () {
       showCard = !showCard; b.setAttribute("aria-pressed", showCard ? "true" : "false");
-      try { localStorage.setItem("gsmc-signal-card", showCard ? "on" : "off"); } catch (e) {}
       chartCard();
     });
     row.insertBefore(b, row.children[1] || null);
